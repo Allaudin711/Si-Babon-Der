@@ -5367,6 +5367,47 @@ body:not(.right-sidebar-collapsed) #btn-edge-right-toggle svg {
     border: 1px solid rgba(239, 68, 68, 0.4);
 }
 
+/* Coarse Aggregate Gradation & Sieve Analysis styling */
+.btn-ca-zone-pill {
+    padding: 4px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: var(--font-heading);
+    border-radius: 5px;
+    cursor: pointer;
+    background: rgba(14, 25, 52, 0.8);
+    color: var(--text-muted);
+    border: 1px solid var(--border-dim);
+    transition: all 0.2s ease;
+}
+
+.btn-ca-zone-pill:hover {
+    color: var(--text-pure);
+    border-color: rgba(224, 86, 56, 0.5);
+    background: rgba(224, 86, 56, 0.15);
+}
+
+.btn-ca-zone-pill.active {
+    color: #e05638;
+    background: rgba(224, 86, 56, 0.22);
+    border-color: #e05638;
+    box-shadow: 0 0 10px rgba(224, 86, 56, 0.25);
+}
+
+.ca-zone-active-col {
+    background: rgba(224, 86, 56, 0.12) !important;
+    border-left: 2px solid #e05638 !important;
+    border-right: 2px solid #e05638 !important;
+    font-weight: 800;
+}
+
+.ca-zone-active-header {
+    background: rgba(224, 86, 56, 0.25) !important;
+    color: #ff7b5a !important;
+    border-left: 2px solid #e05638 !important;
+    border-right: 2px solid #e05638 !important;
+}
+
 /* ==========================================================================
    FINE AGGREGATE ORGANIC IMPURITIES TEST (ASTM C40 / SNI 03-2816-1992)
    ========================================================================== */

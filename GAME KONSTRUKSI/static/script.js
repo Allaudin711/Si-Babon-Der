@@ -6538,27 +6538,27 @@ function updateSidebarAndWorkspaceForModule() {
                     ${t('backToConcrete', 'Kembali ke Beton (Concrete)')}
                 </button>
                 <button class="btn-nav ${activeSub === 'ca-spec-grav' ? 'active' : ''}" onclick="switchSubModuleView('coarse-aggregate', 'ca-spec-grav', this)">
-                    <span style="color:#e05638; font-weight:800;">1.</span> <span>Berat Jenis &amp; Penyerapan Air</span>
+                    <span style="color:#e05638; font-weight:800;">1.</span> <span>${currentLang === 'EN' ? 'Specific Gravity &amp; Absorption' : 'Berat Jenis &amp; Penyerapan Air'}</span>
                     <span class="nav-badge">C127</span>
                 </button>
                 <button class="btn-nav ${activeSub === 'ca-moisture' ? 'active' : ''}" onclick="switchSubModuleView('coarse-aggregate', 'ca-moisture', this)">
-                    <span style="color:#e05638; font-weight:800;">2.</span> <span>Kadar Air Asli</span>
+                    <span style="color:#e05638; font-weight:800;">2.</span> <span>${currentLang === 'EN' ? 'Moisture Content' : 'Kadar Air Asli'}</span>
                     <span class="nav-badge">C566</span>
                 </button>
                 <button class="btn-nav ${activeSub === 'ca-silt' ? 'active' : ''}" onclick="switchSubModuleView('coarse-aggregate', 'ca-silt', this)">
-                    <span style="color:#e05638; font-weight:800;">3.</span> <span>Kandungan Lumpur #200</span>
+                    <span style="color:#e05638; font-weight:800;">3.</span> <span>${currentLang === 'EN' ? 'Silt Content #200' : 'Kandungan Lumpur #200'}</span>
                     <span class="nav-badge">C117</span>
                 </button>
                 <button class="btn-nav ${activeSub === 'ca-unit-weight' ? 'active' : ''}" onclick="switchSubModuleView('coarse-aggregate', 'ca-unit-weight', this)">
-                    <span style="color:#e05638; font-weight:800;">4.</span> <span>Bobot Isi &amp; Rongga Udara</span>
+                    <span style="color:#e05638; font-weight:800;">4.</span> <span>${currentLang === 'EN' ? 'Bulk Density &amp; Voids' : 'Bobot Isi &amp; Rongga Udara'}</span>
                     <span class="nav-badge">C29</span>
                 </button>
                 <button class="btn-nav ${activeSub === 'ca-gradation' ? 'active' : ''}" onclick="switchSubModuleView('coarse-aggregate', 'ca-gradation', this)">
-                    <span style="color:#e05638; font-weight:800;">5.</span> <span>Gradasi &amp; Ayakan</span>
+                    <span style="color:#e05638; font-weight:800;">5.</span> <span>${currentLang === 'EN' ? 'Sieve Analysis &amp; Gradation' : 'Gradasi &amp; Ayakan'}</span>
                     <span class="nav-badge">C136</span>
                 </button>
                 <button class="btn-nav ${activeSub === 'ca-abrasion' ? 'active' : ''}" onclick="switchSubModuleView('coarse-aggregate', 'ca-abrasion', this)">
-                    <span style="color:#e05638; font-weight:800;">6.</span> <span>Keausan Los Angeles / Abrasi</span>
+                    <span style="color:#e05638; font-weight:800;">6.</span> <span>${currentLang === 'EN' ? 'Los Angeles Abrasion' : 'Keausan Los Angeles / Abrasi'}</span>
                     <span class="nav-badge">C131</span>
                 </button>
             `;
@@ -11599,53 +11599,7 @@ function renderCoarseAggregateWorkspace(subViewId) {
     } else if (curSub === 'ca-unit-weight') {
         renderCAUnitWeightWorkspace();
     } else if (curSub === 'ca-gradation') {
-        canvasView.innerHTML = `
-            <div class="module-workspace-container">
-                <div class="module-header-banner">
-                    <div>
-                        <div class="module-header-title">
-                            <span style="color:#e05638;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg></span>
-                            ANALISIS SARINGAN &amp; GRADASI BUTIR AGREGAT KASAR
-                        </div>
-                        <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
-                            Distribusi ukuran butir kerikil / batu pecah ukuran nominal 10 - 20 mm (ASTM C33 Size 57/67).
-                        </div>
-                    </div>
-                    <span class="module-header-code" onclick="switchGuideTopic('coarse-aggregate')" title="Buka Standar di Modul Panduan"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-right:4px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg> SNI 03-1968-1990 / ASTM C136</span>
-                </div>
-                <div class="testing-calc-card" style="width: 100%;">
-                    <div class="testing-calc-header">
-                        <span>DATA TIMBANGAN TERTARIK AYAKAN (BERAT SAMPEL: 5000 GRAM)</span>
-                        <span class="telemetry-chip live-chip"><span class="dot-live"></span>SIEVE TOWER</span>
-                    </div>
-                    <div class="sieve-table-container">
-                        <table class="sieve-table">
-                            <thead>
-                                <tr>
-                                    <th>Nomor Ayakan</th>
-                                    <th>Ukuran Lubang (mm)</th>
-                                    <th>Berat Tertahan (gr)</th>
-                                    <th>% Tertahan</th>
-                                    <th>% Tertahan Kumulatif</th>
-                                    <th>% Lolos Kumulatif</th>
-                                    <th>Batas ASTM C33 (%)</th>
-                                </tr>
-                            </thead>
-                            <tbody id="ca-sieve-tbody"></tbody>
-                        </table>
-                    </div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:10px;">
-                        <div style="font-size: 13px; font-weight: 800; color: #e05638;">
-                            Ukuran Butir Maksimum Nominal: <span style="color:var(--text-pure);">19 mm (3/4 Inch)</span>
-                        </div>
-                        <button class="btn-action" style="max-width:200px; padding:8px 16px; font-size:11px;" onclick="resetCASieveDefault()">
-                            Reset ke Standar SNI
-                        </button>
-                    </div>
-                </div>
-            </div>
-        `;
-        renderCASieveTable();
+        renderCAGradationWorkspace();
     } else if (curSub === 'ca-abrasion') {
         canvasView.innerHTML = `
             <div class="module-workspace-container">
@@ -12535,6 +12489,82 @@ function calcCAUnitWeight() {
     }
 }
 
+/* ==========================================================================
+   COARSE AGGREGATE SIEVE ANALYSIS, GRADATION & MHB (SNI 03-1968-1990 / ASTM C136)
+   ========================================================================== */
+
+const CA_GRADATION_SIEVES = [
+    { no: '1 1/2"', size: 38.1, sizeStr: '38,1 (40)', labelMm: '40', name: '1 1/2" (38,1 mm / 40 mm)', isStandardMHB: true },
+    { no: '3/4"', size: 19.1, sizeStr: '19,1 (20)', labelMm: '20', name: '3/4" (19,1 mm / 20 mm)', isStandardMHB: true },
+    { no: '3/8"', size: 9.5, sizeStr: '9,5 (10)', labelMm: '10', name: '3/8" (9,5 mm / 10 mm)', isStandardMHB: true },
+    { no: 'No. 4', size: 4.75, sizeStr: '4,75 (4,8)', labelMm: '4,8', name: 'No. 4 (4,75 mm / 4,8 mm)', isStandardMHB: true },
+    { no: 'No. 8', size: 2.36, sizeStr: '2,36', labelMm: '2,36', name: 'No. 8 (2,36 mm)', isStandardMHB: true },
+    { no: 'No. 16', size: 1.18, sizeStr: '1,18', labelMm: '1,18', name: 'No. 16 (1,18 mm)', isStandardMHB: true },
+    { no: 'No. 30', size: 0.60, sizeStr: '0,6', labelMm: '0,6', name: 'No. 30 (0,60 mm)', isStandardMHB: true },
+    { no: 'No. 50', size: 0.30, sizeStr: '0,3', labelMm: '0,3', name: 'No. 50 (0,30 mm)', isStandardMHB: true },
+    { no: 'No. 100', size: 0.15, sizeStr: '0,15', labelMm: '0,15', name: 'No. 100 (0,15 mm)', isStandardMHB: true },
+    { no: 'Pan', size: 0, sizeStr: '< 0,15', labelMm: 'Pan', name: 'Pan Dasar', isStandardMHB: false }
+];
+
+const DEFAULT_CA_GRADATION_WEIGHTS = [0.0, 1078.2, 1060.0, 341.1, 9.2, 4.5, 2.5, 1.5, 1.0, 2.0];
+let caGradationWeights = [...DEFAULT_CA_GRADATION_WEIGHTS];
+let caGradationSelectedCategory = 'auto'; // 'auto', '40mm', '20mm', '12.5mm'
+
+const CA_GRADATION_PRESETS = {
+    'default': [0.0, 1078.2, 1060.0, 341.1, 9.2, 4.5, 2.5, 1.5, 1.0, 2.0],
+    'max40': [0.0, 1078.2, 1060.0, 341.1, 9.2, 4.5, 2.5, 1.5, 1.0, 2.0],
+    'max20': [0.0, 80.0, 1350.0, 950.0, 60.0, 25.0, 15.0, 10.0, 5.0, 5.0],
+    'max12_5': [0.0, 0.0, 120.0, 1300.0, 920.0, 75.0, 40.0, 20.0, 15.0, 10.0]
+};
+
+const CA_SNI_MAX_SIZE_SPECS = [
+    { sieve: '40', labelMm: '40 mm', max40: '95 - 100', max20: '100', max12_5: '100', min40: 95, max40_val: 100, min20: 100, max20_val: 100, min12_5: 100, max12_5_val: 100, sieveIdx: 0 },
+    { sieve: '20', labelMm: '20 mm', max40: '30 - 70', max20: '95 - 100', max12_5: '100', min40: 30, max40_val: 70, min20: 95, max20_val: 100, min12_5: 100, max12_5_val: 100, sieveIdx: 1 },
+    { sieve: '12,5', labelMm: '12,5 mm', max40: '-', max20: '-', max12_5: '90 - 100', min40: null, max40_val: null, min20: null, max20_val: null, min12_5: 90, max12_5_val: 100, sieveIdx: null },
+    { sieve: '10', labelMm: '10 mm', max40: '10 - 35', max20: '25 - 55', max12_5: '40 - 85', min40: 10, max40_val: 35, min20: 25, max20_val: 55, min12_5: 40, max12_5_val: 85, sieveIdx: 2 },
+    { sieve: '4,8', labelMm: '4,8 mm', max40: '0 - 5', max20: '0 - 10', max12_5: '0 - 10', min40: 0, max40_val: 5, min20: 0, max20_val: 10, min12_5: 0, max12_5_val: 10, sieveIdx: 3 }
+];
+
+const CA_SIZE_CATEGORIES = {
+    '40mm': {
+        id: '40mm',
+        name: 'Kategori Ukuran Maksimum 40 mm',
+        nameEn: 'Maximum Size 40 mm Category',
+        shortName: '40 mm',
+        sieves: [
+            { labelMm: '40', size: 40.0, min: 95, max: 100, sieveIdx: 0 },
+            { labelMm: '20', size: 20.0, min: 30, max: 70, sieveIdx: 1 },
+            { labelMm: '10', size: 10.0, min: 10, max: 35, sieveIdx: 2 },
+            { labelMm: '4,8', size: 4.8, min: 0, max: 5, sieveIdx: 3 }
+        ]
+    },
+    '20mm': {
+        id: '20mm',
+        name: 'Kategori Ukuran Maksimum 20 mm',
+        nameEn: 'Maximum Size 20 mm Category',
+        shortName: '20 mm',
+        sieves: [
+            { labelMm: '40', size: 40.0, min: 100, max: 100, sieveIdx: 0 },
+            { labelMm: '20', size: 20.0, min: 95, max: 100, sieveIdx: 1 },
+            { labelMm: '10', size: 10.0, min: 25, max: 55, sieveIdx: 2 },
+            { labelMm: '4,8', size: 4.8, min: 0, max: 10, sieveIdx: 3 }
+        ]
+    },
+    '12.5mm': {
+        id: '12.5mm',
+        name: 'Kategori Ukuran Maksimum 12,5 mm',
+        nameEn: 'Maximum Size 12.5 mm Category',
+        shortName: '12,5 mm',
+        sieves: [
+            { labelMm: '40', size: 40.0, min: 100, max: 100, sieveIdx: 0 },
+            { labelMm: '20', size: 20.0, min: 100, max: 100, sieveIdx: 1 },
+            { labelMm: '10', size: 10.0, min: 40, max: 85, sieveIdx: 2 },
+            { labelMm: '4,8', size: 4.8, min: 0, max: 10, sieveIdx: 3 }
+        ]
+    }
+};
+
+// Legacy definitions for backward compatibility
 const DEFAULT_CA_SIEVE_WEIGHTS = [0, 250, 1850, 1950, 750, 160, 40];
 const CA_SIEVE_SPECS = [
     { name: '1 1/2" (37.5 mm)', size: 37.5, minPass: 100, maxPass: 100 },
@@ -12546,47 +12576,722 @@ const CA_SIEVE_SPECS = [
     { name: 'Pan Dasar', size: 0, minPass: 0, maxPass: 5 }
 ];
 
-function renderCASieveTable(weights) {
+function detectBestCACategory(passings) {
+    let bestCat = '40mm';
+    let maxScore = -999999;
+
+    ['40mm', '20mm', '12.5mm'].forEach(catKey => {
+        let cat = CA_SIZE_CATEGORIES[catKey];
+        let insideCount = 0;
+        let totalDev = 0;
+        cat.sieves.forEach(item => {
+            let p = passings[item.sieveIdx] !== undefined ? passings[item.sieveIdx] : 0;
+            if (p >= item.min && p <= item.max) {
+                insideCount++;
+            } else {
+                totalDev += Math.min(Math.abs(p - item.min), Math.abs(p - item.max));
+            }
+        });
+        let score = (insideCount * 100) - totalDev;
+        if (score > maxScore) {
+            maxScore = score;
+            bestCat = catKey;
+        }
+    });
+
+    return bestCat;
+}
+
+function renderCAGradationWorkspace() {
+    if (!canvasView) return;
+
+    canvasView.innerHTML = `
+        <div class="module-workspace-container">
+            <!-- Header Banner -->
+            <div class="module-header-banner">
+                <div>
+                    <div class="module-header-title">
+                        <span style="color:#e05638;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg></span>
+                        ${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'COARSE AGGREGATE SIEVE ANALYSIS & GRADATION' : 'ANALISIS SARINGAN &amp; GRADASI BUTIRAN AGREGAT KASAR'}
+                    </div>
+                    <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
+                        ${(typeof currentLang !== 'undefined' && currentLang === 'EN')
+                            ? 'Coarse aggregate particle size distribution, fineness modulus & nominal maximum size specification per SNI 03-1968-1990 / ASTM C136.' 
+                            : 'Distribusi ukuran butir kerikil / batu pecah, modulus halus butir (MHB) &amp; evaluasi ukuran butir maksimum sesuai SNI 03-1968-1990 / ASTM C136.'}
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:10px;">
+                        <span style="font-size:11px; color:var(--text-muted); font-weight:700;">Preset:</span>
+                        <button class="btn-ca-zone-pill" onclick="loadCAGradationPreset('default')">Data SNI Lab (Maks 40 mm / 2500g)</button>
+                        <button class="btn-ca-zone-pill" onclick="loadCAGradationPreset('max20')">Preset Maks 20 mm</button>
+                        <button class="btn-ca-zone-pill" onclick="loadCAGradationPreset('max12_5')">Preset Maks 12,5 mm</button>
+                        <button class="btn-action" style="padding:4px 12px; font-size:11px; margin-left:auto;" onclick="resetCAGradationDefault()">
+                            ${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Reset Standard' : 'Reset Standar'}
+                        </button>
+                    </div>
+                </div>
+                <span class="module-header-code" onclick="switchGuideTopic('coarse-aggregate')" title="Buka Standar di Modul Panduan"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-right:4px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg> SNI 03-1968-1990 / ASTM C136</span>
+            </div>
+
+            <!-- Card 1: Interactive Data Input & Calculation Grid (Tabel Uji Gradasi) -->
+            <div class="testing-calc-card" style="width: 100%;">
+                <div class="testing-calc-header" style="flex-wrap: wrap; gap: 10px;">
+                    <span>${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'COARSE AGGREGATE SIEVE ANALYSIS TEST DATA' : 'TABEL HASIL PENGUJIAN GRADASI BUTIRAN AGREGAT KASAR'}</span>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <span class="telemetry-chip live-chip"><span class="dot-live"></span>${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'TOTAL SAMPLE:' : 'BERAT TOTAL:'} <strong id="ca-sieve-total-wt" style="color:#e05638;">2500.0</strong> g</span>
+                        <span class="telemetry-chip" style="color:var(--cyan-neon); font-weight:800;">MHB / FM: <span id="ca-sieve-fm-badge">6.27</span></span>
+                    </div>
+                </div>
+                <div class="sieve-table-container">
+                    <table class="sieve-table">
+                        <thead>
+                            <tr>
+                                <th style="width:40px;">No.</th>
+                                <th>${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Sieve Designation' : 'Nomor Ayakan'}</th>
+                                <th>${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Opening (mm)' : 'Ukuran Lubang (mm)'}</th>
+                                <th style="color:#e05638; width:190px;">${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Retained Weight (g)' : 'Berat Tertahan (gram)'} <span style="font-size:10px; font-weight:400; opacity:0.85;">[Input Lab]</span></th>
+                                <th>${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? '% Retained' : '% Tertahan'}</th>
+                                <th>${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Cumulative % Retained' : '% Tertahan Kumulatif'}</th>
+                                <th>${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Cumulative % Passing' : '% Lolos Kumulatif'}</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ca-sieve-tbody">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                        <tfoot>
+                            <tr style="background: rgba(14, 25, 52, 0.9); font-weight: 800; border-top: 2px solid var(--border-medium);">
+                                <td colspan="3" style="text-align: right; color: var(--text-pure);">${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'TOTAL SUM:' : 'JUMLAH TOTAL:'}</td>
+                                <td style="color:#e05638; font-family: var(--font-mono); font-size: 13px;"><span id="ca-sieve-footer-total">2500.0</span> g</td>
+                                <td style="color:var(--text-pure); font-family: var(--font-mono); font-size: 13px;"><span id="ca-sieve-footer-pct">100.00</span>%</td>
+                                <td style="color:var(--cyan-neon); font-family: var(--font-mono); font-size: 13px;"><span id="ca-sieve-footer-cum">626.71</span>%</td>
+                                <td style="color:var(--text-muted); font-size: 11px;">-</td>
+                            </tr>
+                            <tr style="background: rgba(10, 18, 38, 0.95); font-size: 12px;">
+                                <td colspan="7" style="padding: 10px 14px;">
+                                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                                        <div style="font-family:var(--font-mono); color:var(--text-secondary);">
+                                            ${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'FM Formula:' : 'Rumus MHB:'} <span style="color:var(--cyan-neon);">&Sigma; % Tertahan Kumulatif (tanpa Pan) / 100</span> = <span id="ca-sieve-fm-calc-detail" style="color:#e05638; font-weight:700;">626.71 / 100 = 6.27</span>
+                                        </div>
+                                        <div id="ca-sieve-fm-eval" style="font-size: 12px; font-weight: 800; color: var(--accent-emerald);">
+                                            ✓ Memenuhi Syarat Agregat Kasar Beton (5.00 &ndash; 8.00)
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Card 2: Sieve Analysis Curve (Grafik Gradasi Gambar 2.26) matching Image 3 -->
+            <div class="testing-calc-card" style="width: 100%; margin-top: 18px;">
+                <div class="testing-calc-header" style="flex-wrap: wrap; gap: 12px;">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span id="ca-sieve-chart-header-title" style="color:#e05638;">GAMBAR 2.26 GRAFIK GRADASI AGREGAT KASAR UKURAN MAKSIMUM 40 MM</span>
+                    </div>
+                    <div class="zone-selector-group">
+                        <span style="font-size:11px; color:var(--text-muted); margin-right:4px;">${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Category Filter:' : 'Filter Kategori:'}</span>
+                        <button class="btn-ca-zone-pill active" id="btn-ca-cat-auto" onclick="selectCAGradationCategory('auto')">⚡ Auto (<span id="auto-ca-cat-label">40 mm</span>)</button>
+                        <button class="btn-ca-zone-pill" id="btn-ca-cat-40mm" onclick="selectCAGradationCategory('40mm')">Maks 40 mm</button>
+                        <button class="btn-ca-zone-pill" id="btn-ca-cat-20mm" onclick="selectCAGradationCategory('20mm')">Maks 20 mm</button>
+                        <button class="btn-ca-zone-pill" id="btn-ca-cat-12.5mm" onclick="selectCAGradationCategory('12.5mm')">Maks 12,5 mm</button>
+                    </div>
+                </div>
+                <div class="sieve-chart-wrapper">
+                    <div class="sieve-chart-legend">
+                        <div class="legend-item">
+                            <span class="legend-symbol" style="color: #3b82f6;">&#9632;</span>
+                            <span style="color:#38bdf8; font-weight:700;">${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Cumulative % Passing' : 'Persentase Lolos Kumulatif (%)'}</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-symbol" style="color: #f97316;">&#9632;</span>
+                            <span>${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Lower Limit (%)' : 'Batas Bawah (%)'}</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-symbol" style="color: #94a3b8;">&#9650;</span>
+                            <span>${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Upper Limit (%)' : 'Batas Atas (%)'}</span>
+                        </div>
+                    </div>
+                    <div id="ca-sieve-svg-container" style="width: 100%; overflow-x: auto;">
+                        <!-- SVG chart rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3: Dual Specification & Comparison Tables matching Image 3 -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 18px; margin-top: 18px;">
+                <!-- Table 2.11: Comparison Table -->
+                <div class="testing-calc-card">
+                    <div class="testing-calc-header">
+                        <span id="ca-table-211-title">TABEL 2.11 HUBUNGAN ZONA GRADASI AGREGAT KASAR</span>
+                        <span class="telemetry-chip live-chip">KOMPARASI SNI</span>
+                    </div>
+                    <div class="sieve-table-container">
+                        <table class="sieve-table">
+                            <thead>
+                                <tr>
+                                    <th style="text-align:center;">${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Sieve Opening (mm)' : 'Lubang Saringan (mm)'}</th>
+                                    <th style="color:var(--cyan-neon); text-align:center;">${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Cumulative Passing (%)' : 'Persentase Lolos Kumulatif (%)'}</th>
+                                    <th style="color:#f97316; text-align:center;">${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Lower Limit (%)' : 'Batas Bawah (%)'}</th>
+                                    <th style="color:#94a3b8; text-align:center;">${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Upper Limit (%)' : 'Batas Atas (%)'}</th>
+                                    <th style="text-align:center;">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ca-sieve-comparison-tbody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 8px; text-align: right;">
+                        (Sumber: Hasil Praktikum Teknologi Bahan, 2026)
+                    </div>
+                </div>
+
+                <!-- Table 1: Standard SNI Table Batas Persen Butir Lewat Ayakan Besar Butir Maksimum -->
+                <div class="testing-calc-card">
+                    <div class="testing-calc-header">
+                        <span>TABEL STANDAR BATAS PERSEN BUTIR LEWAT AYAKAN</span>
+                        <span class="telemetry-chip">STANDAR SNI 03-1968</span>
+                    </div>
+                    <div class="sieve-table-container">
+                        <table class="sieve-table">
+                            <thead>
+                                <tr>
+                                    <th rowspan="2" style="vertical-align:middle; text-align:center;">${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Sieve Opening (mm)' : 'Lubang Ayakan (mm)'}</th>
+                                    <th colspan="3" style="text-align:center;">${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? '% Passing for Nominal Maximum Size' : 'Persen Berat Butir yang Lewat Ayakan Besar Butir Maksimum'}</th>
+                                </tr>
+                                <tr>
+                                    <th id="th-ca-cat-40mm" class="th-ca-cat ca-zone-active-header" style="text-align:center;">40 mm</th>
+                                    <th id="th-ca-cat-20mm" class="th-ca-cat" style="text-align:center;">20 mm</th>
+                                    <th id="th-ca-cat-12_5mm" class="th-ca-cat" style="text-align:center;">12,5 mm</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ca-sieve-sni-specs-tbody">
+                                <!-- Static SNI rows with dynamic column highlighting -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 8px; text-align: right;">
+                        (Sumber: SNI 03-1968, 1990)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 4: Conclusion & Specification Check matching Image 3 -->
+            <div class="testing-calc-card" style="width: 100%; margin-top: 18px;">
+                <div class="testing-calc-header">
+                    <span>${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'TEST CONCLUSION & COARSE AGGREGATE QUALITY EVALUATION' : 'KESIMPULAN PENGUJIAN &amp; EVALUASI KELAYAKAN MUTU AGREGAT KASAR'}</span>
+                    <span id="ca-sieve-eval-status-badge" class="telemetry-chip live-chip">MEMENUHI SYARAT (SNI 03-1968-1990)</span>
+                </div>
+                <div style="padding: 16px 20px;">
+                    <div id="ca-sieve-conclusion-text" style="font-size: 13px; line-height: 1.7; color: var(--text-pure); margin-bottom: 16px;">
+                        <!-- Populated dynamically matching Image 3 -->
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
+                        <div style="background: rgba(10, 20, 42, 0.7); border: 1px solid var(--border-dim); border-radius: 8px; padding: 12px 16px;">
+                            <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">Modulus Halus Butir (MHB / FM)</div>
+                            <div style="font-size: 18px; font-weight: 800; color: #e05638; margin: 4px 0;" id="ca-sieve-card-fm">6.27</div>
+                            <div style="font-size: 11.5px; color: var(--accent-emerald);" id="ca-sieve-card-fm-status">✓ Standar SNI 03-1968: 5.00 &ndash; 8.00</div>
+                        </div>
+                        <div style="background: rgba(10, 20, 42, 0.7); border: 1px solid var(--border-dim); border-radius: 8px; padding: 12px 16px;">
+                            <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">Kategori Ukuran Maksimum Terpilih</div>
+                            <div style="font-size: 18px; font-weight: 800; color: #f97316; margin: 4px 0;" id="ca-sieve-card-cat">Kategori 40 mm</div>
+                            <div style="font-size: 11.5px; color: var(--text-secondary);" id="ca-sieve-card-cat-status">4 dari 4 saringan masuk batas SNI</div>
+                        </div>
+                        <div style="background: rgba(10, 20, 42, 0.7); border: 1px solid var(--border-dim); border-radius: 8px; padding: 12px 16px;">
+                            <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">Rekomendasi Pemakaian</div>
+                            <div style="font-size: 14px; font-weight: 800; color: var(--accent-emerald); margin: 4px 0;" id="ca-sieve-card-recom">Layak untuk Campuran Beton Bertulang / Massa</div>
+                            <div style="font-size: 11.5px; color: var(--text-muted);">Sesuai SNI 2847:2019 &amp; PBI 1971</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    renderCAGradationTableRows();
+    renderCASNIReferenceTable();
+    recalcCAGradationSieve();
+}
+
+function renderCAGradationTableRows() {
     const tbody = document.getElementById('ca-sieve-tbody');
     if (!tbody) return;
 
-    let wtList = weights || DEFAULT_CA_SIEVE_WEIGHTS;
-    let totalSample = wtList.reduce((a, b) => a + b, 0) || 5000;
+    let totalSample = caGradationWeights.reduce((a, b) => a + b, 0) || 2500;
+    let kumulatif = 0;
+    let html = '';
 
-    let kumulatifTertahan = 0;
-    let rowsHtml = '';
+    CA_GRADATION_SIEVES.forEach((sieve, idx) => {
+        let w = caGradationWeights[idx] || 0;
+        let pct = totalSample > 0 ? (w / totalSample) * 100 : 0;
+        kumulatif += pct;
+        let pctLolos = Math.max(0, 100 - kumulatif);
+        let isPan = idx === (CA_GRADATION_SIEVES.length - 1);
 
-    CA_SIEVE_SPECS.forEach((spec, idx) => {
-        let w = wtList[idx] || 0;
-        let pct = (w / totalSample) * 100;
-        kumulatifTertahan += pct;
-        let pctLolos = Math.max(0, 100 - kumulatifTertahan);
-
-        rowsHtml += `
-            <tr>
-                <td style="font-weight:700; color:var(--text-pure);">${spec.name}</td>
-                <td>${spec.size > 0 ? spec.size : '-'}</td>
-                <td><input type="number" class="ca-sieve-input" data-index="${idx}" value="${w}" oninput="recalcCASieve()"></td>
-                <td>${pct.toFixed(1)}%</td>
-                <td style="color:#e05638; font-weight:700;">${kumulatifTertahan.toFixed(1)}%</td>
-                <td style="color:var(--accent-emerald); font-weight:700;">${pctLolos.toFixed(1)}%</td>
-                <td style="color:var(--text-muted);">${spec.minPass}% - ${spec.maxPass}%</td>
+        html += `
+            <tr id="ca-sieve-row-${idx}">
+                <td style="color:var(--text-muted); font-size:11px; text-align:center;">${idx + 1}</td>
+                <td style="font-weight:700; color:var(--text-pure);">${sieve.name}</td>
+                <td style="font-family:var(--font-mono); color:var(--text-secondary); text-align:center;">${sieve.sizeStr}</td>
+                <td>
+                    <div style="display:inline-flex; align-items:center; gap:6px;">
+                        <input type="number" step="0.1" min="0" class="ca-sieve-input" id="ca-sieve-input-${idx}" data-index="${idx}"
+                               value="${w}" oninput="updateCAGradationWeight(${idx}, this.value)"
+                               style="width:110px; background:rgba(14,25,52,0.9); border:1px solid rgba(224,86,56,0.35); border-radius:4px; padding:4px 8px; color:#e05638; font-weight:700; font-family:var(--font-mono);">
+                        <span style="font-size:10px; color:var(--text-muted);">gr</span>
+                    </div>
+                </td>
+                <td style="font-family:var(--font-mono); font-weight:600;"><span id="ca-sieve-pct-${idx}">${pct.toFixed(2)}%</span></td>
+                <td style="font-family:var(--font-mono); font-weight:700; color:#e05638;"><span id="ca-sieve-cum-${idx}">${kumulatif.toFixed(2)}%</span></td>
+                <td style="font-family:var(--font-mono); font-weight:700; color:${isPan ? 'var(--text-muted)' : 'var(--accent-emerald)'};">
+                    <span id="ca-sieve-pass-${idx}">${isPan ? '-' : (pctLolos === 100 ? '100' : pctLolos.toFixed(3)) + '%'}</span>
+                </td>
             </tr>
         `;
     });
 
-    tbody.innerHTML = rowsHtml;
+    tbody.innerHTML = html;
+}
+
+function renderCASNIReferenceTable() {
+    const tbody = document.getElementById('ca-sieve-sni-specs-tbody');
+    if (!tbody) return;
+
+    let html = '';
+    CA_SNI_MAX_SIZE_SPECS.forEach(item => {
+        html += `
+            <tr>
+                <td style="font-family:var(--font-mono); font-weight:700; color:var(--text-pure); text-align:center;">${item.labelMm}</td>
+                <td class="col-ca-cat-40mm ca-zone-active-col" style="text-align:center; font-family:var(--font-mono);">${item.max40}</td>
+                <td class="col-ca-cat-20mm" style="text-align:center; font-family:var(--font-mono);">${item.max20}</td>
+                <td class="col-ca-cat-12_5mm" style="text-align:center; font-family:var(--font-mono);">${item.max12_5}</td>
+            </tr>
+        `;
+    });
+    tbody.innerHTML = html;
+}
+
+function updateCAGradationWeight(idx, val) {
+    caGradationWeights[idx] = parseFloat(val) || 0;
+    recalcCAGradationSieve();
+}
+
+function selectCAGradationCategory(catKey) {
+    caGradationSelectedCategory = catKey;
+    if (typeof playSynthSound === 'function') playSynthSound('click');
+    recalcCAGradationSieve();
+}
+
+function resetCAGradationDefault() {
+    caGradationWeights = [...DEFAULT_CA_GRADATION_WEIGHTS];
+    caGradationSelectedCategory = 'auto';
+    if (typeof playSynthSound === 'function') playSynthSound('click');
+    renderCAGradationTableRows();
+    recalcCAGradationSieve();
+    if (typeof showToast === 'function') {
+        showToast((typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Reset to SNI standard lab data (40mm / 2500g)' : 'Data direset ke standar lab SNI (Maks 40 mm / 2500g)', 'info');
+    }
+}
+
+function loadCAGradationPreset(key) {
+    if (CA_GRADATION_PRESETS[key]) {
+        caGradationWeights = [...CA_GRADATION_PRESETS[key]];
+        if (key === 'max40') caGradationSelectedCategory = '40mm';
+        else if (key === 'max20') caGradationSelectedCategory = '20mm';
+        else if (key === 'max12_5') caGradationSelectedCategory = '12.5mm';
+        else caGradationSelectedCategory = 'auto';
+
+        if (typeof playSynthSound === 'function') playSynthSound('click');
+        renderCAGradationTableRows();
+        recalcCAGradationSieve();
+        if (typeof showToast === 'function') {
+            showToast((typeof currentLang !== 'undefined' && currentLang === 'EN') ? `Loaded ${key} preset` : `Preset ${key.toUpperCase()} dimuat`, 'success');
+        }
+    }
+}
+
+function recalcCAGradationSieve() {
+    let totalSample = caGradationWeights.reduce((a, b) => a + b, 0);
+    let totalEl = document.getElementById('ca-sieve-total-wt');
+    let footerTotal = document.getElementById('ca-sieve-footer-total');
+    let footerPct = document.getElementById('ca-sieve-footer-pct');
+    let footerCum = document.getElementById('ca-sieve-footer-cum');
+    let fmBadge = document.getElementById('ca-sieve-fm-badge');
+    let fmCalcDetail = document.getElementById('ca-sieve-fm-calc-detail');
+    let fmEvalEl = document.getElementById('ca-sieve-fm-eval');
+
+    if (totalEl) totalEl.textContent = totalSample.toFixed(1);
+    if (footerTotal) footerTotal.textContent = totalSample.toFixed(1);
+    if (footerPct) footerPct.textContent = totalSample > 0 ? '100.00' : '0.00';
+
+    let kumulatif = 0;
+    let sumCumExceptPan = 0;
+    let passings = [];
+
+    CA_GRADATION_SIEVES.forEach((sieve, idx) => {
+        let w = caGradationWeights[idx] || 0;
+        let pct = totalSample > 0 ? (w / totalSample) * 100 : 0;
+        kumulatif += pct;
+        let isPan = idx === (CA_GRADATION_SIEVES.length - 1);
+        if (!isPan) {
+            sumCumExceptPan += kumulatif;
+            passings.push(Math.max(0, 100 - kumulatif));
+        }
+
+        let pctEl = document.getElementById(`ca-sieve-pct-${idx}`);
+        let cumEl = document.getElementById(`ca-sieve-cum-${idx}`);
+        let passEl = document.getElementById(`ca-sieve-pass-${idx}`);
+
+        if (pctEl) pctEl.textContent = pct.toFixed(2) + '%';
+        if (cumEl) cumEl.textContent = kumulatif.toFixed(2) + '%';
+        if (passEl && !isPan) {
+            let pVal = Math.max(0, 100 - kumulatif);
+            passEl.textContent = (pVal === 100 ? '100' : pVal.toFixed(3)) + '%';
+        }
+    });
+
+    if (footerCum) footerCum.textContent = sumCumExceptPan.toFixed(2);
+    let fm = (sumCumExceptPan / 100);
+    let fmStr = fm.toFixed(2);
+
+    if (fmBadge) fmBadge.textContent = fmStr;
+    if (fmCalcDetail) fmCalcDetail.textContent = `${sumCumExceptPan.toFixed(2)} / 100 = ${fmStr}`;
+
+    let isFMPass = fm >= 5.00 && fm <= 8.00;
+    if (fmEvalEl) {
+        if (isFMPass) {
+            fmEvalEl.innerHTML = `<span style="color:var(--accent-emerald);">✓ ${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Meets Coarse Aggregate Standard SNI 03-1968 (5.00 &ndash; 8.00)' : 'Memenuhi Syarat Agregat Kasar Beton SNI 03-1968 (5.00 &ndash; 8.00)'}</span>`;
+        } else if (fm < 5.00) {
+            fmEvalEl.innerHTML = `<span style="color:#f59e0b;">! ${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Aggregate Too Fine' : 'Agregat Terlalu Halus'} (FM ${fmStr} &lt; 5.00)</span>`;
+        } else {
+            fmEvalEl.innerHTML = `<span style="color:#ef4444;">! ${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Aggregate Too Coarse' : 'Agregat Terlalu Kasar'} (FM ${fmStr} &gt; 8.00)</span>`;
+        }
+    }
+
+    // Auto-detect category
+    let detectedCat = detectBestCACategory(passings);
+    let autoLabel = document.getElementById('auto-ca-cat-label');
+    if (autoLabel) autoLabel.textContent = CA_SIZE_CATEGORIES[detectedCat].shortName;
+
+    let activeCat = caGradationSelectedCategory === 'auto' ? detectedCat : caGradationSelectedCategory;
+
+    // Update category pills
+    ['auto', '40mm', '20mm', '12.5mm'].forEach(k => {
+        let btn = document.getElementById(`btn-ca-cat-${k}`);
+        if (btn) {
+            if (k === caGradationSelectedCategory) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        }
+    });
+
+    // Update Header title of chart
+    let chartHeader = document.getElementById('ca-sieve-chart-header-title');
+    if (chartHeader) {
+        let catTitle = activeCat === '40mm' ? 'UKURAN MAKSIMUM 40 MM' : activeCat === '20mm' ? 'UKURAN MAKSIMUM 20 MM' : 'UKURAN MAKSIMUM 12,5 MM';
+        chartHeader.textContent = (typeof currentLang !== 'undefined' && currentLang === 'EN')
+            ? `FIGURE 2.26 COARSE AGGREGATE GRADATION CURVE (${catTitle})`
+            : `GAMBAR 2.26 GRAFIK GRADASI AGREGAT KASAR ${catTitle}`;
+    }
+
+    // Update SVG Chart
+    updateCAGradationSVGChart(activeCat, passings);
+
+    // Update Table 2.11 comparison
+    updateCAGradationComparisonTable(activeCat, passings);
+
+    // Update SNI Table 1 highlight
+    updateCASNISpecsTable(activeCat);
+
+    // Update Conclusion Card
+    updateCAGradationConclusionCard(activeCat, detectedCat, passings, fmStr, isFMPass);
+}
+
+function updateCAGradationSVGChart(activeCat, passings) {
+    const container = document.getElementById('ca-sieve-svg-container');
+    if (!container) return;
+
+    const cat = CA_SIZE_CATEGORIES[activeCat];
+    // Arrange points from smallest to largest opening (left to right matching Image 3: 4.8 -> 10 -> 20 -> 40)
+    let plotPoints = [...cat.sieves].sort((a, b) => a.size - b.size);
+
+    const plotX = 70;
+    const plotY = 25;
+    const plotW = 640;
+    const plotH = 260;
+    const yMax = 100.0;
+
+    const getX = (i) => plotX + (i / (plotPoints.length - 1)) * plotW;
+    const getY = (val) => (plotY + plotH) - (Math.min(100, Math.max(0, val)) / yMax) * plotH;
+
+    // Series 1: Batas Atas (%) (Grey triangle markers)
+    let maxPts = plotPoints.map((item, i) => ({ x: getX(i), y: getY(item.max), v: item.max, labelMm: item.labelMm }));
+    // Series 2: Batas Bawah (%) (Orange square markers)
+    let minPts = plotPoints.map((item, i) => ({ x: getX(i), y: getY(item.min), v: item.min, labelMm: item.labelMm }));
+    // Series 3: Persentase Lolos Kumulatif (%) (Blue square/diamond markers)
+    let samplePts = plotPoints.map((item, i) => {
+        let p = passings[item.sieveIdx] !== undefined ? passings[item.sieveIdx] : 0;
+        return { x: getX(i), y: getY(p), v: p, labelMm: item.labelMm };
+    });
+
+    const toPathD = (pts) => pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+    let pathDMax = toPathD(maxPts);
+    let pathDMin = toPathD(minPts);
+    let pathDSample = toPathD(samplePts);
+
+    // Horizontal grid lines for Y-axis (0, 20, 40, 60, 80, 100)
+    let gridLinesHtml = '';
+    [0, 20, 40, 60, 80, 100].forEach(v => {
+        let y = getY(v);
+        gridLinesHtml += `
+            <line x1="${plotX}" y1="${y}" x2="${plotX + plotW}" y2="${y}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3,3" />
+            <text x="${plotX - 10}" y="${y + 4}" text-anchor="end" fill="var(--text-muted)" font-size="11" font-family="var(--font-mono)">${v}</text>
+        `;
+    });
+
+    // Vertical grid & X-axis labels
+    let xTicksHtml = '';
+    plotPoints.forEach((item, i) => {
+        let x = getX(i);
+        xTicksHtml += `
+            <line x1="${x}" y1="${plotY}" x2="${x}" y2="${plotY + plotH}" stroke="rgba(255,255,255,0.05)" />
+            <text x="${x}" y="${plotY + plotH + 20}" text-anchor="middle" fill="var(--text-pure)" font-size="11" font-weight="700" font-family="var(--font-mono)">${item.labelMm}</text>
+        `;
+    });
+
+    // Markers: Batas Atas (Grey Triangle)
+    let maxMarkersHtml = maxPts.map(p => `
+        <polygon points="${p.x},${p.y - 5.5} ${p.x + 5.5},${p.y + 4} ${p.x - 5.5},${p.y + 4}" 
+                 fill="#94a3b8" stroke="#ffffff" stroke-width="1.2">
+            <title>Batas Atas (${p.labelMm} mm): ${p.v}%</title>
+        </polygon>
+    `).join('');
+
+    // Markers: Batas Bawah (Orange Square)
+    let minMarkersHtml = minPts.map(p => `
+        <rect x="${p.x - 4.5}" y="${p.y - 4.5}" width="9" height="9" 
+              fill="#f97316" stroke="#ffffff" stroke-width="1.2">
+            <title>Batas Bawah (${p.labelMm} mm): ${p.v}%</title>
+        </rect>
+    `).join('');
+
+    // Markers: Sample Lolos (Blue Square / Diamond with cyan glow)
+    let sampleMarkersHtml = samplePts.map(p => `
+        <rect x="${p.x - 4.5}" y="${p.y - 4.5}" width="9" height="9" 
+              fill="#38bdf8" stroke="#ffffff" stroke-width="1.5">
+            <title>Persentase Lolos (${p.labelMm} mm): ${p.v.toFixed(3)}%</title>
+        </rect>
+        <text x="${p.x}" y="${p.y - 9}" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="800" font-family="var(--font-mono)">${p.v === 100 ? '100%' : p.v.toFixed(1) + '%'}</text>
+    `).join('');
+
+    container.innerHTML = `
+        <svg viewBox="0 0 760 360" class="sieve-chart-svg" style="background: rgba(8, 14, 28, 0.7); border-radius: 8px;">
+            <defs>
+                <filter id="neon-glow-ca-sieve" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="3" result="blur" />
+                    <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                </filter>
+            </defs>
+
+            <!-- Plot Outline -->
+            <rect x="${plotX}" y="${plotY}" width="${plotW}" height="${plotH}" fill="rgba(10, 18, 36, 0.6)" stroke="rgba(255,255,255,0.15)" />
+
+            <!-- Grid lines & ticks -->
+            ${gridLinesHtml}
+            ${xTicksHtml}
+
+            <!-- Axis Titles -->
+            <text x="-155" y="24" transform="rotate(-90)" fill="var(--text-muted)" font-size="11" font-weight="700" font-family="var(--font-heading)" letter-spacing="1">JUMLAH PERSEN LOLOS KUMULATIF (%)</text>
+            <text x="${plotX + plotW / 2}" y="345" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-weight="700" font-family="var(--font-heading)" letter-spacing="1">UKURAN LUBANG SARINGAN (mm)</text>
+
+            <!-- Series 1: Batas Atas (Grey Line) -->
+            <path d="${pathDMax}" fill="none" stroke="#94a3b8" stroke-width="2.5" />
+
+            <!-- Series 2: Batas Bawah (Orange Line) -->
+            <path d="${pathDMin}" fill="none" stroke="#f97316" stroke-width="2.5" />
+
+            <!-- Series 3: Tested Sample % Lolos Kumulatif (Blue Line) -->
+            <path d="${pathDSample}" fill="none" stroke="#38bdf8" stroke-width="2.8" filter="url(#neon-glow-ca-sieve)" />
+
+            <!-- Markers -->
+            ${maxMarkersHtml}
+            ${minMarkersHtml}
+            ${sampleMarkersHtml}
+        </svg>
+    `;
+}
+
+function updateCAGradationComparisonTable(activeCat, passings) {
+    const tbody = document.getElementById('ca-sieve-comparison-tbody');
+    const titleEl = document.getElementById('ca-table-211-title');
+    if (!tbody) return;
+
+    const cat = CA_SIZE_CATEGORIES[activeCat];
+    if (titleEl) {
+        titleEl.textContent = (typeof currentLang !== 'undefined' && currentLang === 'EN') 
+            ? `TABLE 2.11 COARSE AGGREGATE GRADING ZONE CORRELATION (${cat.nameEn.toUpperCase()})` 
+            : `TABEL 2.11 HUBUNGAN ZONA GRADASI AGREGAT KASAR (${cat.name.toUpperCase()})`;
+    }
+
+    let html = '';
+    cat.sieves.forEach(item => {
+        let p = passings[item.sieveIdx] !== undefined ? passings[item.sieveIdx] : 0;
+        let inRange = (p >= item.min && p <= item.max);
+
+        html += `
+            <tr>
+                <td style="font-family:var(--font-mono); font-weight:700; color:var(--text-pure); text-align:center;">${item.labelMm}</td>
+                <td style="font-family:var(--font-mono); color:var(--cyan-neon); font-weight:800; text-align:center;">${p === 100 ? '100' : p.toFixed(3)}</td>
+                <td style="font-family:var(--font-mono); color:#f97316; font-weight:700; text-align:center;">${item.min}</td>
+                <td style="font-family:var(--font-mono); color:#94a3b8; font-weight:700; text-align:center;">${item.max}</td>
+                <td style="text-align:center;">
+                    ${inRange 
+                        ? `<span class="sieve-pass-badge in-range">${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? '✓ Within Limit' : '✓ Masuk Batas'}</span>` 
+                        : `<span class="sieve-pass-badge out-range">${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? '✗ Out of Limit' : '✗ Di Luar Batas'}</span>`}
+                </td>
+            </tr>
+        `;
+    });
+    tbody.innerHTML = html;
+}
+
+function updateCASNISpecsTable(activeCat) {
+    const catKeys = ['40mm', '20mm', '12.5mm'];
+    catKeys.forEach(k => {
+        let headerId = k === '12.5mm' ? 'th-ca-cat-12_5mm' : `th-ca-cat-${k}`;
+        let colClass = k === '12.5mm' ? 'col-ca-cat-12_5mm' : `col-ca-cat-${k}`;
+        let th = document.getElementById(headerId);
+        if (th) {
+            if (k === activeCat) th.classList.add('ca-zone-active-header');
+            else th.classList.remove('ca-zone-active-header');
+        }
+
+        let cells = document.querySelectorAll(`.${colClass}`);
+        cells.forEach(td => {
+            if (k === activeCat) td.classList.add('ca-zone-active-col');
+            else td.classList.remove('ca-zone-active-col');
+        });
+    });
+}
+
+function updateCAGradationConclusionCard(activeCat, detectedCat, passings, fmStr, isFMPass) {
+    const textEl = document.getElementById('ca-sieve-conclusion-text');
+    const badgeEl = document.getElementById('ca-sieve-eval-status-badge');
+    const cardFm = document.getElementById('ca-sieve-card-fm');
+    const cardFmStatus = document.getElementById('ca-sieve-card-fm-status');
+    const cardCat = document.getElementById('ca-sieve-card-cat');
+    const cardCatStatus = document.getElementById('ca-sieve-card-cat-status');
+    const cardRecom = document.getElementById('ca-sieve-card-recom');
+
+    const cat = CA_SIZE_CATEGORIES[activeCat];
+    let inRangeCount = 0;
+    cat.sieves.forEach(item => {
+        let p = passings[item.sieveIdx] !== undefined ? passings[item.sieveIdx] : 0;
+        if (p >= item.min && p <= item.max) inRangeCount++;
+    });
+
+    const detectedCatObj = CA_SIZE_CATEGORIES[detectedCat];
+
+    if (textEl) {
+        if (typeof currentLang !== 'undefined' && currentLang === 'EN') {
+            textEl.innerHTML = `
+                Based on coarse aggregate gradation test results, the tested aggregate is classified under 
+                <strong style="color:#e05638;">${detectedCatObj.nameEn} (${detectedCatObj.shortName})</strong> 
+                because its particle size distribution matches this specification category closest. 
+                Below is the comparison table and gradation curve of the coarse aggregate cumulative percentage passing (%) 
+                against standard grading limits specified in <strong>SNI 03-1968-1990 / ASTM C136</strong>.
+            `;
+        } else {
+            textEl.innerHTML = `
+                Berdasarkan hasil praktikum gradasi agregat kasar, diperoleh bahwa agregat yang diuji termasuk dalam 
+                <strong style="color:#e05638;">kategori ukuran maksimum ${detectedCatObj.shortName}</strong>. 
+                Sebagaimana ditunjukkan pada tabel dan grafik zona gradasi berikut, seluruh persentase lolos kumulatif 
+                berada di dalam rentang batas spesifikasi <strong>SNI 03-1968-1990</strong>.
+            `;
+        }
+    }
+
+    let isOverallPass = isFMPass && (inRangeCount === cat.sieves.length);
+
+    if (badgeEl) {
+        if (isOverallPass) {
+            badgeEl.textContent = (typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'MEETS SPECIFICATIONS (SNI 03-1968-1990)' : 'MEMENUHI SYARAT (SNI 03-1968-1990)';
+            badgeEl.className = 'telemetry-chip live-chip';
+            badgeEl.style.color = '';
+        } else {
+            badgeEl.textContent = (typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'GRADING ADJUSTMENT / BLENDING REQUIRED' : 'PERLU PERBAIKAN GRADASI / BLENDING';
+            badgeEl.className = 'telemetry-chip';
+            badgeEl.style.color = '#ef4444';
+        }
+    }
+
+    if (cardFm) cardFm.textContent = fmStr;
+    if (cardFmStatus) {
+        if (isFMPass) {
+            cardFmStatus.innerHTML = (typeof currentLang !== 'undefined' && currentLang === 'EN') 
+                ? '✓ Standard SNI 03-1968: 5.00 &ndash; 8.00' 
+                : '✓ Standar SNI 03-1968: 5.00 &ndash; 8.00';
+            cardFmStatus.style.color = 'var(--accent-emerald)';
+        } else {
+            cardFmStatus.innerHTML = (typeof currentLang !== 'undefined' && currentLang === 'EN') 
+                ? '! Out of Standard Range (5.00 &ndash; 8.00)' 
+                : '! Di Luar Batas Standar (5.00 &ndash; 8.00)';
+            cardFmStatus.style.color = '#ef4444';
+        }
+    }
+
+    if (cardCat) cardCat.textContent = (typeof currentLang !== 'undefined' && currentLang === 'EN') ? cat.nameEn : cat.name;
+    if (cardCatStatus) {
+        cardCatStatus.textContent = (typeof currentLang !== 'undefined' && currentLang === 'EN')
+            ? `${inRangeCount} of ${cat.sieves.length} sieves within specification limits`
+            : `${inRangeCount} dari ${cat.sieves.length} saringan masuk batas spesifikasi`;
+        cardCatStatus.style.color = inRangeCount === cat.sieves.length ? 'var(--accent-emerald)' : '#f59e0b';
+    }
+
+    if (cardRecom) {
+        if (isOverallPass) {
+            cardRecom.textContent = (typeof currentLang !== 'undefined' && currentLang === 'EN')
+                ? 'Suitable for Reinforced / Mass Concrete Mix'
+                : 'Layak untuk Campuran Beton Bertulang / Massa';
+            cardRecom.style.color = 'var(--accent-emerald)';
+        } else {
+            cardRecom.textContent = (typeof currentLang !== 'undefined' && currentLang === 'EN')
+                ? 'Requires Grading Blending with Secondary Fractions'
+                : 'Perlu Dicampur (Blending) Fraksi Agregat Lain';
+            cardRecom.style.color = '#f59e0b';
+        }
+    }
+}
+
+// Backward-compatible wrappers for legacy callers
+function renderCASieveTable(weights) {
+    if (weights && Array.isArray(weights)) {
+        weights.forEach((w, i) => {
+            if (i < caGradationWeights.length) caGradationWeights[i] = w;
+        });
+    }
+    renderCAGradationTableRows();
+    recalcCAGradationSieve();
 }
 
 function recalcCASieve() {
     let inputs = document.querySelectorAll('.ca-sieve-input');
-    let weights = [];
-    inputs.forEach(inp => weights.push(parseFloat(inp.value) || 0));
-    renderCASieveTable(weights);
+    inputs.forEach(inp => {
+        let idx = parseInt(inp.getAttribute('data-index') || inp.id.replace('ca-sieve-input-', ''));
+        if (!isNaN(idx) && idx < caGradationWeights.length) {
+            caGradationWeights[idx] = parseFloat(inp.value) || 0;
+        }
+    });
+    recalcCAGradationSieve();
 }
 
 function resetCASieveDefault() {
-    renderCASieveTable(DEFAULT_CA_SIEVE_WEIGHTS);
+    resetCAGradationDefault();
 }
 
 function calcCAAbrasion() {
