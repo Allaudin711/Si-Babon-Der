@@ -1843,8 +1843,8 @@ function applyLanguage() {
         }
     }
 
-    const subTitle = document.querySelector('.header-brand-title span');
-    if (subTitle) subTitle.innerHTML = t('headerSubtitle');
+    const subTitle = document.querySelector('.brand-subtitle') || document.querySelector('.header-brand-title span');
+    if (subTitle) subTitle.innerHTML = currentLang === 'EN' ? 'Concrete Beam &amp; Cylinder Simulation' : 'Simulasi Balok Beton &amp; Silinder';
 
     const tourBtnText = document.getElementById('tool-guide-btn-text') || document.getElementById('btn-tool-guide-text');
     if (tourBtnText) tourBtnText.textContent = currentLang === 'EN' ? 'Tool Guide' : 'Panduan Fitur';
@@ -5564,26 +5564,29 @@ const CHAPTER_THEMES = {
 const TESTING_MODULES = [
     {
         id: 'concrete',
-        title: CHAPTER_THEMES['concrete'].title,
+        title: 'Beton',
+        titleEN: 'Concrete',
         themeColor: CHAPTER_THEMES['concrete'].accent,
         cadIcon: CHAPTER_THEMES['concrete'].cadIcon
     },
     {
         id: 'coarse-aggregate',
-        title: CHAPTER_THEMES['coarse-aggregate'].title,
+        title: 'Agregat Kasar',
+        titleEN: 'Coarse Aggregate',
         themeColor: CHAPTER_THEMES['coarse-aggregate'].accent,
         cadIcon: CHAPTER_THEMES['coarse-aggregate'].cadIcon
     },
     {
         id: 'fine-aggregate',
-        title: CHAPTER_THEMES['fine-aggregate'].title,
+        title: 'Agregat Halus',
+        titleEN: 'Fine Aggregate',
         themeColor: CHAPTER_THEMES['fine-aggregate'].accent,
         cadIcon: CHAPTER_THEMES['fine-aggregate'].cadIcon
     },
-
     {
         id: 'guides',
-        title: CHAPTER_THEMES['guides'].title,
+        title: 'Buku Modul',
+        titleEN: 'Testing Guides',
         themeColor: CHAPTER_THEMES['guides'].accent,
         cadIcon: CHAPTER_THEMES['guides'].cadIcon
     }
@@ -5667,7 +5670,7 @@ function renderModuleCardStack() {
                         ${mod.cadIcon}
                     </div>
                     <div class="card-title-single" style="color: ${isTop ? '#ffffff' : 'var(--text-pure)'}">
-                        ${mod.title}
+                        ${currentLang === 'EN' ? (mod.titleEN || mod.title) : mod.title}
                     </div>
                 </div>
 
@@ -5751,7 +5754,8 @@ function activateModule(moduleId) {
     playSynthSound('hydraulic');
 
     const mod = TESTING_MODULES.find(m => m.id === moduleId);
-    showToast(`Workspace beralih ke: ${mod.title}`, "fa-solid fa-layer-group");
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+    showToast(isEn ? `Switched workspace to: ${mod.titleEN || mod.title}` : `Workspace beralih ke: ${mod.title}`, "fa-solid fa-layer-group");
 
     updateSidebarAndWorkspaceForModule();
 }
@@ -5764,7 +5768,9 @@ const PDF_GUIDE_MAP = {
     'concrete': {
         topicId: 'concrete',
         title: 'MODUL OPERASIONAL & SPESIFIKASI TEKNIS - SI BABON DER!',
+        titleEN: 'OPERATIONAL MANUAL & TECHNICAL SPECIFICATIONS - SI BABON DER!',
         subtitle: 'Simulasi Balok Beton Bertulang & Silinder Uji Laboratorium Interaktif Berbasis Standar SNI 2847:2019 & ASTM International',
+        subtitleEN: 'Interactive Reinforced Concrete Beam & Lab Test Cylinder Simulation Based on SNI 2847:2019 & ASTM International',
         badge: 'Rev 2.4 (2026) • SNI / ASTM / ACI',
         fileName: 'Panduan_Pengujian_Beton_SNI_ASTM.pdf',
         pdfPath: 'static/pdf/Panduan_Pengujian_Beton_SNI_ASTM.pdf',
@@ -6319,33 +6325,33 @@ function renderTestingGuidesWorkspace(topicId) {
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
                     </div>
                     <div>
-                        <div style="font-size: 13px; font-weight: 800; color: #fff;">UNDUH DOKUMEN PDF</div>
+                        <div style="font-size: 13px; font-weight: 800; color: #fff;">${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'DOWNLOAD PDF DOCUMENT' : 'UNDUH DOKUMEN PDF'}</div>
                         <div style="font-size: 10px; color: #a855f7; font-family: var(--font-mono);">${guide.fileName}</div>
                     </div>
                 </div>
 
                 <div class="pdf-file-info" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 11px; color: var(--text-secondary); background: rgba(8, 16, 36, 0.7); padding: 10px; border-radius: 6px; border: 1px solid var(--border-dim);">
-                    <div>Ukuran: <strong style="color: #fff;">${guide.fileSize}</strong></div>
+                    <div>${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Size:' : 'Ukuran:'} <strong style="color: #fff;">${guide.fileSize}</strong></div>
                     <div>Format: <strong style="color: #ef4444;">Portable Doc (PDF)</strong></div>
-                    <div>Versi: <strong style="color: var(--cyan-neon);">2026.1</strong></div>
-                    <div>Akses: <strong style="color: var(--accent-emerald);">Publik / Lab Ready</strong></div>
+                    <div>${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Version:' : 'Versi:'} <strong style="color: var(--cyan-neon);">2026.1</strong></div>
+                    <div>${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Access:' : 'Akses:'} <strong style="color: var(--accent-emerald);">${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Public / Lab Ready' : 'Publik / Lab Ready'}</strong></div>
                 </div>
 
                 <a href="${guide.pdfPath}" download="${guide.fileName}" class="btn-download-pdf">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                    UNDUH FILE PDF SEKARANG
+                    ${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'DOWNLOAD PDF FILE NOW' : 'UNDUH FILE PDF SEKARANG'}
                 </a>
 
                 <a href="${guide.pdfPath}" target="_blank" class="btn-preview-pdf" style="text-decoration: none; text-align: center; display: block; padding: 8px; border-radius: 6px; font-size: 11px; font-weight: 700;">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:4px;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                    Pratinjau di Tab Browser
+                    ${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Preview in Browser Tab' : 'Pratinjau di Tab Browser'}
                 </a>
             </div>
 
             <!-- Quick Jump to Other Testing Guides -->
             <div class="panel-card" style="padding: 12px; display: flex; flex-direction: column; gap: 8px;">
                 <div class="card-title" style="font-size: 11.5px; margin-bottom: 2px;">
-                    Pilih Topik Panduan Lainnya
+                    ${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Select Other Guide Topics' : 'Pilih Topik Panduan Lainnya'}
                 </div>
                 ${otherTopicsHtml}
             </div>
@@ -6362,108 +6368,98 @@ function updateSidebarAndWorkspaceForModule() {
     const navContainer = document.getElementById('sidebar-nav-container');
 
     if (activeModule === 'concrete') {
-        if (headingEl) headingEl.textContent = t('navHeadingConcrete', 'WORKSPACE NAVIGATION');
+        if (headingEl) headingEl.textContent = currentLang === 'EN' ? 'WORKSPACE NAVIGATION' : 'NAVIGASI RUANG KERJA';
         if (navContainer) {
             navContainer.innerHTML = `
                 <button class="btn-nav ${currentActiveTab === 'create' ? 'active' : ''}" onclick="switchTab(this, 'create')">
                     <img src="static/icons/menu-create.svg" alt="Create Element Logo" class="nav-btn-logo nav-logo-create">
-                    <span>Create Element</span>
+                    <span>${currentLang === 'EN' ? 'Create Element' : 'Buat Elemen'}</span>
                 </button>
                 <button class="btn-nav ${currentActiveTab === 'loss' ? 'active' : ''}" onclick="switchTab(this, 'loss')">
                     <img src="static/icons/menu-loss.svg" alt="Material Loss Logo" class="nav-btn-logo nav-logo-loss">
-                    <span>Material Loss</span>
+                    <span>${currentLang === 'EN' ? 'Material Loss' : 'Kehilangan Material'}</span>
                 </button>
                 <button class="btn-nav ${currentActiveTab === 'pengujian' ? 'active' : ''}" onclick="switchTab(this, 'pengujian')">
                     <img src="static/icons/menu-pengujian.svg" alt="Lab Testing Logo" class="nav-btn-logo nav-logo-pengujian">
-                    <span>Lab Testing</span>
+                    <span>${currentLang === 'EN' ? 'Lab Testing' : 'Pengujian Lab'}</span>
                     <span class="nav-badge">UTM</span>
                 </button>
                 <button class="btn-nav ${currentActiveTab === 'analisis' ? 'active' : ''}" onclick="switchTab(this, 'analisis')">
                     <img src="static/icons/menu-analisis.svg" alt="Analysis Report Logo" class="nav-btn-logo nav-logo-analisis">
-                    <span>Analysis Report</span>
+                    <span>${currentLang === 'EN' ? 'Analysis Report' : 'Laporan Analisis'}</span>
                 </button>
                 <button class="btn-nav ${currentActiveTab === 'rab' ? 'active' : ''}" onclick="switchTab(this, 'rab')">
                     <img src="static/icons/menu-rab.svg" alt="Cost &amp; BoQ Logo" class="nav-btn-logo nav-logo-rab">
-                    <span>Cost &amp; BoQ</span>
+                    <span>${currentLang === 'EN' ? 'Cost &amp; BoQ' : 'Biaya &amp; RAB'}</span>
                 </button>
                 <button class="btn-nav ${currentActiveTab === 'karbon' ? 'active' : ''}" onclick="switchTab(this, 'karbon')">
                     <img src="static/icons/menu-karbon.svg" alt="Carbon Footprint Logo" class="nav-btn-logo nav-logo-karbon">
-                    <span>Carbon Footprint</span>
+                    <span>${currentLang === 'EN' ? 'Carbon Footprint' : 'Jejak Karbon'}</span>
                     <span class="nav-badge" style="color:var(--accent-emerald); border-color:var(--accent-emerald);">ECO</span>
                 </button>
                 <button class="btn-nav ${currentActiveTab === 'ekspor' ? 'active' : ''}" onclick="switchTab(this, 'ekspor')">
                     <img src="static/icons/menu-ekspor.svg" alt="Export Report Logo" class="nav-btn-logo nav-logo-ekspor">
-                    <span>Export Report</span>
-                </button>
-                <button class="btn-nav ${currentActiveTab === 'pertempuran' ? 'active' : ''}" onclick="switchTab(this, 'pertempuran')">
-                    <img src="static/logo-favicon.jpg" alt="Battle Logo" class="nav-btn-logo nav-logo-battle" onerror="this.onerror=null; this.src='static/logo-favicon.jpeg.jpeg';">
-                    <span>Structural Battle</span>
-                    <span class="nav-badge">BATTLE</span>
+                    <span>${currentLang === 'EN' ? 'Export Report' : 'Ekspor Laporan'}</span>
                 </button>
             `;
         }
-
-        // Render concrete active tab
-        const firstNav = navContainer ? navContainer.querySelector('.btn-nav.active') || navContainer.querySelector('.btn-nav') : null;
-        switchTab(firstNav, currentActiveTab || 'create');
     } else if (activeModule === 'guides') {
-        if (headingEl) headingEl.textContent = t('navHeadingGuides', 'PANDUAN PENGUJIAN (SNI & ASTM)');
+        if (headingEl) headingEl.textContent = currentLang === 'EN' ? 'TESTING GUIDES (SNI & ASTM)' : 'PANDUAN PENGUJIAN (SNI & ASTM)';
         const curTopic = activeGuideTopic || 'concrete';
 
         if (navContainer) {
             navContainer.innerHTML = `
                 <button class="btn-back-to-concrete" onclick="activateModule('concrete')" style="margin-bottom: 6px; width: 100%;">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                    ${t('backToConcrete', currentLang === 'EN' ? 'Back to Concrete' : 'Kembali ke Beton')}
+                    ${currentLang === 'EN' ? 'Back to Concrete' : 'Kembali ke Beton'}
                 </button>
                 <button class="btn-nav ${curTopic === 'concrete' ? 'active' : ''}" onclick="switchGuideTopic('concrete')">
-                    <span style="color:#a855f7; font-weight:800;">1.</span> <span>Concrete Testing</span>
+                    <span style="color:#a855f7; font-weight:800;">1.</span> <span>${currentLang === 'EN' ? 'Concrete Guide' : 'Panduan Beton'}</span>
                     <span class="nav-badge">C39</span>
                 </button>
                 <button class="btn-nav ${curTopic === 'fine-aggregate' ? 'active' : ''}" onclick="switchGuideTopic('fine-aggregate')">
-                    <span style="color:#a855f7; font-weight:800;">2.</span> <span>Fine Aggregate</span>
+                    <span style="color:#a855f7; font-weight:800;">2.</span> <span>${currentLang === 'EN' ? 'Fine Aggregate Guide' : 'Panduan Agregat Halus'}</span>
                     <span class="nav-badge">C128</span>
                 </button>
                 <button class="btn-nav ${curTopic === 'coarse-aggregate' ? 'active' : ''}" onclick="switchGuideTopic('coarse-aggregate')">
-                    <span style="color:#a855f7; font-weight:800;">3.</span> <span>Coarse Aggregate</span>
+                    <span style="color:#a855f7; font-weight:800;">3.</span> <span>${currentLang === 'EN' ? 'Coarse Aggregate Guide' : 'Panduan Agregat Kasar'}</span>
                     <span class="nav-badge">C127</span>
                 </button>
-
             `;
         }
         renderTestingGuidesWorkspace(curTopic);
     } else if (activeModule === 'fine-aggregate') {
-        if (headingEl) headingEl.textContent = t('navHeadingFA', 'AGREGAT HALUS (SNI & ASTM)');
+        if (headingEl) headingEl.textContent = currentLang === 'EN' ? 'FINE AGGREGATE (SNI & ASTM)' : 'AGREGAT HALUS (SNI & ASTM)';
         const activeSub = currentSubModuleView['fine-aggregate'] || 'fa-spec-grav';
 
         if (navContainer) {
             navContainer.innerHTML = `
                 <button class="btn-back-to-concrete" onclick="activateModule('concrete')" style="margin-bottom: 6px; width: 100%;">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                    ${t('backToConcrete', currentLang === 'EN' ? 'Back to Concrete' : 'Kembali ke Beton')}
+                    ${currentLang === 'EN' ? 'Back to Concrete' : 'Kembali ke Beton'}
                 </button>
                 <button class="btn-nav ${activeSub === 'fa-spec-grav' ? 'active' : ''}" onclick="switchSubModuleView('fine-aggregate', 'fa-spec-grav', this)">
-                    <span style="color:#f59e0b; font-weight:800;">1.</span> <span>Berat Jenis &amp; Penyerapan Air</span>
+                    <span style="color:#f59e0b; font-weight:800;">1.</span> <span>${currentLang === 'EN' ? 'Specific Gravity &amp; Absorption' : 'Berat Jenis &amp; Penyerapan Air'}</span>
                     <span class="nav-badge">C128</span>
                 </button>
                 <button class="btn-nav ${activeSub === 'fa-moisture' ? 'active' : ''}" onclick="switchSubModuleView('fine-aggregate', 'fa-moisture', this)">
-                    <span style="color:#f59e0b; font-weight:800;">2.</span> <span>Kadar Air Asli</span>
+                    <span style="color:#f59e0b; font-weight:800;">2.</span> <span>${currentLang === 'EN' ? 'Moisture Content' : 'Kadar Air Asli'}</span>
                     <span class="nav-badge">C566</span>
                 </button>
                 <button class="btn-nav ${activeSub === 'fa-silt' ? 'active' : ''}" onclick="switchSubModuleView('fine-aggregate', 'fa-silt', this)">
-                    <span style="color:#f59e0b; font-weight:800;">3.</span> <span>Kandungan Lumpur #200</span>
+                    <span style="color:#f59e0b; font-weight:800;">3.</span> <span>${currentLang === 'EN' ? 'Silt Content #200' : 'Kandungan Lumpur #200'}</span>
                     <span class="nav-badge">C117</span>
                 </button>
                 <button class="btn-nav ${activeSub === 'fa-unit-weight' ? 'active' : ''}" onclick="switchSubModuleView('fine-aggregate', 'fa-unit-weight', this)">
-                    <span style="color:#f59e0b; font-weight:800;">4.</span> <span>Bobot Isi &amp; Rongga Udara</span>
+                    <span style="color:#f59e0b; font-weight:800;">4.</span> <span>${currentLang === 'EN' ? 'Bulk Density &amp; Void Content' : 'Bobot Isi &amp; Rongga Udara'}</span>
                     <span class="nav-badge">C29</span>
                 </button>
                 <button class="btn-nav ${activeSub === 'fa-sieve' ? 'active' : ''}" onclick="switchSubModuleView('fine-aggregate', 'fa-sieve', this)">
-                    <span style="color:#f59e0b; font-weight:800;">5.</span> <span>Gradasi &amp; Modulus FM</span>
+                    <span style="color:#f59e0b; font-weight:800;">5.</span> <span>${currentLang === 'EN' ? 'Gradation &amp; Fineness Modulus' : 'Gradasi &amp; Modulus Butir (MHB)'}</span>
                     <span class="nav-badge">C136</span>
                 </button>
                 <button class="btn-nav ${activeSub === 'fa-organic' ? 'active' : ''}" onclick="switchSubModuleView('fine-aggregate', 'fa-organic', this)">
-                    <span style="color:#f59e0b; font-weight:800;">6.</span> <span>Zat Organik / NaOH</span>
+                    <span style="color:#f59e0b; font-weight:800;">6.</span> <span>${currentLang === 'EN' ? 'Organic Impurities' : 'Kandungan Zat Organik'}</span>
                     <span class="nav-badge">C40</span>
                 </button>
             `;
@@ -6721,7 +6717,7 @@ function renderFASpecGravWorkspace() {
                     <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
                         ${isEn 
                             ? 'Standard pycnometer test to determine Bulk Specific Gravity, SSD, Apparent, and Water Absorption of sand.' 
-                            : 'Pengujian piknometer untuk menentukan Bulk Specific Gravity, SSD, Apparent, dan Water Absorption pasir beton.'}
+                            : 'Pengujian piknometer untuk menentukan berat jenis curah kering, jenuh kering permukaan (SSD), semu, dan penyerapan air pasir beton.'}
                     </div>
                 </div>
                 <span class="module-header-code" onclick="switchGuideTopic('fine-aggregate')" title="Buka Standar di Modul Panduan"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-right:4px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg> SNI 1970:2016 / ASTM C128</span>
@@ -6870,7 +6866,7 @@ function calcFASpecGrav() {
         tbody.innerHTML = `
             <tr>
                 <td style="text-align:center; font-weight:700; color:var(--text-muted);">1</td>
-                <td style="font-weight:600;">${isEn ? 'Bulk Specific Gravity (Dry)' : 'Berat Jenis Curah Kering (Bulk Specific Gravity)'}</td>
+                <td style="font-weight:600;">${isEn ? 'Bulk Dry Specific Gravity (Sd)' : 'Berat Jenis Curah Kering (Sd)'}</td>
                 <td><span class="formula-code">AAH / (BAH + SAH - CAH)</span></td>
                 <td style="text-align:center; font-family:var(--font-mono); color:var(--chapter-accent, #f59e0b);">-</td>
                 ${r1Cells}
@@ -6971,7 +6967,7 @@ function calcFASpecGrav() {
     if (resBox) {
         resBox.innerHTML = `
             <div class="result-row">
-                <span class="result-label">1. Berat Jenis Curah Kering (Bulk Specific Gravity):</span>
+                <span class="result-label">1. ${(typeof currentLang !== "undefined" && currentLang === "EN") ? "Bulk Dry Specific Gravity (Sd):" : "Berat Jenis Curah Kering (Sd):"}</span>
                 <span class="result-val">${avgBulk.toFixed(4)}</span>
             </div>
             <div class="result-row">
@@ -6979,7 +6975,7 @@ function calcFASpecGrav() {
                 <span class="result-val">${avgSSD.toFixed(4)}</span>
             </div>
             <div class="result-row">
-                <span class="result-label">3. Berat Jenis Semu (Apparent Specific Gravity):</span>
+                <span class="result-label">3. ${(typeof currentLang !== "undefined" && currentLang === "EN") ? "Apparent Specific Gravity (Sa):" : "Berat Jenis Semu (Sa):"}</span>
                 <span class="result-val">${avgApp.toFixed(4)}</span>
             </div>
             <div class="result-row">
@@ -7006,14 +7002,16 @@ const FA_SIEVE_ITEMS = [
     { no: 'No. 30', size: 0.60, sizeStr: '0,6', name: 'No. 30 (0,60 mm)' },
     { no: 'No. 50', size: 0.30, sizeStr: '0,3', name: 'No. 50 (0,30 mm)' },
     { no: 'No. 100', size: 0.15, sizeStr: '0,15', name: 'No. 100 (0,15 mm)' },
-    { no: 'Pan', size: 0, sizeStr: '< 0,15', name: 'Pan Dasar' }
+    { no: 'Pan', size: 0, sizeStr: '< 0,15', name: 'Pan Dasar', nameEN: 'Pan' }
 ];
 
 const SNI_ZONE_SPECS = {
     1: {
         id: 1,
         name: 'Zona 1 (Pasir Sangat Kasar)',
+        nameEN: 'Zone 1 (Very Coarse Sand)',
         shortName: 'Zona 1',
+        shortNameEN: 'Zone 1',
         limits: [
             { min: 100, max: 100, str: '100' },
             { min: 90, max: 100, str: '90 - 100' },
@@ -7027,7 +7025,9 @@ const SNI_ZONE_SPECS = {
     2: {
         id: 2,
         name: 'Zona 2 (Pasir Kasar / Agak Kasar)',
+        nameEN: 'Zone 2 (Coarse Sand)',
         shortName: 'Zona 2',
+        shortNameEN: 'Zone 2',
         limits: [
             { min: 100, max: 100, str: '100' },
             { min: 90, max: 100, str: '90 - 100' },
@@ -7041,7 +7041,9 @@ const SNI_ZONE_SPECS = {
     3: {
         id: 3,
         name: 'Zona 3 (Pasir Sedang)',
+        nameEN: 'Zone 3 (Medium Sand)',
         shortName: 'Zona 3',
+        shortNameEN: 'Zone 3',
         limits: [
             { min: 100, max: 100, str: '100' },
             { min: 90, max: 100, str: '90 - 100' },
@@ -7055,7 +7057,9 @@ const SNI_ZONE_SPECS = {
     4: {
         id: 4,
         name: 'Zona 4 (Pasir Halus)',
+        nameEN: 'Zone 4 (Fine Sand)',
         shortName: 'Zona 4',
+        shortNameEN: 'Zone 4',
         limits: [
             { min: 100, max: 100, str: '100' },
             { min: 95, max: 100, str: '95 - 100' },
@@ -7115,7 +7119,7 @@ function renderFASieveWorkspace() {
                 <div>
                     <div class="module-header-title">
                         <span style="color:#f59e0b;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg></span>
-                        ${currentLang === 'EN' ? 'SIEVE ANALYSIS & FINENESS MODULUS' : 'ANALISIS SARINGAN & MODULUS KEHALUSAN (FINENESS MODULUS)'}
+                        ${currentLang === 'EN' ? 'SIEVE ANALYSIS & FINENESS MODULUS' : 'ANALISIS SARINGAN & MODULUS KEHALUSAN (MHB)'}
                     </div>
                     <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
                         ${currentLang === 'EN' 
@@ -7124,13 +7128,13 @@ function renderFASieveWorkspace() {
                     </div>
                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:10px;">
                         <span style="font-size:11px; color:var(--text-muted); font-weight:700;">Preset:</span>
-                        <button class="btn-zone-pill" onclick="loadFASievePreset('default')">Data SNI Lab (1000g)</button>
-                        <button class="btn-zone-pill" onclick="loadFASievePreset('zone1')">Preset Zona 1</button>
-                        <button class="btn-zone-pill" onclick="loadFASievePreset('zone2')">Preset Zona 2</button>
-                        <button class="btn-zone-pill" onclick="loadFASievePreset('zone3')">Preset Zona 3</button>
-                        <button class="btn-zone-pill" onclick="loadFASievePreset('zone4')">Preset Zona 4</button>
+                        <button class="btn-zone-pill" onclick="loadFASievePreset('default')">${currentLang === 'EN' ? 'SNI Lab Data (1000g)' : 'Data SNI Lab (1000g)'}</button>
+                        <button class="btn-zone-pill" onclick="loadFASievePreset('zone1')">${currentLang === 'EN' ? 'Zone 1 Preset' : 'Preset Zona 1'}</button>
+                        <button class="btn-zone-pill" onclick="loadFASievePreset('zone2')">${currentLang === 'EN' ? 'Zone 2 Preset' : 'Preset Zona 2'}</button>
+                        <button class="btn-zone-pill" onclick="loadFASievePreset('zone3')">${currentLang === 'EN' ? 'Zone 3 Preset' : 'Preset Zona 3'}</button>
+                        <button class="btn-zone-pill" onclick="loadFASievePreset('zone4')">${currentLang === 'EN' ? 'Zone 4 Preset' : 'Preset Zona 4'}</button>
                         <button class="btn-action" style="padding:4px 12px; font-size:11px; margin-left:auto;" onclick="resetFASieveDefault()">
-                            Reset Standar
+                            ${currentLang === 'EN' ? 'Reset Standard' : 'Reset Standar'}
                         </button>
                     </div>
                 </div>
@@ -7140,9 +7144,9 @@ function renderFASieveWorkspace() {
             <!-- Card 1: Interactive Data Input & Calculation Grid -->
             <div class="testing-calc-card" style="width: 100%;">
                 <div class="testing-calc-header" style="flex-wrap: wrap; gap: 10px;">
-                    <span>TABEL HASIL PENGUJIAN GRADASI BUTIRAN AGREGAT HALUS</span>
+                    <span>${currentLang === 'EN' ? 'FINE AGGREGATE SIEVE ANALYSIS & GRADATION TEST TABLE' : 'TABEL HASIL PENGUJIAN GRADASI BUTIRAN AGREGAT HALUS'}</span>
                     <div style="display:flex; align-items:center; gap:10px;">
-                        <span class="telemetry-chip live-chip"><span class="dot-live"></span>BERAT TOTAL: <strong id="fa-sieve-total-wt" style="color:#f59e0b;">1000.0</strong> g</span>
+                        <span class="telemetry-chip live-chip"><span class="dot-live"></span>${currentLang === 'EN' ? 'TOTAL SAMPLE:' : 'BERAT TOTAL:'} <strong id="fa-sieve-total-wt" style="color:#f59e0b;">1000.0</strong> g</span>
                         <span class="telemetry-chip" style="color:var(--cyan-neon); font-weight:800;">MHB / FM: <span id="fa-sieve-fm-badge">2.32</span></span>
                     </div>
                 </div>
@@ -7151,12 +7155,12 @@ function renderFASieveWorkspace() {
                         <thead>
                             <tr>
                                 <th style="width:40px;">No.</th>
-                                <th>Nomor Ayakan</th>
-                                <th>Ukuran Lubang (mm)</th>
-                                <th style="color:#f59e0b; width:190px;">Berat Tertahan (gram) <span style="font-size:10px; font-weight:400; opacity:0.85;">[Input Lab]</span></th>
-                                <th>% Tertahan</th>
-                                <th>% Tertahan Kumulatif</th>
-                                <th>% Lolos Kumulatif</th>
+                                <th>${currentLang === 'EN' ? 'Sieve Designation' : 'Nomor Ayakan'}</th>
+                                <th>${currentLang === 'EN' ? 'Opening (mm)' : 'Ukuran Lubang (mm)'}</th>
+                                <th style="color:#f59e0b; width:190px;">${currentLang === 'EN' ? 'Retained Weight (g) <span style="font-size:10px; font-weight:400; opacity:0.85;">[Lab Input]</span>' : 'Berat Tertahan (gram) <span style="font-size:10px; font-weight:400; opacity:0.85;">[Input Lab]</span>'}</th>
+                                <th>${currentLang === 'EN' ? '% Retained' : '% Tertahan'}</th>
+                                <th>${currentLang === 'EN' ? 'Cumulative % Retained' : '% Tertahan Kumulatif'}</th>
+                                <th>${currentLang === 'EN' ? 'Cumulative % Passing' : '% Lolos Kumulatif'}</th>
                             </tr>
                         </thead>
                         <tbody id="fa-sieve-tbody">
@@ -7164,7 +7168,7 @@ function renderFASieveWorkspace() {
                         </tbody>
                         <tfoot>
                             <tr style="background: rgba(14, 25, 52, 0.9); font-weight: 800; border-top: 2px solid var(--border-medium);">
-                                <td colspan="3" style="text-align: right; color: var(--text-pure);">JUMLAH TOTAL:</td>
+                                <td colspan="3" style="text-align: right; color: var(--text-pure);">${currentLang === 'EN' ? 'TOTAL SUM:' : 'JUMLAH TOTAL:'}</td>
                                 <td style="color:#f59e0b; font-family: var(--font-mono); font-size: 13px;"><span id="fa-sieve-footer-total">1000.0</span> g</td>
                                 <td style="color:var(--text-pure); font-family: var(--font-mono); font-size: 13px;"><span id="fa-sieve-footer-pct">100.00</span>%</td>
                                 <td style="color:var(--cyan-neon); font-family: var(--font-mono); font-size: 13px;"><span id="fa-sieve-footer-cum">231.87</span>%</td>
@@ -7174,7 +7178,7 @@ function renderFASieveWorkspace() {
                                 <td colspan="7" style="padding: 10px 14px;">
                                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
                                         <div style="font-family:var(--font-mono); color:var(--text-secondary);">
-                                            Rumus MHB: <span style="color:var(--cyan-neon);">&Sigma; % Tertahan Kumulatif (tanpa Pan) / 100</span> = <span id="fa-sieve-fm-calc-detail" style="color:#f59e0b; font-weight:700;">231.87 / 100 = 2.32</span>
+                                            ${currentLang === 'EN' ? 'FM Formula: <span style="color:var(--cyan-neon);">&Sigma; Cumulative % Retained (excl. Pan) / 100</span>' : 'Rumus MHB: <span style="color:var(--cyan-neon);">&Sigma; % Tertahan Kumulatif (tanpa Pan) / 100</span>'} = <span id="fa-sieve-fm-calc-detail" style="color:#f59e0b; font-weight:700;">231.87 / 100 = 2.32</span>
                                         </div>
                                         <div id="fa-sieve-fm-eval" style="font-size: 12px; font-weight: 800; color: var(--accent-emerald);">
                                             ✓ Memenuhi Syarat Pasir Beton (2.20 &ndash; 3.10)
@@ -7191,10 +7195,10 @@ function renderFASieveWorkspace() {
             <div class="testing-calc-card" style="width: 100%; margin-top: 18px;">
                 <div class="testing-calc-header" style="flex-wrap: wrap; gap: 12px;">
                     <div style="display:flex; align-items:center; gap:8px;">
-                        <span style="color:#f59e0b;">GRAFIK DISTRIBUSI BUTIRAN &amp; BATAS ZONA GRADASI (SNI 03-1968-1990)</span>
+                        <span style="color:#f59e0b;">${currentLang === 'EN' ? 'GRAIN SIZE DISTRIBUTION &amp; GRADING ZONE LIMITS (SNI 03-1968-1990)' : 'GRAFIK DISTRIBUSI BUTIRAN &amp; BATAS ZONA GRADASI (SNI 03-1968-1990)'}</span>
                     </div>
                     <div class="zone-selector-group">
-                        <span style="font-size:11px; color:var(--text-muted); margin-right:4px;">Filter Zona:</span>
+                        <span style="font-size:11px; color:var(--text-muted); margin-right:4px;">${currentLang === 'EN' ? 'Zone Filter:' : 'Filter Zona:'}</span>
                         <button class="btn-zone-pill active" id="btn-zone-0" onclick="selectFASieveZone(0)">⚡ Auto (<span id="auto-zone-label">Zona 2</span>)</button>
                         <button class="btn-zone-pill" id="btn-zone-1" onclick="selectFASieveZone(1)">Zona 1</button>
                         <button class="btn-zone-pill" id="btn-zone-2" onclick="selectFASieveZone(2)">Zona 2</button>
@@ -7206,15 +7210,15 @@ function renderFASieveWorkspace() {
                     <div class="sieve-chart-legend">
                         <div class="legend-item">
                             <span class="legend-symbol" style="color: #3b82f6;">&#9830;</span>
-                            <span>Batas Atas (<span id="legend-zone-upper-label">Zona 2 Min</span>)</span>
+                            <span>${currentLang === 'EN' ? 'Upper Limit' : 'Batas Atas'} (<span id="legend-zone-upper-label">Zona 2 Min</span>)</span>
                         </div>
                         <div class="legend-item">
                             <span class="legend-symbol" style="color: #f97316;">&#9632;</span>
-                            <span>Batas Bawah (<span id="legend-zone-lower-label">Zona 2 Maks</span>)</span>
+                            <span>${currentLang === 'EN' ? 'Lower Limit' : 'Batas Bawah'} (<span id="legend-zone-lower-label">Zona 2 Maks</span>)</span>
                         </div>
                         <div class="legend-item">
                             <span class="legend-symbol" style="color: #00f0ff;">&#9650;</span>
-                            <span style="font-weight:700; color:var(--cyan-neon);">Persentase Lolos Kumulatif (Sampel Uji)</span>
+                            <span style="font-weight:700; color:var(--cyan-neon);">${currentLang === 'EN' ? 'Cumulative % Passing (Test Sample)' : 'Persentase Lolos Kumulatif (Sampel Uji)'}</span>
                         </div>
                     </div>
                     <div id="fa-sieve-svg-container" style="width: 100%; overflow-x: auto;">
@@ -7229,16 +7233,16 @@ function renderFASieveWorkspace() {
                 <div class="testing-calc-card">
                     <div class="testing-calc-header">
                         <span id="fa-table-114-title">TABEL 1.14 PERBANDINGAN ZONA GRADASI AGREGAT (ZONA 2)</span>
-                        <span class="telemetry-chip live-chip">KOMPARASI SNI</span>
+                        <span class="telemetry-chip live-chip">${currentLang === 'EN' ? 'SNI COMPARISON' : 'KOMPARASI SNI'}</span>
                     </div>
                     <div class="sieve-table-container">
                         <table class="sieve-table">
                             <thead>
                                 <tr>
-                                    <th>Ukuran Lubang Saringan (mm)</th>
-                                    <th style="color:#3b82f6;">Batas Atas (%)</th>
-                                    <th style="color:#f97316;">Batas Bawah (%)</th>
-                                    <th style="color:var(--cyan-neon);">Persentase Lolos (%) Kumulatif</th>
+                                    <th>${currentLang === 'EN' ? 'Sieve Opening Size (mm)' : 'Ukuran Lubang Saringan (mm)'}</th>
+                                    <th style="color:#3b82f6;">${currentLang === 'EN' ? 'Upper Limit (%)' : 'Batas Atas (%)'}</th>
+                                    <th style="color:#f97316;">${currentLang === 'EN' ? 'Lower Limit (%)' : 'Batas Bawah (%)'}</th>
+                                    <th style="color:var(--cyan-neon);">${currentLang === 'EN' ? 'Cumulative Passing (%)' : 'Persentase Lolos (%) Kumulatif'}</th>
                                     <th>Status</th>
                                 </tr>
                             </thead>
@@ -7252,21 +7256,21 @@ function renderFASieveWorkspace() {
                 <!-- Table 1: Standard SNI 4-Zones Table -->
                 <div class="testing-calc-card">
                     <div class="testing-calc-header">
-                        <span>TABEL 1. BATAS PERSEN BUTIR LEWAT AYAKAN</span>
-                        <span class="telemetry-chip">STANDAR SNI 03-1968</span>
+                        <span>${currentLang === 'EN' ? 'TABLE 1. STANDARD PASSING PERCENTAGE LIMITS' : 'TABEL 1. BATAS PERSEN BUTIR LEWAT AYAKAN'}</span>
+                        <span class="telemetry-chip">${currentLang === 'EN' ? 'SNI 03-1968 STANDARD' : 'STANDAR SNI 03-1968'}</span>
                     </div>
                     <div class="sieve-table-container">
                         <table class="sieve-table">
                             <thead>
                                 <tr>
-                                    <th rowspan="2" style="vertical-align:middle; text-align:center;">Lubang Ayakan (mm)</th>
-                                    <th colspan="4" style="text-align:center;">Persen Berat Butir yang Lewat Ayakan</th>
+                                    <th rowspan="2" style="vertical-align:middle; text-align:center;">${currentLang === 'EN' ? 'Sieve Opening (mm)' : 'Lubang Ayakan (mm)'}</th>
+                                    <th colspan="4" style="text-align:center;">${currentLang === 'EN' ? 'Percentage of Grain Weight Passing Sieve' : 'Persen Berat Butir yang Lewat Ayakan'}</th>
                                 </tr>
                                 <tr>
-                                    <th id="th-zone-1" class="th-zone" style="text-align:center;">Zona 1<br><span style="font-size:9px; font-weight:400;">Sangat Kasar</span></th>
-                                    <th id="th-zone-2" class="th-zone zone-active-header" style="text-align:center;">Zona 2<br><span style="font-size:9px; font-weight:400;">Kasar</span></th>
-                                    <th id="th-zone-3" class="th-zone" style="text-align:center;">Zona 3<br><span style="font-size:9px; font-weight:400;">Sedang</span></th>
-                                    <th id="th-zone-4" class="th-zone" style="text-align:center;">Zona 4<br><span style="font-size:9px; font-weight:400;">Halus</span></th>
+                                    <th id="th-zone-1" class="th-zone" style="text-align:center;">${currentLang === 'EN' ? 'Zone 1<br><span style="font-size:9px; font-weight:400;">Very Coarse</span>' : 'Zona 1<br><span style="font-size:9px; font-weight:400;">Sangat Kasar</span>'}</th>
+                                    <th id="th-zone-2" class="th-zone zone-active-header" style="text-align:center;">${currentLang === 'EN' ? 'Zone 2<br><span style="font-size:9px; font-weight:400;">Coarse</span>' : 'Zona 2<br><span style="font-size:9px; font-weight:400;">Kasar</span>'}</th>
+                                    <th id="th-zone-3" class="th-zone" style="text-align:center;">${currentLang === 'EN' ? 'Zone 3<br><span style="font-size:9px; font-weight:400;">Medium</span>' : 'Zona 3<br><span style="font-size:9px; font-weight:400;">Sedang</span>'}</th>
+                                    <th id="th-zone-4" class="th-zone" style="text-align:center;">${currentLang === 'EN' ? 'Zone 4<br><span style="font-size:9px; font-weight:400;">Fine</span>' : 'Zona 4<br><span style="font-size:9px; font-weight:400;">Halus</span>'}</th>
                                 </tr>
                             </thead>
                             <tbody id="fa-sieve-sni-zones-tbody">
@@ -7275,7 +7279,7 @@ function renderFASieveWorkspace() {
                         </table>
                     </div>
                     <div style="font-size: 11px; color: var(--text-muted); margin-top: 8px; text-align: right;">
-                        (Sumber: SNI 03-1968, 1990)
+                        ${currentLang === 'EN' ? '(Source: SNI 03-1968, 1990)' : '(Sumber: SNI 03-1968, 1990)'}
                     </div>
                 </div>
             </div>
@@ -7283,8 +7287,8 @@ function renderFASieveWorkspace() {
             <!-- Card 4: Conclusion & Specification Check matching Image 2 -->
             <div class="testing-calc-card" style="width: 100%; margin-top: 18px;">
                 <div class="testing-calc-header">
-                    <span>KESIMPULAN PENGUJIAN &amp; EVALUASI KELAYAKAN MUTU AGREGAT HALUS</span>
-                    <span id="fa-sieve-eval-status-badge" class="telemetry-chip live-chip">MEMENUHI SYARAT (SNI 03-1968-1990)</span>
+                    <span>${currentLang === 'EN' ? 'TEST CONCLUSION &amp; QUALITY EVALUATION OF FINE AGGREGATE' : 'KESIMPULAN PENGUJIAN &amp; EVALUASI KELAYAKAN MUTU AGREGAT HALUS'}</span>
+                    <span id="fa-sieve-eval-status-badge" class="telemetry-chip live-chip">${currentLang === 'EN' ? 'MEETS SPECIFICATIONS (SNI 03-1968-1990)' : 'MEMENUHI SYARAT (SNI 03-1968-1990)'}</span>
                 </div>
                 <div style="padding: 16px 20px;">
                     <div id="fa-sieve-conclusion-text" style="font-size: 13px; line-height: 1.7; color: var(--text-pure); margin-bottom: 16px;">
@@ -7292,19 +7296,19 @@ function renderFASieveWorkspace() {
                     </div>
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
                         <div style="background: rgba(10, 20, 42, 0.7); border: 1px solid var(--border-dim); border-radius: 8px; padding: 12px 16px;">
-                            <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">Modulus Halus Butir (MHB / FM)</div>
+                            <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">${currentLang === 'EN' ? 'FINENESS MODULUS (FM)' : 'MODULUS HALUS BUTIR (MHB)'}</div>
                             <div style="font-size: 18px; font-weight: 800; color: #f59e0b; margin: 4px 0;" id="fa-sieve-card-fm">2.32</div>
                             <div style="font-size: 11.5px; color: var(--accent-emerald);" id="fa-sieve-card-fm-status">✓ Standar SNI 03-1968: 2.20 &ndash; 3.10</div>
                         </div>
                         <div style="background: rgba(10, 20, 42, 0.7); border: 1px solid var(--border-dim); border-radius: 8px; padding: 12px 16px;">
-                            <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">Klasifikasi Zona Terpilih</div>
+                            <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">${currentLang === 'EN' ? 'SELECTED ZONE CLASSIFICATION' : 'KLASIFIKASI ZONA TERPILIH'}</div>
                             <div style="font-size: 18px; font-weight: 800; color: var(--cyan-neon); margin: 4px 0;" id="fa-sieve-card-zone">Zona 2 (Pasir Kasar)</div>
                             <div style="font-size: 11.5px; color: var(--text-secondary);" id="fa-sieve-card-zone-status">6 dari 7 saringan masuk batas zona</div>
                         </div>
                         <div style="background: rgba(10, 20, 42, 0.7); border: 1px solid var(--border-dim); border-radius: 8px; padding: 12px 16px;">
-                            <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">Rekomendasi Pemakaian</div>
+                            <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">${currentLang === 'EN' ? 'USAGE RECOMMENDATION' : 'REKOMENDASI PEMAKAIAN'}</div>
                             <div style="font-size: 14px; font-weight: 800; color: var(--accent-emerald); margin: 4px 0;" id="fa-sieve-card-recom">Layak untuk Campuran Beton Struktural</div>
-                            <div style="font-size: 11.5px; color: var(--text-muted);">Sesuai SNI 2847:2019 &amp; PBI 1971</div>
+                            <div style="font-size: 11.5px; color: var(--text-muted);">${currentLang === 'EN' ? 'Compliant with SNI 2847:2019 &amp; PBI 1971' : 'Sesuai SNI 2847:2019 &amp; PBI 1971'}</div>
                         </div>
                     </div>
                 </div>
@@ -7335,7 +7339,7 @@ function renderFASieveTableRows() {
         html += `
             <tr id="fa-sieve-row-${idx}">
                 <td style="color:var(--text-muted); font-size:11px; text-align:center;">${idx + 1}</td>
-                <td style="font-weight:700; color:var(--text-pure);">${item.name}</td>
+                <td style="font-weight:700; color:var(--text-pure);">${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? (item.nameEN || item.name) : item.name}</td>
                 <td style="font-family:var(--font-mono); color:var(--text-secondary); text-align:center;">${item.sizeStr}</td>
                 <td>
                     <div style="display:inline-flex; align-items:center; gap:6px;">
@@ -7467,20 +7471,21 @@ function recalcFASieve() {
     if (fmCalcDetail) fmCalcDetail.textContent = `${sumCumExceptPan.toFixed(2)} / 100 = ${fmStr}`;
 
     let isFMPass = fm >= 2.20 && fm <= 3.10;
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
     if (fmEvalEl) {
         if (isFMPass) {
-            fmEvalEl.innerHTML = `<span style="color:var(--accent-emerald);">✓ Memenuhi Syarat Pasir Beton SNI 03-1968 (2.20 &ndash; 3.10)</span>`;
+            fmEvalEl.innerHTML = `<span style="color:var(--accent-emerald);">✓ ${isEn ? 'Meets Concrete Sand Standard SNI 03-1968 (2.20 &ndash; 3.10)' : 'Memenuhi Syarat Pasir Beton SNI 03-1968 (2.20 &ndash; 3.10)'}</span>`;
         } else if (fm < 2.20) {
-            fmEvalEl.innerHTML = `<span style="color:#f59e0b;">! Pasir Terlalu Halus (FM ${fmStr} &lt; 2.20)</span>`;
+            fmEvalEl.innerHTML = `<span style="color:#f59e0b;">! ${isEn ? 'Sand Too Fine' : 'Pasir Terlalu Halus'} (FM ${fmStr} &lt; 2.20)</span>`;
         } else {
-            fmEvalEl.innerHTML = `<span style="color:#ef4444;">! Pasir Terlalu Kasar (FM ${fmStr} &gt; 3.10)</span>`;
+            fmEvalEl.innerHTML = `<span style="color:#ef4444;">! ${isEn ? 'Sand Too Coarse' : 'Pasir Terlalu Kasar'} (FM ${fmStr} &gt; 3.10)</span>`;
         }
     }
 
     // Auto-detect best zone
     let detectedZone = detectBestFASieveZone(passings);
     let autoLabel = document.getElementById('auto-zone-label');
-    if (autoLabel) autoLabel.textContent = `Zona ${detectedZone}`;
+    if (autoLabel) autoLabel.textContent = isEn ? `Zone ${detectedZone}` : `Zona ${detectedZone}`;
 
     let activeZone = faSieveSelectedZone > 0 ? faSieveSelectedZone : detectedZone;
 
@@ -7514,10 +7519,11 @@ function updateFASieveSVGChart(activeZone, passings) {
     if (!container) return;
 
     const spec = SNI_ZONE_SPECS[activeZone];
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
     const upperLabel = document.getElementById('legend-zone-upper-label');
     const lowerLabel = document.getElementById('legend-zone-lower-label');
-    if (upperLabel) upperLabel.textContent = `${spec.shortName} Min`;
-    if (lowerLabel) lowerLabel.textContent = `${spec.shortName} Maks`;
+    if (upperLabel) upperLabel.textContent = isEn ? `${spec.shortNameEN || spec.shortName} Min` : `${spec.shortName} Min`;
+    if (lowerLabel) lowerLabel.textContent = isEn ? `${spec.shortNameEN || spec.shortName} Max` : `${spec.shortName} Maks`;
 
     const plotX = 70;
     const plotY = 25;
@@ -7563,21 +7569,21 @@ function updateFASieveSVGChart(activeZone, passings) {
     let minMarkersHtml = minPts.map((p, i) => `
         <polygon points="${p.x},${p.y - 5.5} ${p.x + 5.5},${p.y} ${p.x},${p.y + 5.5} ${p.x - 5.5},${p.y}" 
                  fill="#3b82f6" stroke="#ffffff" stroke-width="1.5">
-            <title>Batas Atas (${FA_SIEVE_ITEMS[i].sizeStr} mm): ${p.v}%</title>
+            <title>${isEn ? 'Upper Limit' : 'Batas Atas'} (${FA_SIEVE_ITEMS[i].sizeStr} mm): ${p.v}%</title>
         </polygon>
     `).join('');
 
     let maxMarkersHtml = maxPts.map((p, i) => `
         <rect x="${p.x - 4.5}" y="${p.y - 4.5}" width="9" height="9" 
               fill="#f97316" stroke="#ffffff" stroke-width="1.5">
-            <title>Batas Bawah (${FA_SIEVE_ITEMS[i].sizeStr} mm): ${p.v}%</title>
+            <title>${isEn ? 'Lower Limit' : 'Batas Bawah'} (${FA_SIEVE_ITEMS[i].sizeStr} mm): ${p.v}%</title>
         </rect>
     `).join('');
 
     let sampleMarkersHtml = samplePts.map((p, i) => `
         <polygon points="${p.x},${p.y - 6} ${p.x + 5.5},${p.y + 4} ${p.x - 5.5},${p.y + 4}" 
                  fill="#94a3b8" stroke="#00f0ff" stroke-width="1.8">
-            <title>Hasil Uji Sampel (${FA_SIEVE_ITEMS[i].sizeStr} mm): ${p.v.toFixed(2)}%</title>
+            <title>${isEn ? 'Test Sample Result' : 'Hasil Uji Sampel'} (${FA_SIEVE_ITEMS[i].sizeStr} mm): ${p.v.toFixed(2)}%</title>
         </polygon>
         <text x="${p.x}" y="${p.y - 9}" text-anchor="middle" fill="#00f0ff" font-size="10" font-weight="800" font-family="var(--font-mono)">${p.v.toFixed(1)}%</text>
     `).join('');
@@ -7602,8 +7608,8 @@ function updateFASieveSVGChart(activeZone, passings) {
             ${xTicksHtml}
 
             <!-- Axis Titles -->
-            <text x="-155" y="24" transform="rotate(-90)" fill="var(--text-muted)" font-size="11" font-weight="700" font-family="var(--font-heading)" letter-spacing="1">PERSENTASE</text>
-            <text x="${plotX + plotW / 2}" y="345" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-weight="700" font-family="var(--font-heading)" letter-spacing="1">UKURAN LUBANG SARINGAN (mm)</text>
+            <text x="-155" y="24" transform="rotate(-90)" fill="var(--text-muted)" font-size="11" font-weight="700" font-family="var(--font-heading)" letter-spacing="1">${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'PERCENTAGE (%)' : 'PERSENTASE (%)'}</text>
+            <text x="${plotX + plotW / 2}" y="345" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-weight="700" font-family="var(--font-heading)" letter-spacing="1">${currentLang === 'EN' ? 'SIEVE OPENING SIZE (mm)' : 'UKURAN LUBANG SARINGAN (mm)'}</text>
 
             <!-- Curve 1: Batas Atas (Blue Diamond ♦) -->
             <path d="${pathDMin}" fill="none" stroke="#3b82f6" stroke-width="2.5" />
@@ -7627,10 +7633,11 @@ function updateFASieveComparisonTable(activeZone, passings) {
     const titleEl = document.getElementById('fa-table-114-title');
     if (!tbody) return;
 
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
     const spec = SNI_ZONE_SPECS[activeZone];
     if (titleEl) {
-        titleEl.textContent = (typeof currentLang !== 'undefined' && currentLang === 'EN') 
-            ? `TABLE 1.14 AGGREGATE GRADING ZONE COMPARISON (${spec.name.toUpperCase()})` 
+        titleEl.textContent = isEn 
+            ? `TABLE 1.14 AGGREGATE GRADING ZONE COMPARISON (${(spec.nameEN || spec.name).toUpperCase()})` 
             : `TABEL 1.14 PERBANDINGAN ZONA GRADASI AGREGAT (${spec.name.toUpperCase()})`;
     }
 
@@ -7692,12 +7699,13 @@ function updateFASieveConclusionCard(activeZone, detectedZone, passings, fmStr, 
     }
 
     const detectedSpec = SNI_ZONE_SPECS[detectedZone];
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
 
     if (textEl) {
-        if (typeof currentLang !== 'undefined' && currentLang === 'EN') {
+        if (isEn) {
             textEl.innerHTML = `
                 The fine aggregate sieve analysis test indicates that the test results can be classified into 
-                <strong style="color:var(--cyan-neon);">Zone ${detectedZone}</strong> (${detectedSpec.name}) 
+                <strong style="color:var(--cyan-neon);">Zone ${detectedZone}</strong> (${detectedSpec.nameEN || detectedSpec.name}) 
                 because the calculated gradation curve is closest to this zone's boundaries. 
                 Below is the comparison table and gradation curve of the fine aggregate percentage passing (%) 
                 from test results against the standard grading limits specified in <strong>SNI 03-1968-1990 / ASTM C136</strong>.
@@ -7738,7 +7746,7 @@ function updateFASieveConclusionCard(activeZone, detectedZone, passings, fmStr, 
         }
     }
 
-    if (cardZone) cardZone.textContent = spec.name;
+    if (cardZone) cardZone.textContent = isEn ? (spec.nameEN || spec.name) : spec.name;
     if (cardZoneStatus) {
         cardZoneStatus.textContent = (typeof currentLang !== 'undefined' && currentLang === 'EN')
             ? `${inRangeCount} of 7 sieve sizes within zone limits`
@@ -9483,7 +9491,7 @@ function calcFAUnitWeight() {
             </tr>
             <tr>
                 <td style="text-align:center; font-weight:700; color:var(--text-muted);">2</td>
-                <td style="font-weight:600;">${isEn ? 'Loose Bulk Density (MgemburAH)' : 'Berat Isi Gembur (MgemburAH)'}</td>
+                <td style="font-weight:600;">${isEn ? 'Loose Bulk Density (MlooseAH)' : 'Berat Isi Gembur (MgemburAH)'}</td>
                 <td><span class="formula-code">(CAH - AAH) / VAH</span></td>
                 <td style="text-align:center; font-family:var(--font-mono); color:var(--chapter-accent, #f59e0b);">kg/m³</td>
                 ${r2Cells}
@@ -9523,7 +9531,7 @@ function calcFAUnitWeight() {
                     </span>
                 </div>
                 <div class="fa-metric-box">
-                    <span class="metric-title">${isEn ? 'Loose Bulk Density (Mgembur)' : 'Bobot Isi Gembur (Mgembur)'}</span>
+                    <span class="metric-title">${isEn ? 'Loose Bulk Density (Mloose)' : 'Bobot Isi Gembur (Mgembur)'}</span>
                     <span class="metric-val ${isMgemburPass ? 'status-pass' : 'status-fail'}">${avgMgembur.toFixed(2)} <span style="font-size:12px; font-weight:600; color:var(--text-muted);">kg/m³</span></span>
                     <span class="metric-sub ${isMgemburPass ? 'status-pass' : 'status-fail'}">
                         ${isMgemburPass ? (isEn ? '✓ Pass (1200 - 1800 kg/m³)' : '✓ Memenuhi (1200 - 1800 kg/m³)') : (isEn ? '✗ Outside Range' : '✗ Di Luar Standar')}
@@ -10044,8 +10052,8 @@ function updateFAOrganicEvaluation() {
                   id="fa-org-eval-badge"
                   style="color:${allPass ? 'var(--accent-emerald)' : 'var(--accent-crimson)'}; font-weight:800;">
                 ${allPass 
-                    ? 'MEMENUHI SYARAT (SNI 03-2816-1992 / ASTM C40)' 
-                    : 'PERLU PERHATIAN / UJI LANJUTAN (ASTM C87)'}
+                    ? (isEn ? 'MEETS SPECIFICATIONS (SNI 03-2816-1992 / ASTM C40)' : 'MEMENUHI SYARAT (SNI 03-2816-1992 / ASTM C40)') 
+                    : (isEn ? 'FURTHER TESTING REQUIRED (ASTM C87)' : 'PERLU PERHATIAN / UJI LANJUTAN (ASTM C87)')}
             </span>
         </div>
 
@@ -10122,11 +10130,11 @@ function renderFineAggregateReferenceGuide(subViewId) {
                 <span class="telemetry-chip">SNI 03-2847 / ASTM C33</span>
             </div>
             <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px;">
-                <div class="spec-item">Kadar Lumpur Maksimum: <span style="color:var(--accent-emerald); font-weight:800;">&le; 5.0%</span></div>
-                <div class="spec-item">Penyerapan Air (Absorption): <span style="color:var(--accent-emerald); font-weight:800;">&le; 3.0%</span></div>
-                <div class="spec-item">Berat Jenis Curah Kering: <span style="color:var(--cyan-neon); font-weight:800;">&ge; 2.40 gr/cm&sup3;</span></div>
-                <div class="spec-item">Modulus Kehalusan (FM): <span style="color:#f59e0b; font-weight:800;">2.20 - 3.10</span></div>
-                <div class="spec-item">Kandungan Zat Organik: <span>Lebih muda dari Plat No. 3</span></div>
+                <div class="spec-item">${currentLang === 'EN' ? 'Maximum Silt Content:' : 'Kadar Lumpur Maksimum:'} <span style="color:var(--accent-emerald); font-weight:800;">&le; 5.0%</span></div>
+                <div class="spec-item">${currentLang === 'EN' ? 'Water Absorption:' : 'Penyerapan Air:'} <span style="color:var(--accent-emerald); font-weight:800;">&le; 3.0%</span></div>
+                <div class="spec-item">${currentLang === 'EN' ? 'Oven-Dry Bulk Specific Gravity:' : 'Berat Jenis Curah Kering:'} <span style="color:var(--cyan-neon); font-weight:800;">&ge; 2.40 gr/cm&sup3;</span></div>
+                <div class="spec-item">${currentLang === 'EN' ? 'Fineness Modulus (FM):' : 'Modulus Kehalusan Butir (MHB):'} <span style="color:#f59e0b; font-weight:800;">2.20 - 3.10</span></div>
+                <div class="spec-item">${currentLang === 'EN' ? 'Organic Impurities:' : 'Kandungan Zat Organik:'} <span>${currentLang === 'EN' ? 'Lighter than Plate No. 3' : 'Lebih muda dari Plat No. 3'}</span></div>
             </div>
         </div>
 
@@ -10310,7 +10318,7 @@ function renderCASpecGravWorkspace() {
     const outputRowsDef = [
         {
             no: 1,
-            label: isEn ? 'Bulk Specific Gravity (Oven-Dry)' : 'Berat Jenis Curah Kering (Bulk Specific Gravity)',
+            label: isEn ? 'Bulk Dry Specific Gravity (Sd)' : 'Berat Jenis Curah Kering (Sd)',
             symbol: 'Sd',
             formula: 'AAK / (BAK - CAK)',
             unit: '-',
@@ -10330,7 +10338,7 @@ function renderCASpecGravWorkspace() {
         },
         {
             no: 3,
-            label: isEn ? 'Apparent Specific Gravity' : 'Berat Jenis Semu (Apparent Specific Gravity)',
+            label: isEn ? 'Apparent Specific Gravity (Sa)' : 'Berat Jenis Semu (Sa)',
             symbol: 'Sa',
             formula: 'AAK / (AAK - CAK)',
             unit: '-',
@@ -11452,7 +11460,7 @@ function renderCAUnitWeightWorkspace() {
                     <span class="metric-sub" id="ca-uw-card-sub-mak">${isEn ? 'Target: 400 - 1900 kg/m³' : 'Standar: 400 - 1900 kg/m³'}</span>
                 </div>
                 <div class="ca-metric-box">
-                    <span class="metric-title">${isEn ? 'Avg Loose Density (MgemburAK)' : 'Rata-rata Bobot Isi Gembur'}</span>
+                    <span class="metric-title">${isEn ? 'Avg Loose Density (MlooseAK)' : 'Rata-rata Bobot Isi Gembur (MgemburAK)'}</span>
                     <span class="metric-val" id="ca-uw-card-metric-mgembur">-</span>
                     <span class="metric-sub">${isEn ? 'Loose Condition (Shovel Drop)' : 'Kondisi Lepas (Tanpa Tusukan)'}</span>
                 </div>
@@ -11632,7 +11640,7 @@ function calcCASpecGrav() {
     if (legacyResBox) {
         legacyResBox.innerHTML = `
             <div class="result-row">
-                <span class="result-label">1. Berat Jenis Curah Kering (Bulk Specific Gravity):</span>
+                <span class="result-label">1. ${(typeof currentLang !== "undefined" && currentLang === "EN") ? "Bulk Dry Specific Gravity (Sd):" : "Berat Jenis Curah Kering (Sd):"}</span>
                 <span class="result-val">${avgSd.toFixed(3)}</span>
             </div>
             <div class="result-row">
@@ -12188,7 +12196,7 @@ function calcCAUnitWeight() {
             </tr>
             <tr>
                 <td style="text-align:center; font-weight:700; color:var(--text-muted);">2</td>
-                <td style="font-weight:600;">${isEn ? 'Loose Bulk Density (MgemburAK)' : 'Berat Isi Gembur (MgemburAK)'}</td>
+                <td style="font-weight:600;">${isEn ? 'Loose Bulk Density (MlooseAK)' : 'Berat Isi Gembur (MgemburAK)'}</td>
                 <td><span class="formula-code">(CAK - AAK) / VAK</span></td>
                 <td style="text-align:center; font-family:var(--font-mono); color:var(--chapter-accent, #e05638);">kg/m³</td>
                 ${r2Cells}
@@ -12525,7 +12533,7 @@ function renderCAGradationWorkspace() {
                                 <td colspan="7" style="padding: 10px 14px;">
                                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
                                         <div style="font-family:var(--font-mono); color:var(--text-secondary);">
-                                            ${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'FM Formula:' : 'Rumus MHB:'} <span style="color:var(--cyan-neon);">&Sigma; % Tertahan Kumulatif (tanpa Pan) / 100</span> = <span id="ca-sieve-fm-calc-detail" style="color:#e05638; font-weight:700;">626.71 / 100 = 6.27</span>
+                                            ${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'FM Formula:' : 'Rumus MHB:'} <span style="color:var(--cyan-neon);">&Sigma; ${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Cumulative % Retained (excl. Pan)' : '% Tertahan Kumulatif (tanpa Pan)'} / 100</span> = <span id="ca-sieve-fm-calc-detail" style="color:#e05638; font-weight:700;">626.71 / 100 = 6.27</span>
                                         </div>
                                         <div id="ca-sieve-fm-eval" style="font-size: 12px; font-weight: 800; color: var(--accent-emerald);">
                                             ✓ Memenuhi Syarat Agregat Kasar Beton (5.00 &ndash; 8.00)
@@ -12605,7 +12613,7 @@ function renderCAGradationWorkspace() {
                 <!-- Table 1: Standard SNI Table Batas Persen Butir Lewat Ayakan Besar Butir Maksimum -->
                 <div class="testing-calc-card">
                     <div class="testing-calc-header">
-                        <span>TABEL STANDAR BATAS PERSEN BUTIR LEWAT AYAKAN</span>
+                        <span>${currentLang === 'EN' ? 'STANDARD PASSING PERCENTAGE SPECIFICATION TABLE' : 'TABEL STANDAR BATAS PERSEN BUTIR LEWAT AYAKAN'}</span>
                         <span class="telemetry-chip">STANDAR SNI 03-1968</span>
                     </div>
                     <div class="sieve-table-container">
@@ -12846,7 +12854,7 @@ function recalcCAGradationSieve() {
     // Update Header title of chart
     let chartHeader = document.getElementById('ca-sieve-chart-header-title');
     if (chartHeader) {
-        let catTitle = activeCat === '40mm' ? 'UKURAN MAKSIMUM 40 MM' : activeCat === '20mm' ? 'UKURAN MAKSIMUM 20 MM' : 'UKURAN MAKSIMUM 12,5 MM';
+        let catTitle = (typeof currentLang !== 'undefined' && currentLang === 'EN') ? (activeCat === '40mm' ? 'MAXIMUM SIZE 40 MM' : activeCat === '20mm' ? 'MAXIMUM SIZE 20 MM' : 'MAXIMUM SIZE 12.5 MM') : (activeCat === '40mm' ? 'UKURAN MAKSIMUM 40 MM' : activeCat === '20mm' ? 'UKURAN MAKSIMUM 20 MM' : 'UKURAN MAKSIMUM 12,5 MM');
         chartHeader.textContent = (typeof currentLang !== 'undefined' && currentLang === 'EN')
             ? `FIGURE 2.26 COARSE AGGREGATE GRADATION CURVE (${catTitle})`
             : `GAMBAR 2.26 GRAFIK GRADASI AGREGAT KASAR ${catTitle}`;
@@ -12921,7 +12929,7 @@ function updateCAGradationSVGChart(activeCat, passings) {
     let maxMarkersHtml = maxPts.map(p => `
         <polygon points="${p.x},${p.y - 5.5} ${p.x + 5.5},${p.y + 4} ${p.x - 5.5},${p.y + 4}" 
                  fill="#94a3b8" stroke="#ffffff" stroke-width="1.2">
-            <title>Batas Atas (${p.labelMm} mm): ${p.v}%</title>
+            <title>${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Upper Limit' : 'Batas Atas'} (${p.labelMm} mm): ${p.v}%</title>
         </polygon>
     `).join('');
 
@@ -12929,7 +12937,7 @@ function updateCAGradationSVGChart(activeCat, passings) {
     let minMarkersHtml = minPts.map(p => `
         <rect x="${p.x - 4.5}" y="${p.y - 4.5}" width="9" height="9" 
               fill="#f97316" stroke="#ffffff" stroke-width="1.2">
-            <title>Batas Bawah (${p.labelMm} mm): ${p.v}%</title>
+            <title>${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Lower Limit' : 'Batas Bawah'} (${p.labelMm} mm): ${p.v}%</title>
         </rect>
     `).join('');
 
@@ -12937,7 +12945,7 @@ function updateCAGradationSVGChart(activeCat, passings) {
     let sampleMarkersHtml = samplePts.map(p => `
         <rect x="${p.x - 4.5}" y="${p.y - 4.5}" width="9" height="9" 
               fill="#38bdf8" stroke="#ffffff" stroke-width="1.5">
-            <title>Persentase Lolos (${p.labelMm} mm): ${p.v.toFixed(3)}%</title>
+            <title>${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Percentage Passing' : 'Persentase Lolos'} (${p.labelMm} mm): ${p.v.toFixed(3)}%</title>
         </rect>
         <text x="${p.x}" y="${p.y - 9}" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="800" font-family="var(--font-mono)">${p.v === 100 ? '100%' : p.v.toFixed(1) + '%'}</text>
     `).join('');
@@ -12962,8 +12970,8 @@ function updateCAGradationSVGChart(activeCat, passings) {
             ${xTicksHtml}
 
             <!-- Axis Titles -->
-            <text x="-155" y="24" transform="rotate(-90)" fill="var(--text-muted)" font-size="11" font-weight="700" font-family="var(--font-heading)" letter-spacing="1">JUMLAH PERSEN LOLOS KUMULATIF (%)</text>
-            <text x="${plotX + plotW / 2}" y="345" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-weight="700" font-family="var(--font-heading)" letter-spacing="1">UKURAN LUBANG SARINGAN (mm)</text>
+            <text x="-155" y="24" transform="rotate(-90)" fill="var(--text-muted)" font-size="11" font-weight="700" font-family="var(--font-heading)" letter-spacing="1">${currentLang === 'EN' ? 'CUMULATIVE PERCENT PASSING (%)' : 'JUMLAH PERSEN LOLOS KUMULATIF (%)'}</text>
+            <text x="${plotX + plotW / 2}" y="345" text-anchor="middle" fill="var(--text-muted)" font-size="11" font-weight="700" font-family="var(--font-heading)" letter-spacing="1">${currentLang === 'EN' ? 'SIEVE OPENING SIZE (mm)' : 'UKURAN LUBANG SARINGAN (mm)'}</text>
 
             <!-- Series 1: Batas Atas (Grey Line) -->
             <path d="${pathDMax}" fill="none" stroke="#94a3b8" stroke-width="2.5" />
@@ -13429,7 +13437,7 @@ function renderCAAbrasionWorkspace() {
             <div class="testing-calc-card" style="width: 100%; margin-top: 14px;" id="ca-abrasion-conclusion-card">
                 <div class="testing-calc-header" style="flex-wrap: wrap; gap: 8px;">
                     <span>${isEn ? 'SPECIFICATION EVALUATION & WEAR RESISTANCE CONCLUSION' : 'KESIMPULAN PENGUJIAN &amp; EVALUASI KETAHANAN AUS (SNI 2417:2008)'}</span>
-                    <span class="telemetry-chip live-chip" id="ca-la-eval-status-badge">MEMENUHI SYARAT (SNI 2417:2008 <= 40%)</span>
+                    <span class="telemetry-chip live-chip" id="ca-la-eval-status-badge">${isEn ? 'PASSED (SNI 2417:2008 <= 40%)' : 'MEMENUHI SYARAT (SNI 2417:2008 <= 40%)'}</span>
                 </div>
                 <div style="padding: 16px 20px;">
                     <div id="ca-la-conclusion-text" style="font-size: 13px; line-height: 1.7; color: var(--text-pure); margin-bottom: 14px;">
@@ -13550,11 +13558,11 @@ function calcCAAbrasion() {
     if (badgeEl) {
         if (isOverallPass) {
             badgeEl.className = 'telemetry-chip live-chip';
-            badgeEl.textContent = isEn ? 'MEMENUHI SYARAT (SNI 2417:2008 <= 40%)' : 'MEMENUHI SYARAT (SNI 2417:2008 <= 40%)';
+            badgeEl.textContent = isEn ? 'PASSED (SNI 2417:2008 <= 40%)' : 'MEMENUHI SYARAT (SNI 2417:2008 <= 40%)';
             badgeEl.style.color = '';
         } else {
             badgeEl.className = 'telemetry-chip';
-            badgeEl.textContent = isEn ? 'TIDAK MEMENUHI SYARAT (> 40%)' : 'TIDAK MEMENUHI SYARAT (> 40%)';
+            badgeEl.textContent = isEn ? 'FAILED (EXCEEDS 40%)' : 'TIDAK MEMENUHI SYARAT (> 40%)';
             badgeEl.style.color = '#ef4444';
         }
     }
@@ -13629,11 +13637,11 @@ function renderCoarseAggregateReferenceGuide(subViewId) {
                 <span class="telemetry-chip">SNI 1969 / ASTM C127</span>
             </div>
             <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px;">
-                <div class="spec-item">Keausan LA Abrasion: <span style="color:var(--accent-emerald); font-weight:800;">&le; 40.0%</span></div>
-                <div class="spec-item">Kadar Lumpur Agregat Kasar: <span style="color:var(--accent-emerald); font-weight:800;">&le; 1.0%</span></div>
-                <div class="spec-item">Penyerapan Air Kerikil: <span style="color:var(--cyan-neon); font-weight:800;">&le; 2.5%</span></div>
-                <div class="spec-item">Berat Jenis Curah Kering: <span style="color:var(--text-pure); font-weight:800;">&ge; 2.50 gr/cm&sup3;</span></div>
-                <div class="spec-item">Ukuran Butir Nominal: <span>10 - 20 mm (Pecah)</span></div>
+                <div class="spec-item">${currentLang === 'EN' ? 'Los Angeles Abrasion Loss:' : 'Keausan Los Angeles:'} <span style="color:var(--accent-emerald); font-weight:800;">&le; 40.0%</span></div>
+                <div class="spec-item">${currentLang === 'EN' ? 'Coarse Silt Content:' : 'Kadar Lumpur Agregat Kasar:'} <span style="color:var(--accent-emerald); font-weight:800;">&le; 1.0%</span></div>
+                <div class="spec-item">${currentLang === 'EN' ? 'Gravel Water Absorption:' : 'Penyerapan Air Kerikil:'} <span style="color:var(--cyan-neon); font-weight:800;">&le; 2.5%</span></div>
+                <div class="spec-item">${currentLang === 'EN' ? 'Oven-Dry Bulk Specific Gravity:' : 'Berat Jenis Curah Kering:'} <span style="color:var(--text-pure); font-weight:800;">&ge; 2.50 gr/cm&sup3;</span></div>
+                <div class="spec-item">${currentLang === 'EN' ? 'Nominal Maximum Size:' : 'Ukuran Butir Nominal:'} <span>${currentLang === 'EN' ? '10 - 20 mm (Crushed Stone)' : '10 - 20 mm (Batu Pecah)'}</span></div>
             </div>
         </div>
 
@@ -13674,9 +13682,1303 @@ function renderCoarseAggregateReferenceGuide(subViewId) {
 /* ==========================================================================
    DYNAMIC EXCEL EXPORT SERVICE (.XLSX WITH LIVE FORMULAS & EMBEDDED CHARTS)
    ========================================================================== */
-function exportCurrentModuleToExcel() {
+/* ==========================================================================
+   CLIENT-SIDE EXCEL (.XLSX) GENERATOR POWERED BY EXCELJS
+   Full support for live formulas, editable numeric cells, and embedded charts
+   ========================================================================== */
+
+function colLetter(colIdx) {
+    let letter = '';
+    while (colIdx > 0) {
+        let temp = (colIdx - 1) % 26;
+        letter = String.fromCharCode(temp + 65) + letter;
+        colIdx = Math.floor((colIdx - temp - 1) / 26);
+    }
+    return letter;
+}
+
+const EX_BORDER_THIN = {
+    top: { style: 'thin', color: { argb: 'CBD5E1' } },
+    left: { style: 'thin', color: { argb: 'CBD5E1' } },
+    bottom: { style: 'thin', color: { argb: 'CBD5E1' } },
+    right: { style: 'thin', color: { argb: 'CBD5E1' } }
+};
+
+const EX_HEADER_FILL_NAVY = {
+    type: 'pattern',
+    pattern: 'solid',
+    fgColor: { argb: '1E293B' }
+};
+
+const EX_ROW_TOTAL_FILL = {
+    type: 'pattern',
+    pattern: 'solid',
+    fgColor: { argb: 'F1F5F9' }
+};
+
+function formatSheetHeader(ws, title, std, themeHex = 'E05638', isEn = false, maxCol = 7) {
+    ws.views = [{ showGridLines: true }];
+    const endCol = colLetter(maxCol);
+
+    ws.mergeCells(`A1:${endCol}1`);
+    const c1 = ws.getCell('A1');
+    c1.value = isEn ? 'STRUCTURAL & CONSTRUCTION MATERIALS ENGINEERING LABORATORY' : 'LABORATORIUM REKAYASA STRUKTUR & MATERIAL KONSTRUKSI';
+    c1.font = { name: 'Segoe UI', size: 12, bold: true, color: { argb: '0F172A' } };
+    c1.alignment = { horizontal: 'center' };
+
+    ws.mergeCells(`A2:${endCol}2`);
+    const c2 = ws.getCell('A2');
+    c2.value = title.toUpperCase();
+    c2.font = { name: 'Segoe UI', size: 11, bold: true, color: { argb: themeHex.replace('#', '') } };
+    c2.alignment = { horizontal: 'center' };
+
+    ws.mergeCells(`A3:${endCol}3`);
+    const c3 = ws.getCell('A3');
+    c3.value = isEn ? `TESTING STANDARD: ${std}` : `STANDAR PENGUJIAN: ${std}`;
+    c3.font = { name: 'Segoe UI', size: 9.5, italic: true, color: { argb: '64748B' } };
+    c3.alignment = { horizontal: 'center' };
+}
+
+async function rasterizeSvgElement(svgElement, width = 760, height = 340) {
+    if (!svgElement) return null;
+    return new Promise((resolve) => {
+        try {
+            const clonedSvg = svgElement.cloneNode(true);
+            clonedSvg.setAttribute('width', width);
+            clonedSvg.setAttribute('height', height);
+
+            const bgRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            bgRect.setAttribute('width', '100%');
+            bgRect.setAttribute('height', '100%');
+            bgRect.setAttribute('fill', '#0f172a');
+            clonedSvg.insertBefore(bgRect, clonedSvg.firstChild);
+
+            const svgString = new XMLSerializer().serializeToString(clonedSvg);
+            const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+            const URL = window.URL || window.webkitURL || window;
+            const blobURL = URL.createObjectURL(svgBlob);
+
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(0, 0, width, height);
+                ctx.drawImage(img, 0, 0, width, height);
+                URL.revokeObjectURL(blobURL);
+                const dataUrl = canvas.toDataURL('image/png');
+                resolve(dataUrl.split(',')[1]);
+            };
+            img.onerror = function() {
+                URL.revokeObjectURL(blobURL);
+                resolve(null);
+            };
+            img.src = blobURL;
+        } catch (e) {
+            console.warn('SVG rasterization failed:', e);
+            resolve(null);
+        }
+    });
+}
+
+// 1. MOISTURE CONTENT
+function exportClientMoisture(wb, payload, isFine = true, isEn = false) {
+    const ws = wb.addWorksheet(isFine ? (isEn ? 'Fine Moisture' : 'Kadar Air Halus') : (isEn ? 'Coarse Moisture' : 'Kadar Air Kasar'));
+    const title = (isFine ? (isEn ? "Fine Aggregate Moisture Content Report" : "Laporan Pengujian Kadar Air Asli Agregat Halus") : (isEn ? "Coarse Aggregate Moisture Content Report" : "Laporan Pengujian Kadar Air Asli Agregat Kasar"));
+    const std = isFine ? "ASTM C566 / SNI 03-1971-1990" : "ASTM C70 / SNI 03-1971-1990";
+    const samples = (payload.samples && payload.samples.length > 0) ? payload.samples : [{}];
+    const numSamples = samples.length;
+    const maxCol = 4 + numSamples + 1;
+
+    formatSheetHeader(ws, title, std, isFine ? 'F59E0B' : 'E05638', isEn, maxCol);
+
+    // Section A: Raw Measurement Data
+    ws.getCell('A5').value = isEn ? "A. LABORATORY RAW MEASUREMENT DATA" : "A. DATA PENGUKURAN LABORATORIUM";
+    ws.getCell('A5').font = { bold: true, size: 10.5, color: { argb: '1E293B' } };
+
+    const headersA = ["No", isEn ? "Measurement Parameter" : "Parameter Pengukuran", isEn ? "Notation" : "Notasi", isEn ? "Unit" : "Satuan"];
+    for (let i = 0; i < numSamples; i++) {
+        headersA.push(isEn ? `Sample ${i + 1}` : `Sampel ${i + 1}`);
+    }
+
+    for (let c = 1; c <= headersA.length; c++) {
+        const cell = ws.getCell(6, c);
+        cell.value = headersA[c - 1];
+        cell.font = { bold: true, color: { argb: 'FFFFFF' } };
+        cell.fill = EX_HEADER_FILL_NAVY;
+        cell.alignment = { horizontal: 'center' };
+        cell.border = EX_BORDER_THIN;
+    }
+
+    const w1Key = isFine ? 'w1_ah' : 'w1ak';
+    const w2Key = isFine ? 'w2_ah' : 'w2ak';
+    const w4Key = isFine ? 'w4_ah' : 'w4ak';
+
+    const paramsA = [
+        [1, isEn ? "Tare Pan Weight" : "Berat Talam", "W1", "gram", w1Key],
+        [2, isEn ? "Tare + Wet Specimen Weight" : "Berat Talam + Benda Uji Basah", "W2", "gram", w2Key],
+        [3, isEn ? "Tare + Oven-Dry Specimen Weight" : "Berat Talam + Benda Uji Kering Oven", "W4", "gram", w4Key]
+    ];
+
+    paramsA.forEach((p, idx) => {
+        const r = 7 + idx;
+        ws.getCell(r, 1).value = p[0];
+        ws.getCell(r, 1).alignment = { horizontal: 'center' };
+        ws.getCell(r, 2).value = p[1];
+        ws.getCell(r, 3).value = p[2];
+        ws.getCell(r, 3).alignment = { horizontal: 'center' };
+        ws.getCell(r, 4).value = p[3];
+        ws.getCell(r, 4).alignment = { horizontal: 'center' };
+
+        for (let s = 0; s < numSamples; s++) {
+            const cell = ws.getCell(r, 5 + s);
+            cell.value = Number(samples[s][p[4]]) || 0;
+            cell.numFmt = '0.00';
+            cell.alignment = { horizontal: 'right' };
+        }
+        for (let c = 1; c <= 4 + numSamples; c++) {
+            ws.getCell(r, c).border = EX_BORDER_THIN;
+        }
+    });
+
+    // Section B: Calculations with Live Formulas
+    ws.getCell('A11').value = isEn ? "B. CALCULATION RESULTS & FORMULAS" : "B. HASIL PERHITUNGAN & FORMULA";
+    ws.getCell('A11').font = { bold: true, size: 10.5, color: { argb: '1E293B' } };
+
+    const headersB = [...headersA, isEn ? "Average" : "Rata-rata", isEn ? "Standard Spec" : "Acuan Standar"];
+    for (let c = 1; c <= headersB.length; c++) {
+        const cell = ws.getCell(12, c);
+        cell.value = headersB[c - 1];
+        cell.font = { bold: true, color: { argb: 'FFFFFF' } };
+        cell.fill = EX_HEADER_FILL_NAVY;
+        cell.alignment = { horizontal: 'center' };
+        cell.border = EX_BORDER_THIN;
+    }
+
+    const startC = colLetter(5);
+    const endC = colLetter(4 + numSamples);
+    const avgCol = 5 + numSamples;
+    const specCol = 6 + numSamples;
+
+    // Row W3 = W2 - W1 (Row 13)
+    ws.getCell(13, 1).value = 1;
+    ws.getCell(13, 1).alignment = { horizontal: 'center' };
+    ws.getCell(13, 2).value = isEn ? "Wet Specimen Weight" : "Berat Benda Uji Basah";
+    ws.getCell(13, 3).value = "W3 = W2 - W1";
+    ws.getCell(13, 4).value = "gram";
+    ws.getCell(13, 4).alignment = { horizontal: 'center' };
+    for (let s = 0; s < numSamples; s++) {
+        const sc = colLetter(5 + s);
+        ws.getCell(13, 5 + s).value = { formula: `${sc}8-${sc}7`, result: 0 };
+        ws.getCell(13, 5 + s).numFmt = '0.00';
+    }
+    ws.getCell(13, avgCol).value = { formula: `AVERAGE(${startC}13:${endC}13)`, result: 0 };
+    ws.getCell(13, avgCol).numFmt = '0.00';
+    ws.getCell(13, specCol).value = "W2 - W1";
+    for (let c = 1; c <= specCol; c++) ws.getCell(13, c).border = EX_BORDER_THIN;
+
+    // Row W5 = W4 - W1 (Row 14)
+    ws.getCell(14, 1).value = 2;
+    ws.getCell(14, 1).alignment = { horizontal: 'center' };
+    ws.getCell(14, 2).value = isEn ? "Oven-Dry Specimen Weight" : "Berat Benda Uji Kering Oven";
+    ws.getCell(14, 3).value = "W5 = W4 - W1";
+    ws.getCell(14, 4).value = "gram";
+    ws.getCell(14, 4).alignment = { horizontal: 'center' };
+    for (let s = 0; s < numSamples; s++) {
+        const sc = colLetter(5 + s);
+        ws.getCell(14, 5 + s).value = { formula: `${sc}9-${sc}7`, result: 0 };
+        ws.getCell(14, 5 + s).numFmt = '0.00';
+    }
+    ws.getCell(14, avgCol).value = { formula: `AVERAGE(${startC}14:${endC}14)`, result: 0 };
+    ws.getCell(14, avgCol).numFmt = '0.00';
+    ws.getCell(14, specCol).value = "W4 - W1";
+    for (let c = 1; c <= specCol; c++) ws.getCell(14, c).border = EX_BORDER_THIN;
+
+    // Row Moisture Content % (Row 15)
+    ws.getCell(15, 1).value = 3;
+    ws.getCell(15, 1).alignment = { horizontal: 'center' };
+    ws.getCell(15, 2).value = isEn ? "Moisture Content" : "Kadar Air Asli";
+    ws.getCell(15, 3).value = "w = ((W3 - W5) / W5) * 100";
+    ws.getCell(15, 4).value = "%";
+    ws.getCell(15, 4).alignment = { horizontal: 'center' };
+    for (let s = 0; s < numSamples; s++) {
+        const sc = colLetter(5 + s);
+        ws.getCell(15, 5 + s).value = { formula: `IF(${sc}14>0, ((${sc}13-${sc}14)/${sc}14)*100, 0)`, result: 0 };
+        ws.getCell(15, 5 + s).numFmt = '0.00';
+    }
+    ws.getCell(15, avgCol).value = { formula: `AVERAGE(${startC}15:${endC}15)`, result: 0 };
+    ws.getCell(15, avgCol).numFmt = '0.00';
+    ws.getCell(15, avgCol).font = { bold: true, color: { argb: isFine ? 'D97706' : 'DC2626' } };
+    ws.getCell(15, specCol).value = isFine ? "0.50% - 3.00%" : "0.50% - 2.00%";
+    for (let c = 1; c <= specCol; c++) ws.getCell(15, c).border = EX_BORDER_THIN;
+
+    // Section C: Conclusion
+    ws.getCell('A17').value = isEn ? "C. COMPLIANCE EVALUATION & NOTES" : "C. KESIMPULAN & EVALUASI KELAYAKAN";
+    ws.getCell('A17').font = { bold: true, size: 10.5, color: { argb: '1E293B' } };
+    ws.mergeCells(`A18:${colLetter(specCol)}18`);
+    const evalCell = ws.getCell('A18');
+    const avgCellRef = `${colLetter(avgCol)}15`;
+    const passText = isEn ? "PASSED: Moisture content conforms to standard aggregate limits." : "MEMENUHI SYARAT: Kadar air memenuhi rentang toleransi pengujian agregat.";
+    const failText = isEn ? "ATTENTION: Moisture content requires water-cement ratio adjustment." : "PERLU PERHATIAN: Kadar air memerlukan penyesuaian faktor air-semen mix design.";
+    evalCell.value = {
+        formula: `IF(AND(${avgCellRef}>=0.5, ${avgCellRef}<=${isFine ? '3.0' : '2.0'}), "${passText}", "${failText}")`,
+        result: passText
+    };
+    evalCell.font = { bold: true, color: { argb: '0F172A' } };
+    evalCell.fill = EX_ROW_TOTAL_FILL;
+    evalCell.alignment = { horizontal: 'center' };
+    evalCell.border = EX_BORDER_THIN;
+
+    // Auto-fit column widths
+    ws.columns = [
+        { width: 6 },
+        { width: 34 },
+        { width: 26 },
+        { width: 10 },
+        ...Array(numSamples).fill({ width: 14 }),
+        { width: 14 },
+        { width: 22 }
+    ];
+}
+
+// 2. FA SILT CONTENT (Wash & Shake)
+function exportClientFASilt(wb, payload, isEn = false) {
+    const ws = wb.addWorksheet(isEn ? 'Fine Silt Content' : 'Lumpur Halus');
+    const title = isEn ? "Fine Aggregate Silt Content Test Report" : "Laporan Pengujian Kandungan Lumpur Agregat Halus";
+    const std = "SNI 03-4142-1996 / SNI S-04-1989-F / ASTM C117";
+    const washSamples = (payload.washSamples && payload.washSamples.length > 0) ? payload.washSamples : [{}];
+    const shakeSamples = (payload.shakeSamples && payload.shakeSamples.length > 0) ? payload.shakeSamples : [{}];
+    const numWash = washSamples.length;
+    const numShake = shakeSamples.length;
+    const maxCol = Math.max(5 + numWash, 5 + numShake);
+
+    formatSheetHeader(ws, title, std, 'F59E0B', isEn, maxCol);
+
+    // Method 1: Wash Method (#200)
+    ws.getCell('A5').value = isEn ? "1. WASHING METHOD OVER NO. 200 SIEVE (SNI 03-4142-1996)" : "1. METODE PENCUCIAN SARINGAN NO. 200 (SNI 03-4142-1996)";
+    ws.getCell('A5').font = { bold: true, size: 10.5, color: { argb: '1E293B' } };
+
+    const headersWash = ["No", isEn ? "Parameter" : "Parameter Pengukuran", isEn ? "Notation" : "Notasi", isEn ? "Unit" : "Satuan"];
+    for (let i = 0; i < numWash; i++) headersWash.push(isEn ? `Sample ${i + 1}` : `Sampel ${i + 1}`);
+    headersWash.push(isEn ? "Average" : "Rata-rata");
+
+    for (let c = 1; c <= headersWash.length; c++) {
+        const cell = ws.getCell(6, c);
+        cell.value = headersWash[c - 1];
+        cell.font = { bold: true, color: { argb: 'FFFFFF' } };
+        cell.fill = EX_HEADER_FILL_NAVY;
+        cell.alignment = { horizontal: 'center' };
+        cell.border = EX_BORDER_THIN;
+    }
+
+    // Row AAH (Row 7)
+    ws.getCell(7, 1).value = 1;
+    ws.getCell(7, 2).value = isEn ? "Initial Oven-Dry Mass" : "Berat Kering Oven Semula";
+    ws.getCell(7, 3).value = "AAH";
+    ws.getCell(7, 4).value = "gram";
+    for (let s = 0; s < numWash; s++) {
+        const cell = ws.getCell(7, 5 + s);
+        cell.value = Number(washSamples[s].aah) || 0;
+        cell.numFmt = '0.00';
+    }
+    const startWash = colLetter(5);
+    const endWash = colLetter(4 + numWash);
+    const avgColWash = 5 + numWash;
+    ws.getCell(7, avgColWash).value = { formula: `AVERAGE(${startWash}7:${endWash}7)`, result: 0 };
+    ws.getCell(7, avgColWash).numFmt = '0.00';
+    for (let c = 1; c <= avgColWash; c++) ws.getCell(7, c).border = EX_BORDER_THIN;
+
+    // Row BAH (Row 8)
+    ws.getCell(8, 1).value = 2;
+    ws.getCell(8, 2).value = isEn ? "Oven-Dry Mass After Washing" : "Berat Kering Oven Setelah Dicuci";
+    ws.getCell(8, 3).value = "BAH";
+    ws.getCell(8, 4).value = "gram";
+    for (let s = 0; s < numWash; s++) {
+        const cell = ws.getCell(8, 5 + s);
+        cell.value = Number(washSamples[s].bah) || 0;
+        cell.numFmt = '0.00';
+    }
+    ws.getCell(8, avgColWash).value = { formula: `AVERAGE(${startWash}8:${endWash}8)`, result: 0 };
+    ws.getCell(8, avgColWash).numFmt = '0.00';
+    for (let c = 1; c <= avgColWash; c++) ws.getCell(8, c).border = EX_BORDER_THIN;
+
+    // Row Lost Mass (Row 9)
+    ws.getCell(9, 1).value = 3;
+    ws.getCell(9, 2).value = isEn ? "Mass of Silt Washed Away" : "Berat Lumpur Lolos Saringan #200";
+    ws.getCell(9, 3).value = "AAH - BAH";
+    ws.getCell(9, 4).value = "gram";
+    for (let s = 0; s < numWash; s++) {
+        const sc = colLetter(5 + s);
+        ws.getCell(9, 5 + s).value = { formula: `MAX(0, ${sc}7-${sc}8)`, result: 0 };
+        ws.getCell(9, 5 + s).numFmt = '0.00';
+    }
+    ws.getCell(9, avgColWash).value = { formula: `AVERAGE(${startWash}9:${endWash}9)`, result: 0 };
+    ws.getCell(9, avgColWash).numFmt = '0.00';
+    for (let c = 1; c <= avgColWash; c++) ws.getCell(9, c).border = EX_BORDER_THIN;
+
+    // Row Silt % (Row 10)
+    ws.getCell(10, 1).value = 4;
+    ws.getCell(10, 2).value = isEn ? "Silt Content Percentage" : "Kandungan Lumpur";
+    ws.getCell(10, 3).value = "((AAH - BAH) / AAH) * 100";
+    ws.getCell(10, 4).value = "%";
+    for (let s = 0; s < numWash; s++) {
+        const sc = colLetter(5 + s);
+        ws.getCell(10, 5 + s).value = { formula: `IF(${sc}7>0, ((${sc}7-${sc}8)/${sc}7)*100, 0)`, result: 0 };
+        ws.getCell(10, 5 + s).numFmt = '0.00';
+    }
+    ws.getCell(10, avgColWash).value = { formula: `AVERAGE(${startWash}10:${endWash}10)`, result: 0 };
+    ws.getCell(10, avgColWash).numFmt = '0.00';
+    ws.getCell(10, avgColWash).font = { bold: true, color: { argb: 'D97706' } };
+    for (let c = 1; c <= avgColWash; c++) ws.getCell(10, c).border = EX_BORDER_THIN;
+
+    // Status Wash
+    ws.mergeCells(`A11:${colLetter(avgColWash)}11`);
+    const statusWash = ws.getCell('A11');
+    const washAvgRef = `${colLetter(avgColWash)}10`;
+    const washPass = isEn ? "PASSED (SNI 03-4142: Silt <= 5.0%)" : "MEMENUHI SYARAT (SNI 03-4142: Kadar Lumpur <= 5.0%)";
+    const washFail = isEn ? "FAILED (EXCEEDS MAXIMUM LIMIT 5.0%)" : "TIDAK MEMENUHI SYARAT (MELEBIHI BATAS MAKSIMUM 5.0%)";
+    statusWash.value = { formula: `IF(${washAvgRef}<=5.0, "${washPass}", "${washFail}")`, result: washPass };
+    statusWash.font = { bold: true };
+    statusWash.alignment = { horizontal: 'center' };
+    statusWash.fill = EX_ROW_TOTAL_FILL;
+    statusWash.border = EX_BORDER_THIN;
+
+    // Method 2: Settlement Method
+    ws.getCell('A13').value = isEn ? "2. SETTLEMENT / VOLUMETRIC METHOD (SNI S-04-1989-F)" : "2. METODE KOCOKAN / VOLUMETRIK (SNI S-04-1989-F)";
+    ws.getCell('A13').font = { bold: true, size: 10.5, color: { argb: '1E293B' } };
+
+    const headersShake = ["No", isEn ? "Parameter" : "Parameter Pengukuran", isEn ? "Notation" : "Notasi", isEn ? "Unit" : "Satuan"];
+    for (let i = 0; i < numShake; i++) headersShake.push(isEn ? `Sample ${i + 1}` : `Sampel ${i + 1}`);
+    headersShake.push(isEn ? "Average" : "Rata-rata");
+
+    for (let c = 1; c <= headersShake.length; c++) {
+        const cell = ws.getCell(14, c);
+        cell.value = headersShake[c - 1];
+        cell.font = { bold: true, color: { argb: 'FFFFFF' } };
+        cell.fill = EX_HEADER_FILL_NAVY;
+        cell.alignment = { horizontal: 'center' };
+        cell.border = EX_BORDER_THIN;
+    }
+
+    const startShake = colLetter(5);
+    const endShake = colLetter(4 + numShake);
+    const avgColShake = 5 + numShake;
+
+    // Row VL (Row 15)
+    ws.getCell(15, 1).value = 1;
+    ws.getCell(15, 2).value = isEn ? "Silt Layer Volume" : "Volume Lumpur Endapan";
+    ws.getCell(15, 3).value = "VL";
+    ws.getCell(15, 4).value = "ml";
+    for (let s = 0; s < numShake; s++) {
+        const cell = ws.getCell(15, 5 + s);
+        cell.value = Number(shakeSamples[s].vl) || 0;
+        cell.numFmt = '0.00';
+    }
+    ws.getCell(15, avgColShake).value = { formula: `AVERAGE(${startShake}15:${endShake}15)`, result: 0 };
+    ws.getCell(15, avgColShake).numFmt = '0.00';
+    for (let c = 1; c <= avgColShake; c++) ws.getCell(15, c).border = EX_BORDER_THIN;
+
+    // Row VAH (Row 16)
+    ws.getCell(16, 1).value = 2;
+    ws.getCell(16, 2).value = isEn ? "Clean Sand Volume" : "Volume Pasir Bersih";
+    ws.getCell(16, 3).value = "VAH";
+    ws.getCell(16, 4).value = "ml";
+    for (let s = 0; s < numShake; s++) {
+        const cell = ws.getCell(16, 5 + s);
+        cell.value = Number(shakeSamples[s].vah) || 0;
+        cell.numFmt = '0.00';
+    }
+    ws.getCell(16, avgColShake).value = { formula: `AVERAGE(${startShake}16:${endShake}16)`, result: 0 };
+    ws.getCell(16, avgColShake).numFmt = '0.00';
+    for (let c = 1; c <= avgColShake; c++) ws.getCell(16, c).border = EX_BORDER_THIN;
+
+    // Row Silt Shake % (Row 17)
+    ws.getCell(17, 1).value = 3;
+    ws.getCell(17, 2).value = isEn ? "Volumetric Silt Ratio" : "Kandungan Lumpur Volumetrik";
+    ws.getCell(17, 3).value = "(VL / VAH) * 100";
+    ws.getCell(17, 4).value = "%";
+    for (let s = 0; s < numShake; s++) {
+        const sc = colLetter(5 + s);
+        ws.getCell(17, 5 + s).value = { formula: `IF(${sc}16>0, (${sc}15/${sc}16)*100, 0)`, result: 0 };
+        ws.getCell(17, 5 + s).numFmt = '0.00';
+    }
+    ws.getCell(17, avgColShake).value = { formula: `AVERAGE(${startShake}17:${endShake}17)`, result: 0 };
+    ws.getCell(17, avgColShake).numFmt = '0.00';
+    ws.getCell(17, avgColShake).font = { bold: true, color: { argb: 'D97706' } };
+    for (let c = 1; c <= avgColShake; c++) ws.getCell(17, c).border = EX_BORDER_THIN;
+
+    ws.columns = [
+        { width: 6 },
+        { width: 34 },
+        { width: 28 },
+        { width: 10 },
+        ...Array(Math.max(numWash, numShake)).fill({ width: 14 }),
+        { width: 14 }
+    ];
+}
+
+// 3. CA SILT CONTENT
+function exportClientCASilt(wb, payload, isEn = false) {
+    const ws = wb.addWorksheet(isEn ? 'Coarse Silt Content' : 'Lumpur Kasar');
+    const title = isEn ? "Coarse Aggregate Silt Content Test Report" : "Laporan Pengujian Kandungan Lumpur Agregat Kasar";
+    const std = "SNI S-04-1989-F / ASTM C117";
+    const samples = (payload.samples && payload.samples.length > 0) ? payload.samples : [{}];
+    const numSamples = samples.length;
+    const maxCol = 5 + numSamples;
+
+    formatSheetHeader(ws, title, std, 'E05638', isEn, maxCol);
+
+    ws.getCell('A5').value = isEn ? "A. LABORATORY RAW MEASUREMENTS & COMPUTATIONS" : "A. DATA PENGUKURAN LABORATORIUM & PERHITUNGAN";
+    ws.getCell('A5').font = { bold: true, size: 10.5, color: { argb: '1E293B' } };
+
+    const headers = ["No", isEn ? "Parameter" : "Parameter Pengukuran", isEn ? "Notation" : "Notasi", isEn ? "Unit" : "Satuan"];
+    for (let i = 0; i < numSamples; i++) headers.push(isEn ? `Sample ${i + 1}` : `Sampel ${i + 1}`);
+    headers.push(isEn ? "Average" : "Rata-rata");
+
+    for (let c = 1; c <= headers.length; c++) {
+        const cell = ws.getCell(6, c);
+        cell.value = headers[c - 1];
+        cell.font = { bold: true, color: { argb: 'FFFFFF' } };
+        cell.fill = EX_HEADER_FILL_NAVY;
+        cell.alignment = { horizontal: 'center' };
+        cell.border = EX_BORDER_THIN;
+    }
+
+    const startC = colLetter(5);
+    const endC = colLetter(4 + numSamples);
+    const avgCol = 5 + numSamples;
+
+    // Row AAK (Row 7)
+    ws.getCell(7, 1).value = 1;
+    ws.getCell(7, 2).value = isEn ? "Initial Oven-Dry Mass" : "Berat Kering Oven Awal";
+    ws.getCell(7, 3).value = "AAK";
+    ws.getCell(7, 4).value = "gram";
+    for (let s = 0; s < numSamples; s++) {
+        ws.getCell(7, 5 + s).value = Number(samples[s].aak) || 0;
+        ws.getCell(7, 5 + s).numFmt = '0.00';
+    }
+    ws.getCell(7, avgCol).value = { formula: `AVERAGE(${startC}7:${endC}7)`, result: 0 };
+    ws.getCell(7, avgCol).numFmt = '0.00';
+    for (let c = 1; c <= avgCol; c++) ws.getCell(7, c).border = EX_BORDER_THIN;
+
+    // Row BAK (Row 8)
+    ws.getCell(8, 1).value = 2;
+    ws.getCell(8, 2).value = isEn ? "Oven-Dry Mass After Washing" : "Berat Kering Oven Setelah Dicuci";
+    ws.getCell(8, 3).value = "BAK";
+    ws.getCell(8, 4).value = "gram";
+    for (let s = 0; s < numSamples; s++) {
+        ws.getCell(8, 5 + s).value = Number(samples[s].bak) || 0;
+        ws.getCell(8, 5 + s).numFmt = '0.00';
+    }
+    ws.getCell(8, avgCol).value = { formula: `AVERAGE(${startC}8:${endC}8)`, result: 0 };
+    ws.getCell(8, avgCol).numFmt = '0.00';
+    for (let c = 1; c <= avgCol; c++) ws.getCell(8, c).border = EX_BORDER_THIN;
+
+    // Row Lost (Row 9)
+    ws.getCell(9, 1).value = 3;
+    ws.getCell(9, 2).value = isEn ? "Mass of Silt Washed Away" : "Berat Lumpur Lolos Saringan #200";
+    ws.getCell(9, 3).value = "AAK - BAK";
+    ws.getCell(9, 4).value = "gram";
+    for (let s = 0; s < numSamples; s++) {
+        const sc = colLetter(5 + s);
+        ws.getCell(9, 5 + s).value = { formula: `MAX(0, ${sc}7-${sc}8)`, result: 0 };
+        ws.getCell(9, 5 + s).numFmt = '0.00';
+    }
+    ws.getCell(9, avgCol).value = { formula: `AVERAGE(${startC}9:${endC}9)`, result: 0 };
+    ws.getCell(9, avgCol).numFmt = '0.00';
+    for (let c = 1; c <= avgCol; c++) ws.getCell(9, c).border = EX_BORDER_THIN;
+
+    // Row % Silt (Row 10)
+    ws.getCell(10, 1).value = 4;
+    ws.getCell(10, 2).value = isEn ? "Silt Content Percentage" : "Kandungan Lumpur Agregat Kasar";
+    ws.getCell(10, 3).value = "((AAK - BAK) / AAK) * 100";
+    ws.getCell(10, 4).value = "%";
+    for (let s = 0; s < numSamples; s++) {
+        const sc = colLetter(5 + s);
+        ws.getCell(10, 5 + s).value = { formula: `IF(${sc}7>0, ((${sc}7-${sc}8)/${sc}7)*100, 0)`, result: 0 };
+        ws.getCell(10, 5 + s).numFmt = '0.00';
+    }
+    ws.getCell(10, avgCol).value = { formula: `AVERAGE(${startC}10:${endC}10)`, result: 0 };
+    ws.getCell(10, avgCol).numFmt = '0.00';
+    ws.getCell(10, avgCol).font = { bold: true, color: { argb: 'DC2626' } };
+    for (let c = 1; c <= avgCol; c++) ws.getCell(10, c).border = EX_BORDER_THIN;
+
+    // Conclusion
+    ws.mergeCells(`A12:${colLetter(avgCol)}12`);
+    const statusCell = ws.getCell('A12');
+    const avgRef = `${colLetter(avgCol)}10`;
+    const passT = isEn ? "PASSED: Silt content conforms to SNI S-04-1989-F (<= 1.0%)." : "MEMENUHI SYARAT: Kandungan lumpur memenuhi standar SNI S-04-1989-F (<= 1.0%).";
+    const failT = isEn ? "FAILED: Silt content exceeds standard threshold (> 1.0%)." : "TIDAK MEMENUHI SYARAT: Kandungan lumpur melebihi batas maksimum (> 1.0%).";
+    statusCell.value = { formula: `IF(${avgRef}<=1.0, "${passT}", "${failT}")`, result: passT };
+    statusCell.font = { bold: true };
+    statusCell.alignment = { horizontal: 'center' };
+    statusCell.fill = EX_ROW_TOTAL_FILL;
+    statusCell.border = EX_BORDER_THIN;
+
+    ws.columns = [
+        { width: 6 },
+        { width: 34 },
+        { width: 28 },
+        { width: 10 },
+        ...Array(numSamples).fill({ width: 14 }),
+        { width: 14 }
+    ];
+}
+
+// 4. SPECIFIC GRAVITY & ABSORPTION
+function exportClientSpecGrav(wb, payload, isFine = true, isEn = false) {
+    const ws = wb.addWorksheet(isFine ? (isEn ? 'Fine Spec Grav' : 'BJ Agregat Halus') : (isEn ? 'Coarse Spec Grav' : 'BJ Agregat Kasar'));
+    const title = isFine ? (isEn ? "Fine Aggregate Specific Gravity & Absorption Report" : "Laporan Pengujian Berat Jenis & Penyerapan Air Agregat Halus")
+                         : (isEn ? "Coarse Aggregate Specific Gravity & Absorption Report" : "Laporan Pengujian Berat Jenis & Penyerapan Air Agregat Kasar");
+    const std = isFine ? "SNI 1970:2008 / ASTM C128" : "SNI 1969:2008 / ASTM C127";
+    const samples = (payload.samples && payload.samples.length > 0) ? payload.samples : [{}];
+    const numSamples = samples.length;
+    const maxCol = 5 + numSamples + 1;
+
+    formatSheetHeader(ws, title, std, isFine ? 'F59E0B' : 'E05638', isEn, maxCol);
+
+    // Section A
+    ws.getCell('A5').value = isEn ? "A. RAW MEASUREMENTS" : "A. DATA PENGUKURAN LABORATORIUM";
+    ws.getCell('A5').font = { bold: true, size: 10.5, color: { argb: '1E293B' } };
+
+    const headersA = ["No", isEn ? "Measurement Parameter" : "Parameter Pengukuran", isEn ? "Notation" : "Notasi", isEn ? "Unit" : "Satuan"];
+    for (let i = 0; i < numSamples; i++) headersA.push(isEn ? `Sample ${i + 1}` : `Sampel ${i + 1}`);
+
+    for (let c = 1; c <= headersA.length; c++) {
+        const cell = ws.getCell(6, c);
+        cell.value = headersA[c - 1];
+        cell.font = { bold: true, color: { argb: 'FFFFFF' } };
+        cell.fill = EX_HEADER_FILL_NAVY;
+        cell.alignment = { horizontal: 'center' };
+        cell.border = EX_BORDER_THIN;
+    }
+
+    if (isFine) {
+        const faParams = [
+            [1, isEn ? "SSD Specimen Mass" : "Berat Benda Uji Kondisi SSD", "SAH", "gram", "sah"],
+            [2, isEn ? "Oven-Dry Specimen Mass" : "Berat Kering Oven", "AAH", "gram", "aah"],
+            [3, isEn ? "Pycnometer + Water Mass" : "Berat Labu + Air Suhu 25°C", "BAH", "gram", "bah"],
+            [4, isEn ? "Pycnometer + Sand + Water Mass" : "Berat Labu + Benda Uji + Air", "CAH", "gram", "cah"]
+        ];
+        faParams.forEach((p, idx) => {
+            const r = 7 + idx;
+            ws.getCell(r, 1).value = p[0];
+            ws.getCell(r, 2).value = p[1];
+            ws.getCell(r, 3).value = p[2];
+            ws.getCell(r, 4).value = p[3];
+            for (let s = 0; s < numSamples; s++) {
+                ws.getCell(r, 5 + s).value = Number(samples[s][p[4]]) || 0;
+                ws.getCell(r, 5 + s).numFmt = '0.00';
+            }
+            for (let c = 1; c <= 4 + numSamples; c++) ws.getCell(r, c).border = EX_BORDER_THIN;
+        });
+    } else {
+        const caParams = [
+            [1, isEn ? "Oven-Dry Specimen Mass" : "Berat Kering Oven", "AAK", "gram", "aak"],
+            [2, isEn ? "SSD Specimen Mass in Air" : "Berat Benda Uji Kondisi SSD", "BAK", "gram", "bak"],
+            [3, isEn ? "Specimen Mass Submerged in Water" : "Berat Benda Uji Dalam Air", "CAK", "gram", "cak"]
+        ];
+        caParams.forEach((p, idx) => {
+            const r = 7 + idx;
+            ws.getCell(r, 1).value = p[0];
+            ws.getCell(r, 2).value = p[1];
+            ws.getCell(r, 3).value = p[2];
+            ws.getCell(r, 4).value = p[3];
+            for (let s = 0; s < numSamples; s++) {
+                ws.getCell(r, 5 + s).value = Number(samples[s][p[4]]) || 0;
+                ws.getCell(r, 5 + s).numFmt = '0.00';
+            }
+            for (let c = 1; c <= 4 + numSamples; c++) ws.getCell(r, c).border = EX_BORDER_THIN;
+        });
+    }
+
+    // Section B: Calculations
+    const calcStart = isFine ? 12 : 11;
+    ws.getCell(calcStart, 1).value = isEn ? "B. SPECIFIC GRAVITY & ABSORPTION OUTPUT" : "B. HASIL PERHITUNGAN BERAT JENIS & PENYERAPAN";
+    ws.getCell(calcStart, 1).font = { bold: true, size: 10.5, color: { argb: '1E293B' } };
+
+    const headersB = [...headersA, isEn ? "Average" : "Rata-rata", isEn ? "Standard Spec" : "Batas Standar"];
+    for (let c = 1; c <= headersB.length; c++) {
+        const cell = ws.getCell(calcStart + 1, c);
+        cell.value = headersB[c - 1];
+        cell.font = { bold: true, color: { argb: 'FFFFFF' } };
+        cell.fill = EX_HEADER_FILL_NAVY;
+        cell.alignment = { horizontal: 'center' };
+        cell.border = EX_BORDER_THIN;
+    }
+
+    const startC = colLetter(5);
+    const endC = colLetter(4 + numSamples);
+    const avgCol = 5 + numSamples;
+    const specCol = 6 + numSamples;
+
+    if (isFine) {
+        // Sd, Ss, Sa, Sw
+        const calcRows = [
+            [1, isEn ? "Oven-Dry Bulk Specific Gravity (Sd)" : "Berat Jenis Curah Kering (Sd)", "AAH / (BAH + SAH - CAH)", "",
+             (sc) => `IF((${sc}9+${sc}7)-${sc}10>0, ${sc}8/((${sc}9+${sc}7)-${sc}10), 0)`, ">= 2.40"],
+            [2, isEn ? "SSD Bulk Specific Gravity (Ss)" : "Berat Jenis Jenuh Kering Permukaan (Ss)", "SAH / (BAH + SAH - CAH)", "",
+             (sc) => `IF((${sc}9+${sc}7)-${sc}10>0, ${sc}7/((${sc}9+${sc}7)-${sc}10), 0)`, "2.50 - 2.70"],
+            [3, isEn ? "Apparent Specific Gravity (Sa)" : "Berat Jenis Semu (Sa)", "AAH / (BAH + AAH - CAH)", "",
+             (sc) => `IF((${sc}9+${sc}8)-${sc}10>0, ${sc}8/((${sc}9+${sc}8)-${sc}10), 0)`, ">= 2.50"],
+            [4, isEn ? "Water Absorption (Sw)" : "Penyerapan Air (Sw)", "((SAH - AAH) / AAH) * 100", "%",
+             (sc) => `IF(${sc}8>0, ((${sc}7-${sc}8)/${sc}8)*100, 0)`, "<= 3.00%"]
+        ];
+
+        calcRows.forEach((cr, idx) => {
+            const r = calcStart + 2 + idx;
+            ws.getCell(r, 1).value = cr[0];
+            ws.getCell(r, 2).value = cr[1];
+            ws.getCell(r, 3).value = cr[2];
+            ws.getCell(r, 4).value = cr[3];
+            for (let s = 0; s < numSamples; s++) {
+                const sc = colLetter(5 + s);
+                ws.getCell(r, 5 + s).value = { formula: cr[4](sc), result: 0 };
+                ws.getCell(r, 5 + s).numFmt = '0.00';
+            }
+            ws.getCell(r, avgCol).value = { formula: `AVERAGE(${startC}${r}:${endC}${r})`, result: 0 };
+            ws.getCell(r, avgCol).numFmt = '0.00';
+            ws.getCell(r, avgCol).font = { bold: true };
+            ws.getCell(r, specCol).value = cr[5];
+            for (let c = 1; c <= specCol; c++) ws.getCell(r, c).border = EX_BORDER_THIN;
+        });
+    } else {
+        const calcRowsCA = [
+            [1, isEn ? "Oven-Dry Bulk Specific Gravity (Sd)" : "Berat Jenis Curah Kering (Sd)", "AAK / (BAK - CAK)", "",
+             (sc) => `IF(${sc}8-${sc}9>0, ${sc}7/(${sc}8-${sc}9), 0)`, ">= 2.50"],
+            [2, isEn ? "SSD Bulk Specific Gravity (Ss)" : "Berat Jenis SSD (Ss)", "BAK / (BAK - CAK)", "",
+             (sc) => `IF(${sc}8-${sc}9>0, ${sc}8/(${sc}8-${sc}9), 0)`, "2.55 - 2.75"],
+            [3, isEn ? "Apparent Specific Gravity (Sa)" : "Berat Jenis Semu (Sa)", "AAK / (AAK - CAK)", "",
+             (sc) => `IF(${sc}7-${sc}9>0, ${sc}7/(${sc}7-${sc}9), 0)`, ">= 2.60"],
+            [4, isEn ? "Water Absorption (Sw)" : "Penyerapan Air Kerikil (Sw)", "((BAK - AAK) / AAK) * 100", "%",
+             (sc) => `IF(${sc}7>0, ((${sc}8-${sc}7)/${sc}7)*100, 0)`, "<= 2.50%"]
+        ];
+
+        calcRowsCA.forEach((cr, idx) => {
+            const r = calcStart + 2 + idx;
+            ws.getCell(r, 1).value = cr[0];
+            ws.getCell(r, 2).value = cr[1];
+            ws.getCell(r, 3).value = cr[2];
+            ws.getCell(r, 4).value = cr[3];
+            for (let s = 0; s < numSamples; s++) {
+                const sc = colLetter(5 + s);
+                ws.getCell(r, 5 + s).value = { formula: cr[4](sc), result: 0 };
+                ws.getCell(r, 5 + s).numFmt = '0.00';
+            }
+            ws.getCell(r, avgCol).value = { formula: `AVERAGE(${startC}${r}:${endC}${r})`, result: 0 };
+            ws.getCell(r, avgCol).numFmt = '0.00';
+            ws.getCell(r, avgCol).font = { bold: true };
+            ws.getCell(r, specCol).value = cr[5];
+            for (let c = 1; c <= specCol; c++) ws.getCell(r, c).border = EX_BORDER_THIN;
+        });
+    }
+
+    ws.columns = [
+        { width: 6 },
+        { width: 36 },
+        { width: 28 },
+        { width: 10 },
+        ...Array(numSamples).fill({ width: 14 }),
+        { width: 14 },
+        { width: 16 }
+    ];
+}
+
+// 5. BULK DENSITY & VOID CONTENT
+function exportClientUnitWeight(wb, payload, isFine = true, isEn = false) {
+    const ws = wb.addWorksheet(isFine ? (isEn ? 'Fine Bulk Density' : 'Bobot Isi Halus') : (isEn ? 'Coarse Bulk Density' : 'Bobot Isi Kasar'));
+    const title = isFine ? (isEn ? "Fine Aggregate Bulk Density & Void Content Report" : "Laporan Pengujian Bobot Isi & Rongga Udara Agregat Halus")
+                         : (isEn ? "Coarse Aggregate Bulk Density & Void Content Report" : "Laporan Pengujian Bobot Isi & Rongga Udara Agregat Kasar");
+    const std = isFine ? "ASTM C29 / SNI 03-4804-1998" : "SNI 03-1973-2008 / ASTM C29";
+    const samples = (payload.samples && payload.samples.length > 0) ? payload.samples : [{}];
+    const numSamples = samples.length;
+    const maxCol = 5 + numSamples + 1;
+
+    formatSheetHeader(ws, title, std, isFine ? 'F59E0B' : 'E05638', isEn, maxCol);
+
+    ws.getCell('A5').value = isEn ? "A. LABORATORY RAW MEASUREMENTS" : "A. DATA PENGUKURAN LABORATORIUM";
+    ws.getCell('A5').font = { bold: true, size: 10.5, color: { argb: '1E293B' } };
+
+    const headers = ["No", isEn ? "Parameter" : "Parameter Pengukuran", isEn ? "Notation" : "Notasi", isEn ? "Unit" : "Satuan"];
+    for (let i = 0; i < numSamples; i++) headers.push(isEn ? `Sample ${i + 1}` : `Sampel ${i + 1}`);
+
+    for (let c = 1; c <= headers.length; c++) {
+        const cell = ws.getCell(6, c);
+        cell.value = headers[c - 1];
+        cell.font = { bold: true, color: { argb: 'FFFFFF' } };
+        cell.fill = EX_HEADER_FILL_NAVY;
+        cell.alignment = { horizontal: 'center' };
+        cell.border = EX_BORDER_THIN;
+    }
+
+    const vKey = isFine ? 'vah' : 'vak';
+    const aKey = isFine ? 'aah' : 'aak';
+    const bKey = isFine ? 'bah' : 'bak';
+    const cKey = isFine ? 'cah' : 'cak';
+    const swKey = isFine ? 'swah' : 'swak';
+    const sKey = isFine ? 'sah' : 'sak';
+    const wKey = isFine ? 'wah' : 'wak';
+
+    const params = [
+        [1, isEn ? "Measure Cylinder Volume" : "Volume Lubang Silinder Terkalibrasi", isFine ? "VAH" : "VAK", "m³", vKey],
+        [2, isEn ? "Empty Measure Cylinder Mass" : "Berat Silinder Kosong", isFine ? "AAH" : "AAK", "kg", aKey],
+        [3, isEn ? "Compacted Specimen + Cylinder Mass" : "Berat Agregat Padat Kering + Silinder", isFine ? "BAH" : "BAK", "kg", bKey],
+        [4, isEn ? "Loose Specimen + Cylinder Mass" : "Berat Agregat Gembur Kering + Silinder", isFine ? "CAH" : "CAK", "kg", cKey],
+        [5, isEn ? "Water Absorption" : "Serapan Air (Sw)", isFine ? "SWAH" : "SwAK", "%", swKey],
+        [6, isEn ? "SSD Specific Gravity" : "Berat Jenis SSD (Ss)", isFine ? "SAH" : "SAK", "-", sKey],
+        [7, isEn ? "Water Density at Test Temperature" : "Kerapatan Air Suhu Uji", isFine ? "WAH" : "WAK", "kg/m³", wKey]
+    ];
+
+    params.forEach((p, idx) => {
+        const r = 7 + idx;
+        ws.getCell(r, 1).value = p[0];
+        ws.getCell(r, 2).value = p[1];
+        ws.getCell(r, 3).value = p[2];
+        ws.getCell(r, 4).value = p[3];
+        for (let s = 0; s < numSamples; s++) {
+            ws.getCell(r, 5 + s).value = Number(samples[s][p[4]]) || 0;
+            ws.getCell(r, 5 + s).numFmt = (idx === 0) ? '0.0000' : '0.00';
+        }
+        for (let c = 1; c <= 4 + numSamples; c++) ws.getCell(r, c).border = EX_BORDER_THIN;
+    });
+
+    // Calculations
+    ws.getCell('A15').value = isEn ? "B. DENSITY & VOID CONTENT RESULTS" : "B. HASIL PERHITUNGAN BOBOT ISI & RONGGA UDARA";
+    ws.getCell('A15').font = { bold: true, size: 10.5, color: { argb: '1E293B' } };
+
+    const headersB = [...headers, isEn ? "Average" : "Rata-rata", isEn ? "Allowable Range" : "Rentang Standar"];
+    for (let c = 1; c <= headersB.length; c++) {
+        const cell = ws.getCell(16, c);
+        cell.value = headersB[c - 1];
+        cell.font = { bold: true, color: { argb: 'FFFFFF' } };
+        cell.fill = EX_HEADER_FILL_NAVY;
+        cell.alignment = { horizontal: 'center' };
+        cell.border = EX_BORDER_THIN;
+    }
+
+    const startC = colLetter(5);
+    const endC = colLetter(4 + numSamples);
+    const avgCol = 5 + numSamples;
+    const specCol = 6 + numSamples;
+
+    const calcRows = [
+        [1, isEn ? "Compacted Bulk Density (Mpadat)" : "Berat Isi Padat (Mpadat)", isFine ? "(BAH - AAH) / VAH" : "(BAK - AAK) / VAK", "kg/m³",
+         (sc) => `IF(${sc}7>0, (${sc}9-${sc}8)/${sc}7, 0)`, "400 – 1900 kg/m³"],
+        [2, isEn ? "Loose Bulk Density (Mloose)" : "Berat Isi Gembur (Mgembur)", isFine ? "(CAH - AAH) / VAH" : "(CAK - AAK) / VAK", "kg/m³",
+         (sc) => `IF(${sc}7>0, (${sc}10-${sc}8)/${sc}7, 0)`, "400 – 1900 kg/m³"],
+        [3, isEn ? "SSD Bulk Density (Mssd)" : "Berat Isi Kondisi SSD (Mssd)", "Mpadat * (1 + (Sw/100))", "kg/m³",
+         (sc) => `${sc}17*(1+(${sc}11/100))`, "-"],
+        [4, isEn ? "Inter-Particle Void Content" : "Persentase Rongga Udara (Voids)", "(((Ss * W) - Mpadat) / (Ss * W)) * 100", "%",
+         (sc) => `IF(${sc}12*${sc}13>0, (((${sc}12*${sc}13)-${sc}17)/(${sc}12*${sc}13))*100, 0)`, "30% – 50%"]
+    ];
+
+    calcRows.forEach((cr, idx) => {
+        const r = 17 + idx;
+        ws.getCell(r, 1).value = cr[0];
+        ws.getCell(r, 2).value = cr[1];
+        ws.getCell(r, 3).value = cr[2];
+        ws.getCell(r, 4).value = cr[3];
+        for (let s = 0; s < numSamples; s++) {
+            const sc = colLetter(5 + s);
+            ws.getCell(r, 5 + s).value = { formula: cr[4](sc), result: 0 };
+            ws.getCell(r, 5 + s).numFmt = '0.00';
+        }
+        ws.getCell(r, avgCol).value = { formula: `AVERAGE(${startC}${r}:${endC}${r})`, result: 0 };
+        ws.getCell(r, avgCol).numFmt = '0.00';
+        ws.getCell(r, avgCol).font = { bold: true };
+        ws.getCell(r, specCol).value = cr[5];
+        for (let c = 1; c <= specCol; c++) ws.getCell(r, c).border = EX_BORDER_THIN;
+    });
+
+    ws.columns = [
+        { width: 6 },
+        { width: 36 },
+        { width: 34 },
+        { width: 10 },
+        ...Array(numSamples).fill({ width: 14 }),
+        { width: 14 },
+        { width: 18 }
+    ];
+}
+
+// 6. FINE AGGREGATE SIEVE ANALYSIS WITH EMBEDDED CHART
+async function exportClientFASieve(wb, payload, isEn = false) {
+    const ws = wb.addWorksheet(isEn ? 'Fine Gradation' : 'Gradasi Pasir');
+    const title = isEn ? "Fine Aggregate Sieve Analysis & Fineness Modulus Report" : "Laporan Analisis Gradasi & MHB Agregat Halus";
+    const std = "SNI 03-1968-1990 / ASTM C136";
+    formatSheetHeader(ws, title, std, 'F59E0B', isEn, 7);
+
+    const headers = ["No", isEn ? "Sieve No." : "Nomor Ayakan", isEn ? "Opening (mm)" : "Lubang (mm)",
+                     isEn ? "Retained (g)" : "Berat Tertahan (g)", isEn ? "% Retained" : "% Tertahan",
+                     isEn ? "Cum. % Retained" : "% Kum. Tertahan", isEn ? "Cum. % Passing" : "% Lolos Kumulatif"];
+
+    for (let c = 1; c <= headers.length; c++) {
+        const cell = ws.getCell(5, c);
+        cell.value = headers[c - 1];
+        cell.font = { bold: true, color: { argb: 'FFFFFF' } };
+        cell.fill = EX_HEADER_FILL_NAVY;
+        cell.alignment = { horizontal: 'center' };
+        cell.border = EX_BORDER_THIN;
+    }
+
+    const weights = (payload.weights && payload.weights.length >= 8) ? payload.weights : [0,0,0,0,0,0,0,0];
+    const sieves = [
+        ['3/8"', 9.5], ['No. 4', 4.75], ['No. 8', 2.36], ['No. 16', 1.18],
+        ['No. 30', 0.60], ['No. 50', 0.30], ['No. 100', 0.15], ['Pan', 0.0]
+    ];
+
+    const startRow = 6;
+    for (let i = 0; i < sieves.length; i++) {
+        const r = startRow + i;
+        ws.getCell(r, 1).value = i + 1;
+        ws.getCell(r, 2).value = sieves[i][0];
+        ws.getCell(r, 3).value = sieves[i][1];
+        ws.getCell(r, 4).value = Number(weights[i]) || 0;
+        ws.getCell(r, 4).numFmt = '0.0';
+
+        // Formula % Retained = (D{r} / $D$14) * 100
+        ws.getCell(r, 5).value = { formula: `IF($D$14>0, (D${r}/$D$14)*100, 0)`, result: 0 };
+        ws.getCell(r, 5).numFmt = '0.00';
+
+        // Formula Cum % Retained
+        if (i === 0) {
+            ws.getCell(r, 6).value = { formula: `E${r}`, result: 0 };
+        } else if (i === sieves.length - 1) {
+            ws.getCell(r, 6).value = { formula: `F${r - 1}`, result: 0 };
+        } else {
+            ws.getCell(r, 6).value = { formula: `F${r - 1}+E${r}`, result: 0 };
+        }
+        ws.getCell(r, 6).numFmt = '0.00';
+
+        // Formula Cum % Passing
+        if (i === sieves.length - 1) {
+            ws.getCell(r, 7).value = "-";
+            ws.getCell(r, 7).alignment = { horizontal: 'center' };
+        } else {
+            ws.getCell(r, 7).value = { formula: `100-F${r}`, result: 0 };
+            ws.getCell(r, 7).numFmt = '0.00';
+        }
+
+        for (let c = 1; c <= 7; c++) ws.getCell(r, c).border = EX_BORDER_THIN;
+    }
+
+    // Total Row (Row 14)
+    ws.mergeCells('A14:C14');
+    ws.getCell('A14').value = isEn ? "TOTAL SAMPLE WEIGHT:" : "JUMLAH TOTAL BENDA UJI:";
+    ws.getCell('A14').font = { bold: true };
+    ws.getCell('A14').alignment = { horizontal: 'center' };
+    ws.getCell('D14').value = { formula: 'SUM(D6:D13)', result: 0 };
+    ws.getCell('D14').font = { bold: true };
+    ws.getCell('D14').numFmt = '0.0';
+    ws.getCell('E14').value = { formula: 'SUM(E6:E13)', result: 0 };
+    ws.getCell('E14').font = { bold: true };
+    ws.getCell('E14').numFmt = '0.00';
+    ws.getCell('F14').value = "-";
+    ws.getCell('G14').value = "-";
+    for (let c = 1; c <= 7; c++) {
+        ws.getCell(14, c).border = EX_BORDER_THIN;
+        ws.getCell(14, c).fill = EX_ROW_TOTAL_FILL;
+    }
+
+    // Fineness Modulus Row (Row 15)
+    ws.mergeCells('A15:E15');
+    ws.getCell('A15').value = isEn ? "FINENESS MODULUS (FM = Σ Cum. % Retained Sieve 9.5mm to 0.15mm / 100):" : "MODULUS HALUS BUTIR (MHB = Σ % Tertahan Kumulatif Ayakan 9.5mm s/d 0.15mm / 100):";
+    ws.getCell('A15').font = { bold: true };
+    ws.getCell('A15').alignment = { horizontal: 'right' };
+    ws.getCell('F15').value = { formula: 'SUM(F6:F12)/100', result: 0 };
+    ws.getCell('F15').font = { bold: true, color: { argb: 'D97706' } };
+    ws.getCell('F15').numFmt = '0.00';
+    ws.getCell('G15').value = "SNI: 2.20 – 3.10";
+    for (let c = 1; c <= 7; c++) {
+        ws.getCell(15, c).border = EX_BORDER_THIN;
+        ws.getCell(15, c).fill = EX_ROW_TOTAL_FILL;
+    }
+
+    // Comparison Table against Zone 2
+    ws.getCell('A17').value = isEn ? "ZONE COMPARISON TABLE (SNI 03-1968-1990 ZONE 2 PASSING LIMITS)" : "TABEL EVALUASI BATAS ZONA GRADASI (SNI 03-1968-1990 ZONA 2)";
+    ws.getCell('A17').font = { bold: true, size: 10.5, color: { argb: '1E293B' } };
+
+    const compHeaders = [isEn ? "Sieve Opening (mm)" : "Ukuran Saringan (mm)", isEn ? "Lower Limit (%)" : "Batas Bawah (%)", isEn ? "Upper Limit (%)" : "Batas Atas (%)", isEn ? "Measured % Passing" : "% Lolos Pengujian"];
+    for (let c = 1; c <= compHeaders.length; c++) {
+        const cell = ws.getCell(18, c);
+        cell.value = compHeaders[c - 1];
+        cell.font = { bold: true, color: { argb: 'FFFFFF' } };
+        cell.fill = EX_HEADER_FILL_NAVY;
+        cell.alignment = { horizontal: 'center' };
+        cell.border = EX_BORDER_THIN;
+    }
+
+    const zone2Specs = [
+        ['9.5 mm (3/8")', 100, 100, "=G6"],
+        ["4.75 mm (No. 4)", 90, 100, "=G7"],
+        ["2.36 mm (No. 8)", 75, 100, "=G8"],
+        ["1.18 mm (No. 16)", 55, 90, "=G9"],
+        ["0.60 mm (No. 30)", 35, 59, "=G10"],
+        ["0.30 mm (No. 50)", 8, 30, "=G11"],
+        ["0.15 mm (No. 100)", 0, 10, "=G12"]
+    ];
+
+    zone2Specs.forEach((zs, idx) => {
+        const r = 19 + idx;
+        ws.getCell(r, 1).value = zs[0];
+        ws.getCell(r, 2).value = zs[1];
+        ws.getCell(r, 3).value = zs[2];
+        ws.getCell(r, 4).value = { formula: zs[3].substring(1), result: 0 };
+        ws.getCell(r, 4).numFmt = '0.00';
+        for (let c = 1; c <= 4; c++) ws.getCell(r, c).border = EX_BORDER_THIN;
+    });
+
+    // Embed Gradation Chart SVG into Workbook!
+    const svgEl = document.querySelector('#fa-sieve-svg-container svg') || document.getElementById('fa-sieve-svg');
+    if (svgEl) {
+        const pngBase64 = await rasterizeSvgElement(svgEl, 700, 320);
+        if (pngBase64) {
+            const imageId = wb.addImage({
+                base64: pngBase64,
+                extension: 'png'
+            });
+            ws.addImage(imageId, {
+                tl: { col: 4.5, row: 17 },
+                ext: { width: 560, height: 260 }
+            });
+        }
+    }
+
+    ws.columns = [
+        { width: 6 },
+        { width: 18 },
+        { width: 16 },
+        { width: 18 },
+        { width: 14 },
+        { width: 18 },
+        { width: 18 }
+    ];
+}
+
+// 7. COARSE AGGREGATE GRADATION WITH EMBEDDED CHART
+async function exportClientCAGradation(wb, payload, isEn = false) {
+    const ws = wb.addWorksheet(isEn ? 'Coarse Gradation' : 'Gradasi Kerikil');
+    const title = isEn ? "Coarse Aggregate Sieve Analysis & Fineness Modulus Report" : "Laporan Analisis Gradasi & MHB Agregat Kasar";
+    const std = "SNI 03-1968-1990 / ASTM C136";
+    formatSheetHeader(ws, title, std, 'E05638', isEn, 7);
+
+    const headers = ["No", isEn ? "Sieve No." : "Nomor Ayakan", isEn ? "Opening (mm)" : "Lubang (mm)",
+                     isEn ? "Retained (g)" : "Berat Tertahan (g)", isEn ? "% Retained" : "% Tertahan",
+                     isEn ? "Cum. % Retained" : "% Kum. Tertahan", isEn ? "Cum. % Passing" : "% Lolos Kumulatif"];
+
+    for (let c = 1; c <= headers.length; c++) {
+        const cell = ws.getCell(5, c);
+        cell.value = headers[c - 1];
+        cell.font = { bold: true, color: { argb: 'FFFFFF' } };
+        cell.fill = EX_HEADER_FILL_NAVY;
+        cell.alignment = { horizontal: 'center' };
+        cell.border = EX_BORDER_THIN;
+    }
+
+    const weights = (payload.weights && payload.weights.length >= 10) ? payload.weights : [0,0,0,0,0,0,0,0,0,0];
+    const sieves = [
+        ['1 1/2"', 38.1], ['3/4"', 19.1], ['3/8"', 9.5], ['No. 4', 4.75],
+        ['No. 8', 2.36], ['No. 16', 1.18], ['No. 30', 0.60], ['No. 50', 0.30],
+        ['No. 100', 0.15], ['Pan', 0.0]
+    ];
+
+    const startRow = 6;
+    for (let i = 0; i < sieves.length; i++) {
+        const r = startRow + i;
+        ws.getCell(r, 1).value = i + 1;
+        ws.getCell(r, 2).value = sieves[i][0];
+        ws.getCell(r, 3).value = sieves[i][1];
+        ws.getCell(r, 4).value = Number(weights[i]) || 0;
+        ws.getCell(r, 4).numFmt = '0.0';
+
+        // Formula % Retained = (D{r} / $D$16) * 100
+        ws.getCell(r, 5).value = { formula: `IF($D$16>0, (D${r}/$D$16)*100, 0)`, result: 0 };
+        ws.getCell(r, 5).numFmt = '0.00';
+
+        // Formula Cum % Retained
+        if (i === 0) {
+            ws.getCell(r, 6).value = { formula: `E${r}`, result: 0 };
+        } else if (i === sieves.length - 1) {
+            ws.getCell(r, 6).value = { formula: `F${r - 1}`, result: 0 };
+        } else {
+            ws.getCell(r, 6).value = { formula: `F${r - 1}+E${r}`, result: 0 };
+        }
+        ws.getCell(r, 6).numFmt = '0.00';
+
+        // Formula Cum % Passing
+        if (i === sieves.length - 1) {
+            ws.getCell(r, 7).value = "-";
+            ws.getCell(r, 7).alignment = { horizontal: 'center' };
+        } else {
+            ws.getCell(r, 7).value = { formula: `100-F${r}`, result: 0 };
+            ws.getCell(r, 7).numFmt = '0.00';
+        }
+
+        for (let c = 1; c <= 7; c++) ws.getCell(r, c).border = EX_BORDER_THIN;
+    }
+
+    // Total Row (Row 16)
+    ws.mergeCells('A16:C16');
+    ws.getCell('A16').value = isEn ? "TOTAL SAMPLE WEIGHT:" : "JUMLAH TOTAL BENDA UJI:";
+    ws.getCell('A16').font = { bold: true };
+    ws.getCell('A16').alignment = { horizontal: 'center' };
+    ws.getCell('D16').value = { formula: 'SUM(D6:D15)', result: 0 };
+    ws.getCell('D16').font = { bold: true };
+    ws.getCell('D16').numFmt = '0.0';
+    ws.getCell('E16').value = { formula: 'SUM(E6:E15)', result: 0 };
+    ws.getCell('E16').font = { bold: true };
+    ws.getCell('E16').numFmt = '0.00';
+    ws.getCell('F16').value = "-";
+    ws.getCell('G16').value = "-";
+    for (let c = 1; c <= 7; c++) {
+        ws.getCell(16, c).border = EX_BORDER_THIN;
+        ws.getCell(16, c).fill = EX_ROW_TOTAL_FILL;
+    }
+
+    // Fineness Modulus Row (Row 17)
+    ws.mergeCells('A17:E17');
+    ws.getCell('A17').value = isEn ? "FINENESS MODULUS (FM = Σ Cum. % Retained / 100):" : "MODULUS HALUS BUTIR (MHB = Σ % Tertahan Kumulatif / 100):";
+    ws.getCell('A17').font = { bold: true };
+    ws.getCell('A17').alignment = { horizontal: 'right' };
+    ws.getCell('F17').value = { formula: 'SUM(F6:F14)/100', result: 0 };
+    ws.getCell('F17').font = { bold: true, color: { argb: 'DC2626' } };
+    ws.getCell('F17').numFmt = '0.00';
+    ws.getCell('G17').value = "SNI: 6.00 – 7.10";
+    for (let c = 1; c <= 7; c++) {
+        ws.getCell(17, c).border = EX_BORDER_THIN;
+        ws.getCell(17, c).fill = EX_ROW_TOTAL_FILL;
+    }
+
+    // Spec Comparison Table
+    ws.getCell('A19').value = isEn ? "SPECIFICATION COMPARISON (SNI 03-1968-1990 MAX 40 MM LIMITS)" : "TABEL HUBUNGAN ZONA GRADASI AGREGAT KASAR MAKSIMUM 40 MM";
+    ws.getCell('A19').font = { bold: true, size: 10.5, color: { argb: '1E293B' } };
+
+    const compHeaders = [isEn ? "Sieve Opening (mm)" : "Lubang Saringan (mm)", isEn ? "Lower Limit (%)" : "Batas Bawah (%)", isEn ? "Upper Limit (%)" : "Batas Atas (%)", isEn ? "Measured % Passing" : "Persentase Lolos Kumulatif (%)"];
+    for (let c = 1; c <= compHeaders.length; c++) {
+        const cell = ws.getCell(20, c);
+        cell.value = compHeaders[c - 1];
+        cell.font = { bold: true, color: { argb: 'FFFFFF' } };
+        cell.fill = EX_HEADER_FILL_NAVY;
+        cell.alignment = { horizontal: 'center' };
+        cell.border = EX_BORDER_THIN;
+    }
+
+    const caSpecs40 = [
+        ["40 mm", 95, 100, "=G6"],
+        ["20 mm", 30, 70, "=G7"],
+        ["10 mm", 10, 35, "=G8"],
+        ["4.8 mm", 0, 5, "=G9"]
+    ];
+
+    caSpecs40.forEach((cs, idx) => {
+        const r = 21 + idx;
+        ws.getCell(r, 1).value = cs[0];
+        ws.getCell(r, 2).value = cs[1];
+        ws.getCell(r, 3).value = cs[2];
+        ws.getCell(r, 4).value = { formula: cs[3].substring(1), result: 0 };
+        ws.getCell(r, 4).numFmt = '0.00';
+        for (let c = 1; c <= 4; c++) ws.getCell(r, c).border = EX_BORDER_THIN;
+    });
+
+    // Embed Gradation Chart SVG into Workbook!
+    const svgEl = document.querySelector('#ca-sieve-svg-container svg') || document.getElementById('ca-gradation-svg');
+    if (svgEl) {
+        const pngBase64 = await rasterizeSvgElement(svgEl, 700, 320);
+        if (pngBase64) {
+            const imageId = wb.addImage({
+                base64: pngBase64,
+                extension: 'png'
+            });
+            ws.addImage(imageId, {
+                tl: { col: 4.5, row: 19 },
+                ext: { width: 560, height: 260 }
+            });
+        }
+    }
+
+    ws.columns = [
+        { width: 6 },
+        { width: 18 },
+        { width: 16 },
+        { width: 18 },
+        { width: 14 },
+        { width: 18 },
+        { width: 18 }
+    ];
+}
+
+// 8. LOS ANGELES ABRASION
+function exportClientCAAbrasion(wb, payload, isEn = false) {
+    const ws = wb.addWorksheet(isEn ? 'Abrasion' : 'Keausan LA');
+    const title = isEn ? "Coarse Aggregate Los Angeles Abrasion Report" : "Laporan Pengujian Keausan Agregat Kasar (Los Angeles)";
+    const std = "SNI 2417:2008 / ASTM C131";
+    const samples = (payload.samples && payload.samples.length > 0) ? payload.samples : [{}];
+    const numSamples = samples.length;
+    const maxCol = 5 + numSamples;
+
+    formatSheetHeader(ws, title, std, 'E05638', isEn, maxCol);
+
+    ws.getCell('A5').value = isEn ? "A. ABRASION TEST RAW MEASUREMENTS" : "A. DATA PENGUKURAN KEAUSAN LABORATORIUM";
+    ws.getCell('A5').font = { bold: true, size: 10.5, color: { argb: '1E293B' } };
+
+    const headers = ["No", isEn ? "Parameter" : "Parameter Pengukuran", isEn ? "Notation" : "Notasi", isEn ? "Unit" : "Satuan"];
+    for (let i = 0; i < numSamples; i++) headers.push(isEn ? `Sample ${i + 1}` : `Sampel ${i + 1}`);
+    headers.push(isEn ? "Average" : "Rata-rata");
+
+    for (let c = 1; c <= headers.length; c++) {
+        const cell = ws.getCell(6, c);
+        cell.value = headers[c - 1];
+        cell.font = { bold: true, color: { argb: 'FFFFFF' } };
+        cell.fill = EX_HEADER_FILL_NAVY;
+        cell.alignment = { horizontal: 'center' };
+        cell.border = EX_BORDER_THIN;
+    }
+
+    const startC = colLetter(5);
+    const endC = colLetter(4 + numSamples);
+    const avgCol = 5 + numSamples;
+
+    // Row AAK (Row 7)
+    ws.getCell(7, 1).value = 1;
+    ws.getCell(7, 2).value = isEn ? "Initial Specimen Mass" : "Benda Uji Semula";
+    ws.getCell(7, 3).value = "AAK";
+    ws.getCell(7, 4).value = "gram";
+    for (let s = 0; s < numSamples; s++) {
+        ws.getCell(7, 5 + s).value = Number(samples[s].aak) || 0;
+        ws.getCell(7, 5 + s).numFmt = '0.00';
+    }
+    ws.getCell(7, avgCol).value = { formula: `AVERAGE(${startC}7:${endC}7)`, result: 0 };
+    ws.getCell(7, avgCol).numFmt = '0.00';
+    for (let c = 1; c <= avgCol; c++) ws.getCell(7, c).border = EX_BORDER_THIN;
+
+    // Row BAK (Row 8)
+    ws.getCell(8, 1).value = 2;
+    ws.getCell(8, 2).value = isEn ? "Mass Retained on 1.70 mm (#12) Sieve" : "Benda Uji Tertahan Saringan 1.70 mm";
+    ws.getCell(8, 3).value = "BAK";
+    ws.getCell(8, 4).value = "gram";
+    for (let s = 0; s < numSamples; s++) {
+        ws.getCell(8, 5 + s).value = Number(samples[s].bak) || 0;
+        ws.getCell(8, 5 + s).numFmt = '0.00';
+    }
+    ws.getCell(8, avgCol).value = { formula: `AVERAGE(${startC}8:${endC}8)`, result: 0 };
+    ws.getCell(8, avgCol).numFmt = '0.00';
+    for (let c = 1; c <= avgCol; c++) ws.getCell(8, c).border = EX_BORDER_THIN;
+
+    // Row Loss (Row 9)
+    ws.getCell(9, 1).value = 3;
+    ws.getCell(9, 2).value = isEn ? "Abrasion Mass Loss" : "Berat Kehilangan Massa / Aus";
+    ws.getCell(9, 3).value = "AAK - BAK";
+    ws.getCell(9, 4).value = "gram";
+    for (let s = 0; s < numSamples; s++) {
+        const sc = colLetter(5 + s);
+        ws.getCell(9, 5 + s).value = { formula: `MAX(0, ${sc}7-${sc}8)`, result: 0 };
+        ws.getCell(9, 5 + s).numFmt = '0.00';
+    }
+    ws.getCell(9, avgCol).value = { formula: `AVERAGE(${startC}9:${endC}9)`, result: 0 };
+    ws.getCell(9, avgCol).numFmt = '0.00';
+    for (let c = 1; c <= avgCol; c++) ws.getCell(9, c).border = EX_BORDER_THIN;
+
+    // Row % Loss (Row 10)
+    ws.getCell(10, 1).value = 4;
+    ws.getCell(10, 2).value = isEn ? "Abrasion Loss Percentage" : "Persentase Keausan Agregat";
+    ws.getCell(10, 3).value = "((AAK - BAK) / AAK) * 100";
+    ws.getCell(10, 4).value = "%";
+    for (let s = 0; s < numSamples; s++) {
+        const sc = colLetter(5 + s);
+        ws.getCell(10, 5 + s).value = { formula: `IF(${sc}7>0, ((${sc}7-${sc}8)/${sc}7)*100, 0)`, result: 0 };
+        ws.getCell(10, 5 + s).numFmt = '0.00';
+    }
+    ws.getCell(10, avgCol).value = { formula: `AVERAGE(${startC}10:${endC}10)`, result: 0 };
+    ws.getCell(10, avgCol).numFmt = '0.00';
+    ws.getCell(10, avgCol).font = { bold: true, color: { argb: 'DC2626' } };
+    for (let c = 1; c <= avgCol; c++) ws.getCell(10, c).border = EX_BORDER_THIN;
+
+    // Conclusion
+    ws.mergeCells(`A12:${colLetter(avgCol)}12`);
+    const statusCell = ws.getCell('A12');
+    const avgRef = `${colLetter(avgCol)}10`;
+    const passT = isEn ? "PASSED: Los Angeles abrasion loss conforms to SNI 2417:2008 (<= 40.0%)." : "MEMENUHI SYARAT: Keausan abrasi memenuhi batas toleransi SNI 2417:2008 (<= 40.0%).";
+    const failT = isEn ? "FAILED: Los Angeles abrasion loss exceeds maximum standard limit (> 40.0%)." : "TIDAK MEMENUHI SYARAT: Keausan melebihi batas maksimum SNI (> 40.0%).";
+    statusCell.value = { formula: `IF(${avgRef}<=40.0, "${passT}", "${failT}")`, result: passT };
+    statusCell.font = { bold: true };
+    statusCell.alignment = { horizontal: 'center' };
+    statusCell.fill = EX_ROW_TOTAL_FILL;
+    statusCell.border = EX_BORDER_THIN;
+
+    ws.columns = [
+        { width: 6 },
+        { width: 34 },
+        { width: 28 },
+        { width: 10 },
+        ...Array(numSamples).fill({ width: 14 }),
+        { width: 14 }
+    ];
+}
+
+// 9. ORGANIC IMPURITIES
+function exportClientFAOrganic(wb, payload, isEn = false) {
+    const ws = wb.addWorksheet(isEn ? 'Organic Impurities' : 'Zat Organik');
+    const title = isEn ? "Fine Aggregate Organic Impurities Test Report" : "Laporan Pengujian Kandungan Zat Organik Agregat Halus";
+    const std = "ASTM C40 / SNI 03-2816-1992";
+    formatSheetHeader(ws, title, std, 'F59E0B', isEn, 6);
+
+    ws.getCell('A5').value = isEn ? "A. COLOR COMPARISON OBSERVATIONS" : "A. HASIL PENGAMATAN WARNA LARUTAN NAOH";
+    ws.getCell('A5').font = { bold: true, size: 10.5, color: { argb: '1E293B' } };
+
+    const headers = ["No", isEn ? "Sample Name" : "Nama Sampel", isEn ? "Gardner Color Scale" : "Skala Warna Gardner",
+                     isEn ? "Comparison to Standard (Plate 3)" : "Perbandingan Terhadap Standar (Plat No. 3)",
+                     isEn ? "Compliance Status" : "Status Kelayakan", isEn ? "Notes" : "Catatan"];
+
+    for (let c = 1; c <= headers.length; c++) {
+        const cell = ws.getCell(6, c);
+        cell.value = headers[c - 1];
+        cell.font = { bold: true, color: { argb: 'FFFFFF' } };
+        cell.fill = EX_HEADER_FILL_NAVY;
+        cell.alignment = { horizontal: 'center' };
+        cell.border = EX_BORDER_THIN;
+    }
+
+    const samples = (payload.samples && payload.samples.length > 0) ? payload.samples : [{}];
+    const passWord = isEn ? "PASSED (MEETS ASTM C40)" : "MEMENUHI SYARAT (SNI 03-2816)";
+    const failWord = isEn ? "ATTENTION / FURTHER TESTING" : "PERLU PERHATIAN (UJI LANJUTAN)";
+
+    samples.forEach((s, idx) => {
+        const r = 7 + idx;
+        ws.getCell(r, 1).value = idx + 1;
+        ws.getCell(r, 2).value = s.name || (isEn ? `Sample ${idx + 1}` : `Sampel ${idx + 1}`);
+        ws.getCell(r, 3).value = Number(s.plateLevel) || 1;
+        ws.getCell(r, 3).alignment = { horizontal: 'center' };
+        ws.getCell(r, 4).value = s.comparison === 'lighter' ? (isEn ? 'Lighter than Standard' : 'Lebih Terang dari Standar')
+                                : (s.comparison === 'darker' ? (isEn ? 'Darker than Standard' : 'Lebih Gelap dari Standar')
+                                : (isEn ? 'Matches Standard' : 'Setara Standar'));
+        ws.getCell(r, 5).value = { formula: `IF(C${r}<=3, "${passWord}", "${failWord}")`, result: passWord };
+        ws.getCell(r, 5).font = { bold: true };
+        ws.getCell(r, 6).value = s.notes || (isEn ? "NaOH 3% visual reference comparison" : "Perbandingan visual NaOH 3% 24 jam");
+        for (let c = 1; c <= 6; c++) ws.getCell(r, c).border = EX_BORDER_THIN;
+    });
+
+    ws.columns = [
+        { width: 6 },
+        { width: 22 },
+        { width: 22 },
+        { width: 34 },
+        { width: 32 },
+        { width: 34 }
+    ];
+}
+
+
+async function exportCurrentModuleToExcel() {
     playSynthSound('click');
     const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+
+    if (typeof ExcelJS === 'undefined') {
+        showToast(isEn ? 'ExcelJS library is loading. Please try again.' : 'Pustaka ExcelJS sedang dimuat. Silakan coba sesaat lagi.', 'fa-solid fa-hourglass');
+        return;
+    }
+
     let subModule = '';
     let payload = {};
 
@@ -13791,11 +15093,10 @@ function exportCurrentModuleToExcel() {
     }
 
     if (!subModule) {
-        alert(isEn ? 'Please select a testing sub-module first.' : 'Silakan pilih sub-modul pengujian terlebih dahulu.');
+        showToast(isEn ? 'Please select a testing sub-module first.' : 'Silakan pilih sub-modul pengujian terlebih dahulu.', 'fa-solid fa-triangle-exclamation');
         return;
     }
 
-    // Visual loading indicator on export button
     const btnExport = document.querySelector('.btn-guide-jump[onclick="exportCurrentModuleToExcel()"]');
     const origBtnHTML = btnExport ? btnExport.innerHTML : '';
     if (btnExport) {
@@ -13806,20 +15107,40 @@ function exportCurrentModuleToExcel() {
         `;
     }
 
-    fetch('/api/export-excel', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            subModule: subModule,
-            payload: payload,
-            lang: currentLang
-        })
-    })
-    .then(res => {
-        if (!res.ok) throw new Error('Export endpoint returned HTTP ' + res.status);
-        return res.blob();
-    })
-    .then(blob => {
+    try {
+        const wb = new ExcelJS.Workbook();
+        wb.creator = 'Laboratorium Rekayasa Material & Struktur';
+        wb.lastModifiedBy = 'Si Babon Der!';
+        wb.created = new Date();
+
+        if (subModule === 'fa-moisture') {
+            exportClientMoisture(wb, payload, true, isEn);
+        } else if (subModule === 'ca-moisture') {
+            exportClientMoisture(wb, payload, false, isEn);
+        } else if (subModule === 'fa-silt') {
+            exportClientFASilt(wb, payload, isEn);
+        } else if (subModule === 'ca-silt') {
+            exportClientCASilt(wb, payload, isEn);
+        } else if (subModule === 'fa-spec-grav') {
+            exportClientSpecGrav(wb, payload, true, isEn);
+        } else if (subModule === 'ca-spec-grav') {
+            exportClientSpecGrav(wb, payload, false, isEn);
+        } else if (subModule === 'fa-unit-weight') {
+            exportClientUnitWeight(wb, payload, true, isEn);
+        } else if (subModule === 'ca-unit-weight') {
+            exportClientUnitWeight(wb, payload, false, isEn);
+        } else if (subModule === 'fa-sieve') {
+            await exportClientFASieve(wb, payload, isEn);
+        } else if (subModule === 'ca-gradation') {
+            await exportClientCAGradation(wb, payload, isEn);
+        } else if (subModule === 'ca-abrasion') {
+            exportClientCAAbrasion(wb, payload, isEn);
+        } else if (subModule === 'fa-organic') {
+            exportClientFAOrganic(wb, payload, isEn);
+        }
+
+        const buffer = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.style.display = 'none';
@@ -13829,19 +15150,26 @@ function exportCurrentModuleToExcel() {
         a.click();
         window.URL.revokeObjectURL(url);
         a.remove();
+
         playSynthSound('success');
-    })
-    .catch(err => {
-        console.warn('Excel API Export failed or offline, falling back:', err);
-        alert(isEn ? 'Excel file generation is ready via backend server.' : 'Ekspor file Excel disiapkan melalui server backend.');
-    })
-    .finally(() => {
+        showToast(
+            isEn ? 'Excel report (.xlsx) downloaded successfully!' : 'Laporan Excel (.xlsx) berhasil diunduh!',
+            'fa-solid fa-file-excel'
+        );
+    } catch (err) {
+        console.error('Client-side Excel export failed:', err);
+        showToast(
+            isEn ? 'Failed to generate Excel report. Please try again.' : 'Gagal membuat file Excel. Silakan coba kembali.',
+            'fa-solid fa-circle-exclamation'
+        );
+    } finally {
         if (btnExport) {
             btnExport.disabled = false;
             btnExport.innerHTML = origBtnHTML;
         }
-    });
+    }
 }
+
 
 /* ==========================================================================
    INTERACTIVE ONBOARDING TOUR SYSTEM (STEP-BY-STEP WORKSHEET GUIDE)
