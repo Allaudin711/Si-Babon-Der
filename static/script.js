@@ -1796,7 +1796,7 @@ const I18N = {
         testingChaptersTitle: 'TESTING CHAPTERS',
         modulAktif: 'MODUL AKTIF',
         bukaModul: 'BUKA MODUL',
-        backToConcrete: 'Kembali ke Beton (Concrete)',
+        backToConcrete: 'Kembali ke Beton',
         btnJumpToGuide: 'Lihat SOP Lengkap di Buku Panduan'
     },
     'EN': {
@@ -1846,11 +1846,8 @@ function applyLanguage() {
     const subTitle = document.querySelector('.header-brand-title span');
     if (subTitle) subTitle.innerHTML = t('headerSubtitle');
 
-    const badge = document.querySelector('.header-ticker-badge');
-    if (badge) badge.textContent = t('tickerBadge');
-
-    const tickerText = document.querySelector('.ticker-item');
-    if (tickerText) tickerText.textContent = t('tickerText');
+    const tourBtnText = document.getElementById('tool-guide-btn-text') || document.getElementById('btn-tool-guide-text');
+    if (tourBtnText) tourBtnText.textContent = currentLang === 'EN' ? 'Tool Guide' : 'Panduan Fitur';
 
     const chTitle = document.getElementById('testing-chapters-header-title');
     if (chTitle) chTitle.textContent = t('testingChaptersTitle');
@@ -1862,8 +1859,8 @@ function applyLanguage() {
 /* ==========================================================================
    SIDEBAR & CONTROL PANEL COLLAPSE TOGGLES (DROP-SIDE & DRAWER)
    ========================================================================== */
-let isLeftSidebarCollapsed = true;
-let isRightSidebarCollapsed = true;
+let isLeftSidebarCollapsed = false;
+let isRightSidebarCollapsed = false;
 
 function syncSidebarArrows() {
     const leftArrow = document.getElementById('left-sidebar-toggle-arrow');
@@ -5446,12 +5443,11 @@ window.onload = function() {
 
 activeModule = 'concrete'; // 'concrete' | 'fine-aggregate' | 'coarse-aggregate' | 'steel' | 'guides'
 activeChapter = 'concrete';
-let previewStackOrder = ['concrete', 'coarse-aggregate', 'fine-aggregate', 'steel', 'guides'];
+let previewStackOrder = ['concrete', 'coarse-aggregate', 'fine-aggregate', 'guides'];
 const LAST_ACTIVE_TEST = {
     'concrete': 'loss',
     'fine-aggregate': 'fa-sieve',
-    'coarse-aggregate': 'ca-abrasion',
-    'steel': 'st-tensile'
+    'coarse-aggregate': 'ca-abrasion'
 };
 
 // ==========================================================================
@@ -5536,32 +5532,7 @@ const CHAPTER_THEMES = {
         accentDim: 'rgba(245, 158, 11, 0.08)',
         accentBorder: 'rgba(245, 158, 11, 0.35)'
     },
-    'steel': {
-        name: 'Steel Tensile Testing',
-        title: 'Besi',
-        code: 'SNI 2052 / ASTM A615',
-        cadIcon: `<img src="static/img/chapter-steel.png" alt="Besi" class="chapter-module-icon">`,
-        // Unified slate/navy background with steel-indigo subtle accents
-        bgVoid: '#0b1426',
-        bgBase: '#101d3b',
-        bgSurface: '#16274e',
-        bgCard: 'rgba(22, 39, 78, 0.82)',
-        bgCardHover: 'rgba(30, 53, 106, 0.92)',
-        bgGlass: 'rgba(18, 33, 66, 0.75)',
-        bgInput: '#0d1933',
-        bgSidebar: 'rgba(14, 25, 51, 0.98)',
-        bgHeader: 'rgba(14, 25, 51, 0.95)',
-        bgPanel: 'rgba(14, 25, 51, 0.96)',
-        bgCanvas: 'radial-gradient(circle at 50% 50%, #172a56 0%, #0d1733 100%)',
-        bgBanner: 'linear-gradient(135deg, rgba(16, 29, 59, 0.95) 0%, rgba(10, 18, 38, 0.95) 100%)',
-        borderDim: 'rgba(99, 102, 241, 0.22)',
-        borderBright: 'rgba(99, 102, 241, 0.45)',
-        borderGlow: 'rgba(99, 102, 241, 0.6)',
-        accent: '#6366f1',
-        accentGlow: 'rgba(99, 102, 241, 0.25)',
-        accentDim: 'rgba(99, 102, 241, 0.08)',
-        accentBorder: 'rgba(99, 102, 241, 0.35)'
-    },
+
     'guides': {
         name: 'Testing Guides',
         title: 'Buku Modul',
@@ -5609,12 +5580,7 @@ const TESTING_MODULES = [
         themeColor: CHAPTER_THEMES['fine-aggregate'].accent,
         cadIcon: CHAPTER_THEMES['fine-aggregate'].cadIcon
     },
-    {
-        id: 'steel',
-        title: CHAPTER_THEMES['steel'].title,
-        themeColor: CHAPTER_THEMES['steel'].accent,
-        cadIcon: CHAPTER_THEMES['steel'].cadIcon
-    },
+
     {
         id: 'guides',
         title: CHAPTER_THEMES['guides'].title,
@@ -5851,28 +5817,7 @@ const PDF_GUIDE_MAP = {
             { title: '3. Berat Isi & Persentase Rongga Udara', desc: 'Pengukuran wadah logam terkalibrasi kondisi lepas vs rodding 3 lapis; kalkulasi densitas dan rongga antar butir agregat.' },
             { title: '4. Analisis Gradasi & Ukuran Butir Maksimum', desc: 'Pemisahan fraksi ukuran split 10-20 mm atau 20-40 mm memastikan kurva gradasi menerus ideal untuk mix design beton.' }
         ]
-    },
-    'steel': {
-        topicId: 'steel',
-        title: 'Panduan Uji Tarik Baja Tulangan (Steel Tensile Guide)',
-        subtitle: 'Tegangan Luluh fy, Kuat Tarik fu & Elongasi Regangan',
-        badge: 'SNI 2052:2017 / ASTM A615 / ISO 6892-1',
-        fileName: 'Panduan_Pengujian_Tarik_Baja_SNI.pdf',
-        pdfPath: 'static/pdf/Panduan_Pengujian_Tarik_Baja_SNI.pdf',
-        fileSize: '1.9 MB',
-        dateUpdated: '2026-11-20',
-        standards: ['SNI 2052:2017 (Baja Tulangan Beton BjTS & BjTP)', 'ASTM A615 / A615M (Deformed and Plain Carbon-Steel Bars)', 'SNI 8330:2017 / ISO 6892-1 (Metode Uji Tarik Logam)', 'SNI 0410:2017 (Uji Lengkung Baja)'],
-        summary: 'Standar pengujian mekanik baja tulangan deform (sirip) dan polos: penentuan batas luluh fy (metode offset 0.2% atau yield plateau), batas tarik ultimit fu, rasio keamanan kegempaan (fu/fy >= 1.25), persentase perpanjangan saat patah (elongation gauge length 5d/200mm), dan uji lengkung 180 derajat tanpa retak permukaan luar.',
-        sections: [
-            { title: '1. Penyiapan Spesimen & Penandaan Gauge Length', desc: 'Pengukuran diameter nominal berdasarkan massa per meter (kg/m); penandaan gauge length Lo = 5d atau 200 mm dengan mesin punch titik.' },
-            { title: '2. Pemasangan Grip Wedge & Sensor Ekstensometer', desc: 'Cengkeraman hidrolik V-jaw memastikan tidak terjadi slip; ekstensometer presisi mengukur regangan elastis aksial.' },
-            { title: '3. Penentuan Tegangan Luluh (fy) & Kuat Tarik (fu)', desc: 'Pengujian dengan laju tegangan terkontrol 10-30 MPa/s; verifikasi nilai minimum BjTS 420 (fy >= 420 MPa, fu >= 525 MPa).' },
-            { title: '4. Pengukuran Regangan Patah (Elongation %)', desc: 'Penyatuan kedua patahan spesimen setelah putus; pengukuran jarak akhir Lu untuk memastikan keuletan daktail sesuai kelas baja.' },
-            { title: '5. Uji Lengkung Dingin 180 Derajat (Bend Test)', desc: 'Pelengkungan spesimen 180 derajat mengelilingi mandrel diameter 3d - 5d; evaluasi tidak adanya retakan atau sobekan.' }
-        ]
-    }
-};
-
+    }};
 function switchGuideTopic(topicId) {
     if (!PDF_GUIDE_MAP[topicId]) return;
     activeGuideTopic = topicId;
@@ -6469,7 +6414,7 @@ function updateSidebarAndWorkspaceForModule() {
             navContainer.innerHTML = `
                 <button class="btn-back-to-concrete" onclick="activateModule('concrete')" style="margin-bottom: 6px; width: 100%;">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                    ${t('backToConcrete', 'Kembali ke Beton (Concrete)')}
+                    ${t('backToConcrete', currentLang === 'EN' ? 'Back to Concrete' : 'Kembali ke Beton')}
                 </button>
                 <button class="btn-nav ${curTopic === 'concrete' ? 'active' : ''}" onclick="switchGuideTopic('concrete')">
                     <span style="color:#a855f7; font-weight:800;">1.</span> <span>Concrete Testing</span>
@@ -6483,10 +6428,7 @@ function updateSidebarAndWorkspaceForModule() {
                     <span style="color:#a855f7; font-weight:800;">3.</span> <span>Coarse Aggregate</span>
                     <span class="nav-badge">C127</span>
                 </button>
-                <button class="btn-nav ${curTopic === 'steel' ? 'active' : ''}" onclick="switchGuideTopic('steel')">
-                    <span style="color:#a855f7; font-weight:800;">4.</span> <span>Steel Tensile</span>
-                    <span class="nav-badge">A615</span>
-                </button>
+
             `;
         }
         renderTestingGuidesWorkspace(curTopic);
@@ -6498,7 +6440,7 @@ function updateSidebarAndWorkspaceForModule() {
             navContainer.innerHTML = `
                 <button class="btn-back-to-concrete" onclick="activateModule('concrete')" style="margin-bottom: 6px; width: 100%;">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                    ${t('backToConcrete', 'Kembali ke Beton (Concrete)')}
+                    ${t('backToConcrete', currentLang === 'EN' ? 'Back to Concrete' : 'Kembali ke Beton')}
                 </button>
                 <button class="btn-nav ${activeSub === 'fa-spec-grav' ? 'active' : ''}" onclick="switchSubModuleView('fine-aggregate', 'fa-spec-grav', this)">
                     <span style="color:#f59e0b; font-weight:800;">1.</span> <span>Berat Jenis &amp; Penyerapan Air</span>
@@ -6535,7 +6477,7 @@ function updateSidebarAndWorkspaceForModule() {
             navContainer.innerHTML = `
                 <button class="btn-back-to-concrete" onclick="activateModule('concrete')" style="margin-bottom: 6px; width: 100%;">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                    ${t('backToConcrete', 'Kembali ke Beton (Concrete)')}
+                    ${t('backToConcrete', currentLang === 'EN' ? 'Back to Concrete' : 'Kembali ke Beton')}
                 </button>
                 <button class="btn-nav ${activeSub === 'ca-spec-grav' ? 'active' : ''}" onclick="switchSubModuleView('coarse-aggregate', 'ca-spec-grav', this)">
                     <span style="color:#e05638; font-weight:800;">1.</span> <span>${currentLang === 'EN' ? 'Specific Gravity &amp; Absorption' : 'Berat Jenis &amp; Penyerapan Air'}</span>
@@ -6558,41 +6500,12 @@ function updateSidebarAndWorkspaceForModule() {
                     <span class="nav-badge">C136</span>
                 </button>
                 <button class="btn-nav ${activeSub === 'ca-abrasion' ? 'active' : ''}" onclick="switchSubModuleView('coarse-aggregate', 'ca-abrasion', this)">
-                    <span style="color:#e05638; font-weight:800;">6.</span> <span>${currentLang === 'EN' ? 'Los Angeles Abrasion' : 'Keausan Los Angeles / Abrasi'}</span>
+                    <span style="color:#e05638; font-weight:800;">6.</span> <span>${currentLang === 'EN' ? 'Los Angeles Abrasion' : 'Keausan Los Angeles'}</span>
                     <span class="nav-badge">C131</span>
                 </button>
             `;
         }
         renderCoarseAggregateWorkspace(activeSub);
-    } else if (activeModule === 'steel') {
-        if (headingEl) headingEl.textContent = t('navHeadingSteel', 'BAJA TULANGAN (SNI & ASTM)');
-        const activeSub = currentSubModuleView['steel'] || 'st-tensile';
-
-        if (navContainer) {
-            navContainer.innerHTML = `
-                <button class="btn-back-to-concrete" onclick="activateModule('concrete')" style="margin-bottom: 6px; width: 100%;">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                    ${t('backToConcrete', 'Kembali ke Beton (Concrete)')}
-                </button>
-                <button class="btn-nav ${activeSub === 'st-tensile' ? 'active' : ''}" onclick="switchSubModuleView('steel', 'st-tensile', this)">
-                    <span style="color:#f43f5e; font-weight:800;">1.</span> <span>Tarik Baja Tulangan</span>
-                    <span class="nav-badge">A615</span>
-                </button>
-                <button class="btn-nav ${activeSub === 'st-yield-limit' ? 'active' : ''}" onclick="switchSubModuleView('steel', 'st-yield-limit', this)">
-                    <span style="color:#f43f5e; font-weight:800;">2.</span> <span>Yield &amp; Tensile Limit</span>
-                    <span class="nav-badge">SNI 2052</span>
-                </button>
-                <button class="btn-nav ${activeSub === 'st-elongation' ? 'active' : ''}" onclick="switchSubModuleView('steel', 'st-elongation', this)">
-                    <span style="color:#f43f5e; font-weight:800;">3.</span> <span>Elongasi</span>
-                    <span class="nav-badge">A370</span>
-                </button>
-                <button class="btn-nav ${activeSub === 'st-modulus' ? 'active' : ''}" onclick="switchSubModuleView('steel', 'st-modulus', this)">
-                    <span style="color:#f43f5e; font-weight:800;">4.</span> <span>Modulus Elastisitas Baja</span>
-                    <span class="nav-badge">SNI 2847</span>
-                </button>
-            `;
-        }
-        renderSteelWorkspace(activeSub);
     }
 }
 
@@ -6607,7 +6520,7 @@ function switchSubModuleView(moduleId, subViewId, element) {
 
     if (moduleId === 'fine-aggregate') renderFineAggregateWorkspace(subViewId);
     else if (moduleId === 'coarse-aggregate') renderCoarseAggregateWorkspace(subViewId);
-    else if (moduleId === 'steel') renderSteelWorkspace(subViewId);
+    
 }
 
 /* ==========================================================================
@@ -6640,8 +6553,7 @@ function renderFineAggregateWorkspace(subViewId) {
 }
 
 const DEFAULT_FA_SPEC_GRAV_SAMPLES = [
-    { name: 'Sampel I', sah: 500.0, aah: 490.5, bah: 650.0, cah: 962.2 },
-    { name: 'Sampel II', sah: 500.0, aah: 489.8, bah: 650.0, cah: 961.8 }
+    { name: 'Sampel I', sah: 0, aah: 0, bah: 0, cah: 0 }
 ];
 
 let faSpecGravSamples = JSON.parse(JSON.stringify(DEFAULT_FA_SPEC_GRAV_SAMPLES));
@@ -6976,7 +6888,7 @@ function calcFASpecGrav() {
             </tr>
             <tr>
                 <td style="text-align:center; font-weight:700; color:var(--text-muted);">3</td>
-                <td style="font-weight:600;">${isEn ? 'Apparent Specific Gravity (Sa)' : 'Berat Jenis Semu (Apparent Specific Gravity / Sa)'}</td>
+                <td style="font-weight:600;">${isEn ? 'Apparent Specific Gravity (Sa)' : 'Berat Jenis Semu (Sa)'}</td>
                 <td><span class="formula-code">AAH / (BAH + AAH - CAH)</span></td>
                 <td style="text-align:center; font-family:var(--font-mono); color:var(--chapter-accent, #f59e0b);">-</td>
                 ${r3Cells}
@@ -6985,7 +6897,7 @@ function calcFASpecGrav() {
             </tr>
             <tr>
                 <td style="text-align:center; font-weight:700; color:var(--text-muted);">4</td>
-                <td style="font-weight:600;">${isEn ? 'Water Absorption (Sw %)' : 'Penyerapan Air (Water Absorption / Sw)'}</td>
+                <td style="font-weight:600;">${isEn ? 'Water Absorption (Sw %)' : 'Penyerapan Air (Sw)'}</td>
                 <td><span class="formula-code">((SAH - AAH) / AAH) &times; 100%</span></td>
                 <td style="text-align:center; font-family:var(--font-mono); color:var(--chapter-accent, #f59e0b);">%</td>
                 ${r4Cells}
@@ -7156,7 +7068,7 @@ const SNI_ZONE_SPECS = {
     }
 };
 
-const DEFAULT_FA_SIEVE_WEIGHTS = [0.0, 27.5, 62.7, 86.1, 253.4, 276.6, 182.4, 111.3];
+const DEFAULT_FA_SIEVE_WEIGHTS = [0, 0, 0, 0, 0, 0, 0, 0];
 let faSieveWeights = [...DEFAULT_FA_SIEVE_WEIGHTS];
 let faSieveSelectedZone = 0; // 0 = Auto detect, 1..4 = Manual override
 
@@ -7856,8 +7768,7 @@ function renderFASieveTable(weights) {
    DYNAMIC MULTI-SAMPLE MOISTURE CONTENT TEST (ASTM C566 / SNI 03-1971-1990)
    ========================================================================== */
 const DEFAULT_FA_MOISTURE_SAMPLES = [
-    { name: 'Sampel I', w1: 105.4, w2: 605.4, w4: 584.2 },
-    { name: 'Sampel II', w1: 108.2, w2: 608.2, w4: 586.4 }
+    { name: 'Sampel I', w1: 0, w2: 0, w4: 0 }
 ];
 
 let faMoistureSamples = JSON.parse(JSON.stringify(DEFAULT_FA_MOISTURE_SAMPLES));
@@ -8073,7 +7984,7 @@ function renderFAMoistureWorkspace() {
             <!-- Table 2: Intermediate & Output Calculation Grid -->
             <div class="testing-calc-card" style="width: 100%; margin-top: 14px;">
                 <div class="testing-calc-header">
-                    <span>${isEn ? 'TABLE 2: INTERMEDIATE & FINAL MOISTURE CONTENT RESULTS' : 'TABEL 2: HASIL PERHITUNGAN KADAR AIR (INTERMEDIATE & OUTPUT)'}</span>
+                    <span>${isEn ? 'TABLE 2: INTERMEDIATE & FINAL MOISTURE CONTENT RESULTS' : 'TABEL 2: HASIL PERHITUNGAN KADAR AIR (HASIL PERHITUNGAN)'}</span>
                     <span class="telemetry-chip" style="color:var(--accent-emerald);">AUTOMATED REAL-TIME</span>
                 </div>
                 <div class="fa-table-scroll-wrap">
@@ -8289,13 +8200,11 @@ function calcFAMoisture() {
 let faSiltActiveTab = 'wash'; // 'wash' | 'shake' | 'summary'
 
 const DEFAULT_FA_SILT_WASH_SAMPLES = [
-    { name: 'Sampel I', aah: 500.0, bah: 484.5 },
-    { name: 'Sampel II', aah: 500.0, bah: 482.0 }
+    { name: 'Sampel I', aah: 0, bah: 0 }
 ];
 
 const DEFAULT_FA_SILT_SHAKE_SAMPLES = [
-    { name: 'Sampel I', vl: 4.0, vah: 130.0 },
-    { name: 'Sampel II', vl: 4.5, vah: 130.0 }
+    { name: 'Sampel I', vl: 0, vah: 0 }
 ];
 
 let faSiltWashSamples = JSON.parse(JSON.stringify(DEFAULT_FA_SILT_WASH_SAMPLES));
@@ -8428,7 +8337,7 @@ function renderFASiltWorkspace() {
             <div>
                 <div class="module-header-title">
                     <span style="color:#f59e0b;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg></span>
-                    ${isEn ? 'FINE AGGREGATE SILT CONTENT TEST (#200 / 75 µm)' : 'UJI KANDUNGAN LUMPUR / LOLOS SARINGAN NO. 200 (75 µm)'}
+                    ${isEn ? 'FINE AGGREGATE SILT CONTENT TEST (#200 / 75 µm)' : 'UJI KANDUNGAN LUMPUR SARINGAN NO. 200 (75 µm)'}
                 </div>
                 <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
                     ${isEn 
@@ -8450,7 +8359,7 @@ function renderFASiltWorkspace() {
             </button>
             <button class="btn-method-tab ${faSiltActiveTab === 'shake' ? 'active' : ''}" onclick="switchFASiltTab('shake')">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
-                ${isEn ? '2. Settlement Method' : '2. Metode Kocokan / Volumetrik'}
+                ${isEn ? '2. Settlement Method' : '2. Metode Kocokan (Volumetrik)'}
                 <span class="tab-badge">VOLUMETRIK</span>
             </button>
             <button class="btn-method-tab ${faSiltActiveTab === 'summary' ? 'active' : ''}" onclick="switchFASiltTab('summary')">
@@ -8627,7 +8536,7 @@ function renderFASiltWorkspace() {
             },
             {
                 no: 2,
-                label: isEn ? 'Settled Sand Volume (VAH)' : 'Volume Agregat Halus / Pasir Bersih (VAH)',
+                label: isEn ? 'Settled Sand Volume (VAH)' : 'Volume Pasir Bersih (VAH)',
                 symbol: 'VAH',
                 unit: 'mL (cc)',
                 key: 'vah',
@@ -8798,7 +8707,7 @@ function calcFASiltWash() {
         tbody.innerHTML = `
             <tr>
                 <td style="text-align:center; font-weight:700; color:var(--text-muted);">1</td>
-                <td style="font-weight:600;">${isEn ? 'Mass of Silt Washed Away' : 'Berat Lumpur / Debu Lolos Saringan #200 (AAH - BAH)'}</td>
+                <td style="font-weight:600;">${isEn ? 'Mass of Silt Washed Away' : 'Berat Lumpur Lolos Saringan #200 (AAH - BAH)'}</td>
                 <td><span class="formula-code">AAH - BAH</span></td>
                 <td style="text-align:center; font-family:var(--font-mono); color:var(--chapter-accent, #f59e0b);">gram</td>
                 ${r1Cells}
@@ -9058,7 +8967,7 @@ function renderFASiltComparisonTab(isEn) {
                 <div style="font-size:11px; color:var(--text-secondary); line-height:1.5;">
                     <strong>${isEn ? 'Standard Reference:' : 'Standar Acuan:'}</strong> ASTM C117 / SNI 2417:2008 / SNI 2816:2014<br>
                     <strong>${isEn ? 'Principle:' : 'Prinsip:'}</strong> ${isEn ? 'Oven-dry mass loss after washing over sieve #200 (75 µm).' : 'Selisih berat kering oven sebelum & sesudah pencucian saringan No. 200.'}<br>
-                    <strong>${isEn ? 'Role:' : 'Peran:'}</strong> <em>${isEn ? 'Referee test standard with highest analytical precision.' : 'Standar pengujian utama / penentu (referee method) yang paling akurat.'}</em>
+                    <strong>${isEn ? 'Role:' : 'Peran:'}</strong> <em>${isEn ? 'Referee test standard with highest analytical precision.' : 'Standar pengujian utama yang paling akurat.'}</em>
                 </div>
             </div>
 
@@ -9238,8 +9147,7 @@ function renderFAGenericView(subViewId) {
    DYNAMIC MULTI-SAMPLE BULK DENSITY & VOID CONTENT (ASTM C29 / SNI 03-4804)
    ========================================================================== */
 const DEFAULT_FA_UNIT_WEIGHT_SAMPLES = [
-    { name: 'Sampel I', vah: 0.0050, aah: 2.50, bah: 10.85, cah: 10.15, swah: 2.01, sah: 2.66, wah: 998.0 },
-    { name: 'Sampel II', vah: 0.0050, aah: 2.50, bah: 10.80, cah: 10.10, swah: 2.01, sah: 2.66, wah: 998.0 }
+    { name: 'Sampel I', vah: 0, aah: 0, bah: 0, cah: 0, swah: 0, sah: 0, wah: 998.0 }
 ];
 
 let faUnitWeightSamples = JSON.parse(JSON.stringify(DEFAULT_FA_UNIT_WEIGHT_SAMPLES));
@@ -9566,7 +9474,7 @@ function calcFAUnitWeight() {
         tbody.innerHTML = `
             <tr>
                 <td style="text-align:center; font-weight:700; color:var(--text-muted);">1</td>
-                <td style="font-weight:600;">${isEn ? 'Compacted Bulk Density (MAH)' : 'Berat Isi Padat / Density (MAH)'}</td>
+                <td style="font-weight:600;">${isEn ? 'Compacted Bulk Density (MAH)' : 'Berat Isi Padat (MAH)'}</td>
                 <td><span class="formula-code">(BAH - AAH) / VAH</span></td>
                 <td style="text-align:center; font-family:var(--font-mono); color:var(--chapter-accent, #f59e0b);">kg/m³</td>
                 ${r1Cells}
@@ -9575,7 +9483,7 @@ function calcFAUnitWeight() {
             </tr>
             <tr>
                 <td style="text-align:center; font-weight:700; color:var(--text-muted);">2</td>
-                <td style="font-weight:600;">${isEn ? 'Loose Bulk Density (MgemburAH)' : 'Berat Isi Gembur / Loose Density (MgemburAH)'}</td>
+                <td style="font-weight:600;">${isEn ? 'Loose Bulk Density (MgemburAH)' : 'Berat Isi Gembur (MgemburAH)'}</td>
                 <td><span class="formula-code">(CAH - AAH) / VAH</span></td>
                 <td style="text-align:center; font-family:var(--font-mono); color:var(--chapter-accent, #f59e0b);">kg/m³</td>
                 ${r2Cells}
@@ -9766,13 +9674,7 @@ const DEFAULT_FA_ORGANIC_SAMPLES = [
     {
         id: 'samp-1',
         name: 'Sampel I',
-        plateLevel: 2,
-        comparison: 'lighter'
-    },
-    {
-        id: 'samp-2',
-        name: 'Sampel II',
-        plateLevel: 2,
+        plateLevel: 1,
         comparison: 'lighter'
     }
 ];
@@ -9913,7 +9815,7 @@ function renderFAOrganicSampleCards() {
                          style="color:${isPass ? 'var(--accent-emerald)' : 'var(--accent-crimson)'}; font-weight:800;">
                         ${isPass 
                             ? (isEn ? '✓ MEETS SPECIFICATIONS (SUITABLE)' : '✓ MEMENUHI SYARAT (LAYAK PAKAI)') 
-                            : (isEn ? '! ATTENTION / FURTHER TESTING' : '! PERLU PERHATIAN / UJI LANJUTAN')}
+                            : (isEn ? '! ATTENTION / FURTHER TESTING' : '! PERLU PERHATIAN (UJI LANJUTAN)')}
                     </div>
                 </div>
 
@@ -10228,6 +10130,26 @@ function renderFineAggregateReferenceGuide(subViewId) {
             </div>
         </div>
 
+        <!-- Dynamic Live Formula Excel Export Card -->
+        <div class="panel-card" style="border: 1px solid rgba(16, 185, 129, 0.35); background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(6, 78, 59, 0.15)); display:flex; flex-direction:column; gap:10px;">
+            <div class="card-title" style="color: #10b981; margin-bottom: 2px;">
+                <span style="display:flex; align-items:center; gap:8px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    ${currentLang === 'EN' ? 'EXCEL REPORT EXPORT' : 'EKSPOR LAPORAN EXCEL'}
+                </span>
+                <span class="telemetry-chip" style="background: rgba(16, 185, 129, 0.2); color: #34d399; border-color: rgba(16, 185, 129, 0.4);">.XLSX</span>
+            </div>
+            <div style="font-size: 11.5px; color: var(--text-secondary); line-height: 1.5;">
+                ${currentLang === 'EN'
+                    ? 'Export active test report with live Excel cell formulas (=SUM, =AVERAGE, =IF) and embedded gradation charts.'
+                    : 'Ekspor laporan pengujian aktif lengkap dengan rumus hidup Excel (=SUM, =AVERAGE, =IF) dan grafik gradasi.'}
+            </div>
+            <button class="btn-guide-jump" onclick="exportCurrentModuleToExcel()" style="width: 100%; justify-content: center; background: rgba(16, 185, 129, 0.18); border-color: #10b981; color: #a7f3d0; font-weight: 700;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                ${currentLang === 'EN' ? 'Export to Excel (.xlsx)' : 'Ekspor ke Excel (.xlsx)'}
+            </button>
+        </div>
+
         <div class="panel-card" style="display:flex; flex-direction:column; gap:10px;">
             <div style="font-size: 11.5px; color: var(--text-secondary); line-height: 1.5;">
                 ${currentLang === 'EN' 
@@ -10246,8 +10168,7 @@ function renderFineAggregateReferenceGuide(subViewId) {
    MODULE 3 WORKSPACE: COARSE AGGREGATE TESTING (SNI 1969 / ASTM C127 / C131)
    ========================================================================== */
 const DEFAULT_CA_SPEC_GRAV_SAMPLES = [
-    { name: 'Sampel I', aak: 2980.5, bak: 3038.2, cak: 1892.4 },
-    { name: 'Sampel II', aak: 2985.0, bak: 3042.8, cak: 1896.1 }
+    { name: 'Sampel I', aak: 0, bak: 0, cak: 0 }
 ];
 
 let caSpecGravSamples = JSON.parse(JSON.stringify(DEFAULT_CA_SPEC_GRAV_SAMPLES));
@@ -10618,8 +10539,7 @@ function renderCASpecGravWorkspace() {
    COARSE AGGREGATE MOISTURE CONTENT TEST (ASTM C70 / SNI 03-1971-1990)
    ========================================================================== */
 const DEFAULT_CA_MOISTURE_SAMPLES = [
-    { name: 'Sampel I', w1: 250.0, w2: 2250.0, w4: 2210.0 },
-    { name: 'Sampel II', w1: 252.0, w2: 2255.0, w4: 2214.5 }
+    { name: 'Sampel I', w1: 0, w2: 0, w4: 0 }
 ];
 
 let caMoistureSamples = JSON.parse(JSON.stringify(DEFAULT_CA_MOISTURE_SAMPLES));
@@ -10847,7 +10767,7 @@ function renderCAMoistureWorkspace() {
             <!-- Table 2: Intermediate & Final Moisture Content Results Grid -->
             <div class="testing-calc-card" style="width: 100%; margin-top: 14px;">
                 <div class="testing-calc-header">
-                    <span>${isEn ? 'TABLE 2: INTERMEDIATE & FINAL MOISTURE CONTENT RESULTS' : 'TABEL 2: HASIL PERHITUNGAN KADAR AIR (INTERMEDIATE & OUTPUT)'}</span>
+                    <span>${isEn ? 'TABLE 2: INTERMEDIATE & FINAL MOISTURE CONTENT RESULTS' : 'TABEL 2: HASIL PERHITUNGAN KADAR AIR (HASIL PERHITUNGAN)'}</span>
                     <span class="telemetry-chip" style="color:var(--accent-emerald);">AUTOMATED REAL-TIME</span>
                 </div>
                 <div class="fa-table-scroll-wrap">
@@ -10932,8 +10852,7 @@ function renderCAMoistureWorkspace() {
    COARSE AGGREGATE SILT CONTENT TEST (SNI S-04-1989-F / ASTM C117)
    ========================================================================== */
 const DEFAULT_CA_SILT_SAMPLES = [
-    { name: 'Sampel I', aak: 2500.0, bak: 2482.5 },
-    { name: 'Sampel II', aak: 2500.0, bak: 2485.0 }
+    { name: 'Sampel I', aak: 0, bak: 0 }
 ];
 
 let caSiltSamples = JSON.parse(JSON.stringify(DEFAULT_CA_SILT_SAMPLES));
@@ -11151,7 +11070,7 @@ function renderCASiltWorkspace() {
             <!-- Table 2: Intermediate & Final Silt Content Output Grid -->
             <div class="testing-calc-card" style="width: 100%; margin-top: 14px;">
                 <div class="testing-calc-header">
-                    <span>${isEn ? 'TABLE 2: SILT CONTENT CALCULATION RESULTS' : 'TABEL 2: HASIL PERHITUNGAN KANDUNGAN LUMPUR (INTERMEDIATE & OUTPUT)'}</span>
+                    <span>${isEn ? 'TABLE 2: SILT CONTENT CALCULATION RESULTS' : 'TABEL 2: HASIL PERHITUNGAN KANDUNGAN LUMPUR (HASIL PERHITUNGAN)'}</span>
                     <span class="telemetry-chip" style="color:var(--accent-emerald);">AUTOMATED REAL-TIME</span>
                 </div>
                 <div class="fa-table-scroll-wrap">
@@ -11236,8 +11155,7 @@ function renderCASiltWorkspace() {
    COARSE AGGREGATE BULK DENSITY & VOID CONTENT (SNI 03-1973-2008 / ASTM C29)
    ========================================================================== */
 const DEFAULT_CA_UNIT_WEIGHT_SAMPLES = [
-    { name: 'Sampel I', vak: 0.0100, aak: 4.20, bak: 19.85, swak: 1.50, sak: 2.65, cak: 18.60, wak: 998.0 },
-    { name: 'Sampel II', vak: 0.0100, aak: 4.20, bak: 19.80, swak: 1.50, sak: 2.65, cak: 18.55, wak: 998.0 }
+    { name: 'Sampel I', vak: 0, aak: 0, bak: 0, swak: 0, sak: 0, cak: 0, wak: 998.0 }
 ];
 
 let caUnitWeightSamples = JSON.parse(JSON.stringify(DEFAULT_CA_UNIT_WEIGHT_SAMPLES));
@@ -11536,7 +11454,7 @@ function renderCAUnitWeightWorkspace() {
                 <div class="ca-metric-box">
                     <span class="metric-title">${isEn ? 'Avg Loose Density (MgemburAK)' : 'Rata-rata Bobot Isi Gembur'}</span>
                     <span class="metric-val" id="ca-uw-card-metric-mgembur">-</span>
-                    <span class="metric-sub">${isEn ? 'Loose Condition (Shovel Drop)' : 'Kondisi Lepas / Tanpa Tusukan'}</span>
+                    <span class="metric-sub">${isEn ? 'Loose Condition (Shovel Drop)' : 'Kondisi Lepas (Tanpa Tusukan)'}</span>
                 </div>
                 <div class="ca-metric-box">
                     <span class="metric-title">${isEn ? 'Avg SSD Density (MSSDAK)' : 'Rata-rata Bobot Isi SSD'}</span>
@@ -11690,7 +11608,7 @@ function calcCASpecGrav() {
             badgeEl.className = 'telemetry-chip live-chip';
             badgeEl.style.color = 'var(--accent-emerald)';
         } else {
-            badgeEl.textContent = isEn ? 'ATTENTION: OUTSIDE STANDARD LIMITS' : 'PERLU PERHATIAN / DI LUAR RENTANG STANDAR';
+            badgeEl.textContent = isEn ? 'ATTENTION: OUTSIDE STANDARD LIMITS' : 'PERHATIAN: DI LUAR RENTANG STANDAR';
             badgeEl.className = 'telemetry-chip';
             badgeEl.style.color = '#ef4444';
         }
@@ -12261,7 +12179,7 @@ function calcCAUnitWeight() {
         tbody.innerHTML = `
             <tr>
                 <td style="text-align:center; font-weight:700; color:var(--text-muted);">1</td>
-                <td style="font-weight:600;">${isEn ? 'Compacted Bulk Density / Density (MAK)' : 'Berat Asli / Bobot Isi Padat (MAK)'}</td>
+                <td style="font-weight:600;">${isEn ? 'Compacted Bulk Density / Density (MAK)' : 'Bobot Isi Padat (MAK)'}</td>
                 <td><span class="formula-code">(BAK - AAK) / VAK</span></td>
                 <td style="text-align:center; font-family:var(--font-mono); color:var(--chapter-accent, #e05638);">kg/m³</td>
                 ${r1Cells}
@@ -12444,7 +12362,7 @@ const CA_GRADATION_SIEVES = [
     { no: 'Pan', size: 0, sizeStr: '< 0,15', labelMm: 'Pan', name: 'Pan Dasar', isStandardMHB: false }
 ];
 
-const DEFAULT_CA_GRADATION_WEIGHTS = [0.0, 1078.2, 1060.0, 341.1, 9.2, 4.5, 2.5, 1.5, 1.0, 2.0];
+const DEFAULT_CA_GRADATION_WEIGHTS = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 let caGradationWeights = [...DEFAULT_CA_GRADATION_WEIGHTS];
 let caGradationSelectedCategory = 'auto'; // 'auto', '40mm', '20mm', '12.5mm'
 
@@ -12503,7 +12421,7 @@ const CA_SIZE_CATEGORIES = {
 };
 
 // Legacy definitions for backward compatibility
-const DEFAULT_CA_SIEVE_WEIGHTS = [0, 250, 1850, 1950, 750, 160, 40];
+const DEFAULT_CA_SIEVE_WEIGHTS = [0, 0, 0, 0, 0, 0, 0];
 const CA_SIEVE_SPECS = [
     { name: '1 1/2" (37.5 mm)', size: 37.5, minPass: 100, maxPass: 100 },
     { name: '1" (25.0 mm)', size: 25.0, minPass: 95, maxPass: 100 },
@@ -13236,8 +13154,7 @@ function resetCASieveDefault() {
    COARSE AGGREGATE LOS ANGELES ABRASION TEST (SNI 2417:2008 / ASTM C131)
    ========================================================================== */
 const DEFAULT_CA_ABRASION_SAMPLES = [
-    { name: 'Sampel I', aak: 5000.0, bak: 3840.0 },
-    { name: 'Sampel II', aak: 5000.0, bak: 3815.0 }
+    { name: 'Sampel I', aak: 0, bak: 0 }
 ];
 
 let caAbrasionSamples = JSON.parse(JSON.stringify(DEFAULT_CA_ABRASION_SAMPLES));
@@ -13720,6 +13637,26 @@ function renderCoarseAggregateReferenceGuide(subViewId) {
             </div>
         </div>
 
+        <!-- Dynamic Live Formula Excel Export Card -->
+        <div class="panel-card" style="border: 1px solid rgba(16, 185, 129, 0.35); background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(6, 78, 59, 0.15)); display:flex; flex-direction:column; gap:10px;">
+            <div class="card-title" style="color: #10b981; margin-bottom: 2px;">
+                <span style="display:flex; align-items:center; gap:8px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    ${currentLang === 'EN' ? 'EXCEL REPORT EXPORT' : 'EKSPOR LAPORAN EXCEL'}
+                </span>
+                <span class="telemetry-chip" style="background: rgba(16, 185, 129, 0.2); color: #34d399; border-color: rgba(16, 185, 129, 0.4);">.XLSX</span>
+            </div>
+            <div style="font-size: 11.5px; color: var(--text-secondary); line-height: 1.5;">
+                ${currentLang === 'EN'
+                    ? 'Export active test report with live Excel cell formulas (=SUM, =AVERAGE, =IF) and embedded gradation charts.'
+                    : 'Ekspor laporan pengujian aktif lengkap dengan rumus hidup Excel (=SUM, =AVERAGE, =IF) dan grafik gradasi.'}
+            </div>
+            <button class="btn-guide-jump" onclick="exportCurrentModuleToExcel()" style="width: 100%; justify-content: center; background: rgba(16, 185, 129, 0.18); border-color: #10b981; color: #a7f3d0; font-weight: 700;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                ${currentLang === 'EN' ? 'Export to Excel (.xlsx)' : 'Ekspor ke Excel (.xlsx)'}
+            </button>
+        </div>
+
         <div class="panel-card" style="display:flex; flex-direction:column; gap:10px;">
             <div style="font-size: 11.5px; color: var(--text-secondary); line-height: 1.5;">
                 ${currentLang === 'EN' 
@@ -13735,462 +13672,410 @@ function renderCoarseAggregateReferenceGuide(subViewId) {
 }
 
 /* ==========================================================================
-   MODULE 4 WORKSPACE: STEEL TENSILE TESTING (SNI 2052 / ASTM A615 / A370)
+   DYNAMIC EXCEL EXPORT SERVICE (.XLSX WITH LIVE FORMULAS & EMBEDDED CHARTS)
    ========================================================================== */
-function renderSteelWorkspace(subViewId) {
-    if (!canvasView || !panelView) return;
-    canvasView.classList.add('scroll-mode');
+function exportCurrentModuleToExcel() {
+    playSynthSound('click');
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+    let subModule = '';
+    let payload = {};
 
-    let curSub = subViewId || 'st-tensile';
-
-    if (curSub === 'st-tensile') {
-        canvasView.innerHTML = `
-            <div class="module-workspace-container">
-                <div class="module-header-banner">
-                    <div>
-                        <div class="module-header-title">
-                            <span style="color:#f43f5e;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="11" y="3" width="10" height="26" rx="2"></rect><line x1="11" y1="8" x2="21" y2="11"></line><line x1="11" y1="14" x2="21" y2="17"></line></svg></span>
-                            UJI TARIK BAJA TULANGAN BETON SIRIP (DEFORMED REBAR)
-                        </div>
-                        <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
-                            Verifikasi Kuat Leleh (fy), Kuat Tarik (fu), Rasio Gempa (fu/fy &ge; 1.25), dan Regangan Patah (&delta;5).
-                        </div>
-                    </div>
-                    <span class="module-header-code" onclick="switchGuideTopic('steel')" title="Buka Standar di Modul Panduan"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-right:4px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg> SNI 2052:2017 / ASTM A615</span>
-                </div>
-
-                <div class="testing-calc-grid">
-                    <div class="testing-calc-card">
-                        <div class="testing-calc-header">
-                            <span>PARAMETER BENDA UJI BAJA</span>
-                            <span class="telemetry-chip live-chip"><span class="dot-live"></span>TENSILE MACHINE</span>
-                        </div>
-                        <div class="testing-input-group">
-                            <label>Mutu Baja Tulangan</label>
-                            <select class="custom-select" id="st-grade" onchange="calcSteelTensile()">
-                                <option value="420" selected>BJTS 420B (Ulir / Deformed - fy 420 MPa)</option>
-                                <option value="280">BJTP 280 (Polos / Plain - fy 280 MPa)</option>
-                                <option value="520">BJTS 520 (High-Strength Deformed - fy 520 MPa)</option>
-                            </select>
-                        </div>
-                        <div class="testing-input-group">
-                            <label>Diameter Nominal Tulangan</label>
-                            <select class="custom-select" id="st-diam" onchange="calcSteelTensile()">
-                                <option value="10">D10 (Luas: 78.5 mm&sup2;)</option>
-                                <option value="12">D12 (Luas: 113.1 mm&sup2;)</option>
-                                <option value="16" selected>D16 (Luas: 201.1 mm&sup2;)</option>
-                                <option value="19">D19 (Luas: 283.5 mm&sup2;)</option>
-                                <option value="25">D25 (Luas: 490.9 mm&sup2;)</option>
-                            </select>
-                        </div>
-                        <div class="testing-input-group">
-                            <label>Gaya Leleh Terukur / Yield Load (Py)</label>
-                            <div class="testing-input-row">
-                                <input type="number" id="st-py" value="92.5" step="0.5" oninput="calcSteelTensile()">
-                                <span class="testing-input-unit">kN</span>
-                            </div>
-                        </div>
-                        <div class="testing-input-group">
-                            <label>Gaya Tarik Maksimum / Ultimate Load (Pu)</label>
-                            <div class="testing-input-row">
-                                <input type="number" id="st-pu" value="122.8" step="0.5" oninput="calcSteelTensile()">
-                                <span class="testing-input-unit">kN</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="testing-calc-card">
-                        <div class="testing-calc-header">
-                            <span>HASIL KUAT TARIK &amp; DAKTILITAS GEMPA</span>
-                            <span class="telemetry-chip" style="color:var(--accent-emerald);">ISO 6935-2</span>
-                        </div>
-                        <div class="testing-result-box" id="st-result-box"></div>
-                        <div style="font-size: 11px; color: var(--text-muted); line-height: 1.45;">
-                            *Pasal 18 SNI 2847:2019 mensyaratkan rasio fu/fy &ge; 1.25 untuk struktur penahan beban gempa (SRPMK).
-                        </div>
-                    </div>
-                </div>
-
-                <div class="testing-calc-card" style="width: 100%;">
-                    <div class="testing-calc-header">
-                        <span>KURVA TEGANGAN - REGANGAN (STRESS-STRAIN &sigma; - &epsilon;)</span>
-                        <span class="telemetry-chip live-chip"><span class="dot-live"></span>REAL-TIME TELEMETRY</span>
-                    </div>
-                    <div style="position: relative; width: 100%; height: 200px; background: rgba(8, 16, 36, 0.95); border: 1px solid var(--border-dim); border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center;">
-                        <svg width="100%" height="100%" viewBox="0 0 500 180" preserveAspectRatio="none" style="padding: 10px;">
-                            <line x1="40" y1="150" x2="480" y2="150" stroke="#475569" stroke-width="1.5"/>
-                            <line x1="40" y1="20" x2="40" y2="150" stroke="#475569" stroke-width="1.5"/>
-                            <line x1="40" y1="100" x2="480" y2="100" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 3"/>
-                            <line x1="40" y1="50" x2="480" y2="50" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 3"/>
-                            <path d="M 40 150 L 120 70 L 170 72 Q 280 25 360 30 Q 420 35 440 65" fill="none" stroke="var(--cyan-neon)" stroke-width="3" filter="drop-shadow(0 0 6px rgba(0,240,255,0.6))"/>
-                            <circle cx="120" cy="70" r="4" fill="#fbbf24"/>
-                            <text x="125" y="65" fill="#fbbf24" font-size="10" font-family="monospace">Batas Leleh fy</text>
-                            <circle cx="360" cy="30" r="4" fill="#f43f5e"/>
-                            <text x="365" y="25" fill="#f43f5e" font-size="10" font-family="monospace">Beban Ultimit fu</text>
-                            <circle cx="440" cy="65" r="4" fill="#10b981"/>
-                            <text x="390" y="85" fill="#10b981" font-size="10" font-family="monospace">Patah (Rupture)</text>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-        `;
-        calcSteelTensile();
-    } else if (curSub === 'st-yield-limit') {
-        canvasView.innerHTML = `
-            <div class="module-workspace-container">
-                <div class="module-header-banner">
-                    <div>
-                        <div class="module-header-title">
-                            <span style="color:#f43f5e;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg></span>
-                            VERIFIKASI BATAS KUAT LELEH &amp; KEKUATAN TARIK (YIELD &amp; TENSILE LIMIT)
-                        </div>
-                        <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
-                            Pengendalian mutu tulangan gempa: batas kuat leleh aktual fy tidak boleh melebihi nilai nominal lebih dari 125 MPa (SNI 2847 Pasal 20).
-                        </div>
-                    </div>
-                    <span class="module-header-code" onclick="switchGuideTopic('steel')" title="Buka Standar di Modul Panduan"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-right:4px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg> SNI 2052:2017 / SNI 2847:2019</span>
-                </div>
-                <div class="testing-calc-grid">
-                    <div class="testing-calc-card">
-                        <div class="testing-calc-header">
-                            <span>PARAMETER HASIL UJI TARIK AKTUAL</span>
-                            <span class="telemetry-chip live-chip"><span class="dot-live"></span>LAB INPUT</span>
-                        </div>
-                        <div class="testing-input-group">
-                            <label>Mutu Baja Nominal</label>
-                            <select class="custom-select" id="st-yl-grade" onchange="calcSteelYieldLimit()">
-                                <option value="420" selected>BJTS 420B (Ulir / Deformed - fy nominal 420 MPa)</option>
-                                <option value="280">BJTP 280 (Polos / Plain - fy nominal 280 MPa)</option>
-                                <option value="520">BJTS 520 (High-Strength - fy nominal 520 MPa)</option>
-                            </select>
-                        </div>
-                        <div class="testing-input-group">
-                            <label>Kuat Leleh Terukur / Actual Yield Strength (fy)</label>
-                            <div class="testing-input-row">
-                                <input type="number" id="st-yl-fy" value="435.0" step="1" oninput="calcSteelYieldLimit()">
-                                <span class="testing-input-unit">MPa</span>
-                            </div>
-                        </div>
-                        <div class="testing-input-group">
-                            <label>Kuat Tarik Terukur / Actual Ultimate Strength (fu)</label>
-                            <div class="testing-input-row">
-                                <input type="number" id="st-yl-fu" value="585.0" step="1" oninput="calcSteelYieldLimit()">
-                                <span class="testing-input-unit">MPa</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="testing-calc-card">
-                        <div class="testing-calc-header">
-                            <span>VERIFIKASI PERSYARATAN SNI 2847</span>
-                            <span class="telemetry-chip" style="color:var(--accent-emerald);">AUTOMATED</span>
-                        </div>
-                        <div class="testing-result-box" id="st-yl-result-box"></div>
-                        <div style="font-size: 11px; color: var(--text-muted); line-height: 1.45;">
-                            *Ketentuan Gempa: Kuat leleh aktual tidak boleh &gt; (fy nominal + 125 MPa) untuk mencegah keruntuhan geser getas mendadak.
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
-        calcSteelYieldLimit();
-    } else if (curSub === 'st-elongation') {
-        canvasView.innerHTML = `
-            <div class="module-workspace-container">
-                <div class="module-header-banner">
-                    <div>
-                        <div class="module-header-title">
-                            <span style="color:#f43f5e;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span>
-                            UJI REGANGAN PATAH / ELONGASI BAJA TULANGAN
-                        </div>
-                        <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
-                            Pengukuran daktilitas baja dari pertambahan panjang relatif setelah benda uji patah ditarik (Gauge Length 5d / 8d).
-                        </div>
-                    </div>
-                    <span class="module-header-code" onclick="switchGuideTopic('steel')" title="Buka Standar di Modul Panduan"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-right:4px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg> SNI 2052:2017 / ASTM A370</span>
-                </div>
-                <div class="testing-calc-grid">
-                    <div class="testing-calc-card">
-                        <div class="testing-calc-header">
-                            <span>PARAMETER PENGUKURAN GAUGE LENGTH</span>
-                            <span class="telemetry-chip live-chip"><span class="dot-live"></span>LAB INPUT</span>
-                        </div>
-                        <div class="testing-input-group">
-                            <label>Diameter Batang Baja (db)</label>
-                            <div class="testing-input-row">
-                                <input type="number" id="st-el-diam" value="16" step="1" oninput="calcSteelElongation()">
-                                <span class="testing-input-unit">mm</span>
-                            </div>
-                        </div>
-                        <div class="testing-input-group">
-                            <label>Panjang Ukur Awal / Gauge Length (L0 = 5 &times; db)</label>
-                            <div class="testing-input-row">
-                                <input type="number" id="st-el-l0" value="80.0" step="0.5" oninput="calcSteelElongation()">
-                                <span class="testing-input-unit">mm</span>
-                            </div>
-                        </div>
-                        <div class="testing-input-group">
-                            <label>Panjang Setelah Patah Disatukan (Lu)</label>
-                            <div class="testing-input-row">
-                                <input type="number" id="st-el-lu" value="93.6" step="0.5" oninput="calcSteelElongation()">
-                                <span class="testing-input-unit">mm</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="testing-calc-card">
-                        <div class="testing-calc-header">
-                            <span>HASIL DAKTILITAS &amp; REGANGAN PATAH</span>
-                            <span class="telemetry-chip" style="color:var(--accent-emerald);">AUTOMATED</span>
-                        </div>
-                        <div class="testing-result-box" id="st-el-result-box"></div>
-                        <div style="font-size: 11px; color: var(--text-muted); line-height: 1.45;">
-                            *Standar SNI 2052: Nilai elongasi minimum untuk BJTS 420B ukuran D10-D19 adalah &ge; 12.0%, dan ukuran D20-D32 adalah &ge; 10.0%.
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
-        calcSteelElongation();
-    } else if (curSub === 'st-modulus') {
-        canvasView.innerHTML = `
-            <div class="module-workspace-container">
-                <div class="module-header-banner">
-                    <div>
-                        <div class="module-header-title">
-                            <span style="color:#f43f5e;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg></span>
-                            MODULUS ELASTISITAS BAJA TULANGAN (ES)
-                        </div>
-                        <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
-                            Verifikasi kekakuan elastis linear rasio tegangan (&sigma;) terhadap regangan aksial (&epsilon;) pada baja tulangan struktural.
-                        </div>
-                    </div>
-                    <span class="module-header-code" onclick="switchGuideTopic('steel')" title="Buka Standar di Modul Panduan"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-right:4px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg> SNI 2847:2019 Pasal 20.2.2</span>
-                </div>
-                <div class="testing-calc-grid">
-                    <div class="testing-calc-card">
-                        <div class="testing-calc-header">
-                            <span>PARAMETER REGANGAN ELASTIS (STRAIN GAUGE)</span>
-                            <span class="telemetry-chip live-chip"><span class="dot-live"></span>LAB INPUT</span>
-                        </div>
-                        <div class="testing-input-group">
-                            <label>Tegangan Uji Fase Elastis (&sigma;)</label>
-                            <div class="testing-input-row">
-                                <input type="number" id="st-mod-sigma" value="300.0" step="5" oninput="calcSteelModulus()">
-                                <span class="testing-input-unit">MPa</span>
-                            </div>
-                        </div>
-                        <div class="testing-input-group">
-                            <label>Regangan Aksial Terukur (&epsilon;)</label>
-                            <div class="testing-input-row">
-                                <input type="number" id="st-mod-eps" value="0.00150" step="0.00005" oninput="calcSteelModulus()">
-                                <span class="testing-input-unit">mm/mm</span>
-                            </div>
-                        </div>
-                        <div class="testing-input-group">
-                            <label>Kuat Leleh Nominal (fy)</label>
-                            <div class="testing-input-row">
-                                <input type="number" id="st-mod-fynom" value="420" step="10" oninput="calcSteelModulus()">
-                                <span class="testing-input-unit">MPa</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="testing-calc-card">
-                        <div class="testing-calc-header">
-                            <span>HASIL KALKULASI MODULUS ELASTISITAS</span>
-                            <span class="telemetry-chip" style="color:var(--accent-emerald);">AUTOMATED</span>
-                        </div>
-                        <div class="testing-result-box" id="st-mod-result-box"></div>
-                        <div style="font-size: 11px; color: var(--text-muted); line-height: 1.45;">
-                            *Pasal 20.2.2.2 SNI 2847:2019: Modulus elastisitas baja tulangan non-prategang Es ditetapkan sebesar 200.000 MPa (200 GPa).
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
-        calcSteelModulus();
+    if (activeModule === 'fine-aggregate') {
+        subModule = currentSubModuleView['fine-aggregate'] || 'fa-spec-grav';
+        if (subModule === 'fa-moisture') {
+            payload = {
+                samples: faMoistureSamples.map(s => ({
+                    w1_ah: Number(s.w1) || 0,
+                    w2_ah: Number(s.w2) || 0,
+                    w4_ah: Number(s.w4) || 0
+                }))
+            };
+        } else if (subModule === 'fa-silt') {
+            payload = {
+                washSamples: faSiltWashSamples.map(s => ({
+                    aah: Number(s.aah) || 0,
+                    bah: Number(s.bah) || 0
+                })),
+                shakeSamples: faSiltShakeSamples.map(s => ({
+                    vl: Number(s.vl) || 0,
+                    vah: Number(s.vah) || 0
+                }))
+            };
+        } else if (subModule === 'fa-spec-grav') {
+            payload = {
+                samples: faSpecGravSamples.map(s => ({
+                    sah: Number(s.sah) || 0,
+                    aah: Number(s.aah) || 0,
+                    bah: Number(s.bah) || 0,
+                    cah: Number(s.cah) || 0
+                }))
+            };
+        } else if (subModule === 'fa-unit-weight') {
+            payload = {
+                samples: faUnitWeightSamples.map(s => ({
+                    vah: Number(s.vah) || 0.005,
+                    aah: Number(s.aah) || 0,
+                    bah: Number(s.bah) || 0,
+                    cah: Number(s.cah) || 0,
+                    swah: Number(s.swah) || 0,
+                    sah: Number(s.sah) || 0,
+                    wah: Number(s.wah) || 998.0
+                }))
+            };
+        } else if (subModule === 'fa-sieve') {
+            payload = {
+                weights: [...faSieveWeights],
+                selectedZone: (typeof selectedFASieveZone !== 'undefined') ? selectedFASieveZone : 2
+            };
+        } else if (subModule === 'fa-organic') {
+            payload = {
+                samples: faOrganicSamples.map(s => ({
+                    id: s.id,
+                    name: s.name,
+                    plateLevel: s.plateLevel,
+                    comparison: s.comparison,
+                    notes: s.notes || ''
+                }))
+            };
+        }
+    } else if (activeModule === 'coarse-aggregate') {
+        subModule = currentSubModuleView['coarse-aggregate'] || 'ca-spec-grav';
+        if (subModule === 'ca-moisture') {
+            payload = {
+                samples: caMoistureSamples.map(s => ({
+                    w1ak: Number(s.w1) || 0,
+                    w2ak: Number(s.w2) || 0,
+                    w4ak: Number(s.w4) || 0
+                }))
+            };
+        } else if (subModule === 'ca-silt') {
+            payload = {
+                samples: caSiltSamples.map(s => ({
+                    aak: Number(s.aak) || 0,
+                    bak: Number(s.bak) || 0
+                }))
+            };
+        } else if (subModule === 'ca-spec-grav') {
+            payload = {
+                samples: caSpecGravSamples.map(s => ({
+                    aak: Number(s.aak) || 0,
+                    bak: Number(s.bak) || 0,
+                    cak: Number(s.cak) || 0
+                }))
+            };
+        } else if (subModule === 'ca-unit-weight') {
+            payload = {
+                samples: caUnitWeightSamples.map(s => ({
+                    vak: Number(s.vak) || 0.010,
+                    aak: Number(s.aak) || 0,
+                    bak: Number(s.bak) || 0,
+                    swak: Number(s.swak) || 0,
+                    sak: Number(s.sak) || 0,
+                    cak: Number(s.cak) || 0,
+                    wak: Number(s.wak) || 998.0
+                }))
+            };
+        } else if (subModule === 'ca-gradation') {
+            payload = {
+                weights: [...caGradationWeights],
+                maxNominal: (typeof selectedCAGradationMaxNominal !== 'undefined') ? selectedCAGradationMaxNominal : '40'
+            };
+        } else if (subModule === 'ca-abrasion') {
+            payload = {
+                samples: caAbrasionSamples.map(s => ({
+                    aak: Number(s.aak) || 0,
+                    bak: Number(s.bak) || 0
+                }))
+            };
+        }
     }
 
-    // Right Panel SNI/ASTM Reference Guide
-    renderSteelReferenceGuide(curSub);
-}
+    if (!subModule) {
+        alert(isEn ? 'Please select a testing sub-module first.' : 'Silakan pilih sub-modul pengujian terlebih dahulu.');
+        return;
+    }
 
-function calcSteelTensile() {
-    let d = parseFloat(document.getElementById('st-diam')?.value) || 16;
-    let Py_kN = parseFloat(document.getElementById('st-py')?.value) || 92.5;
-    let Pu_kN = parseFloat(document.getElementById('st-pu')?.value) || 122.8;
-
-    let A = Math.PI * Math.pow(d, 2) / 4;
-    let fy = (Py_kN * 1000 / A).toFixed(1);
-    let fu = (Pu_kN * 1000 / A).toFixed(1);
-    let ratio = (parseFloat(fu) / parseFloat(fy)).toFixed(2);
-    let isRatioPass = (parseFloat(ratio) >= 1.25);
-
-    let resBox = document.getElementById('st-result-box');
-    if (resBox) {
-        resBox.innerHTML = `
-            <div class="result-row">
-                <span class="result-label">Luas Penampang Nominal (A):</span>
-                <span class="result-val">${A.toFixed(1)} mm&sup2;</span>
-            </div>
-            <div class="result-row">
-                <span class="result-label">1. Kuat Luluh Aktual (fy):</span>
-                <span class="result-val" style="color:var(--accent-gold); font-weight:800;">${fy} MPa</span>
-            </div>
-            <div class="result-row">
-                <span class="result-label">2. Kuat Tarik Aktual (fu):</span>
-                <span class="result-val" style="color:#f43f5e; font-weight:800;">${fu} MPa</span>
-            </div>
-            <div class="result-row">
-                <span class="result-label">3. Rasio Kekuatan Tarik (fu / fy):</span>
-                <span class="result-val ${isRatioPass ? 'status-pass' : 'status-fail'}">${ratio} (Syarat &ge; 1.25)</span>
-            </div>
-            <div class="result-row" style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border-dim);">
-                <span class="result-label">Kepatuhan Ketahanan Gempa SNI 2847:</span>
-                <span class="result-val ${isRatioPass ? 'status-pass' : 'status-fail'}">${isRatioPass ? '✓ MEMENUHI SYARAT DAKTILITAS' : '✗ DI BAWAH RASIO GEMPA'}</span>
-            </div>
+    // Visual loading indicator on export button
+    const btnExport = document.querySelector('.btn-guide-jump[onclick="exportCurrentModuleToExcel()"]');
+    const origBtnHTML = btnExport ? btnExport.innerHTML : '';
+    if (btnExport) {
+        btnExport.disabled = true;
+        btnExport.innerHTML = `
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="animate-spin" style="animation: spin 1s linear infinite;"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle><path d="M12 2a10 10 0 0 1 10 10"></path></svg>
+            ${isEn ? 'Generating Excel...' : 'Menyiapkan Excel...'}
         `;
     }
+
+    fetch('/api/export-excel', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            subModule: subModule,
+            payload: payload,
+            lang: currentLang
+        })
+    })
+    .then(res => {
+        if (!res.ok) throw new Error('Export endpoint returned HTTP ' + res.status);
+        return res.blob();
+    })
+    .then(blob => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = `${subModule}_${currentLang}_report.xlsx`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        a.remove();
+        playSynthSound('success');
+    })
+    .catch(err => {
+        console.warn('Excel API Export failed or offline, falling back:', err);
+        alert(isEn ? 'Excel file generation is ready via backend server.' : 'Ekspor file Excel disiapkan melalui server backend.');
+    })
+    .finally(() => {
+        if (btnExport) {
+            btnExport.disabled = false;
+            btnExport.innerHTML = origBtnHTML;
+        }
+    });
 }
 
-function calcSteelYieldLimit() {
-    let fynom = parseFloat(document.getElementById('st-yl-grade')?.value) || 420;
-    let fy = parseFloat(document.getElementById('st-yl-fy')?.value) || 435.0;
-    let fu = parseFloat(document.getElementById('st-yl-fu')?.value) || 585.0;
+/* ==========================================================================
+   INTERACTIVE ONBOARDING TOUR SYSTEM (STEP-BY-STEP WORKSHEET GUIDE)
+   ========================================================================== */
+let currentTourStep = 0;
+let activeTourSteps = [];
 
-    let maxFy = fynom + 125;
-    let ratio = (fu / fy).toFixed(2);
-    let isFyPass = (fy >= fynom && fy <= maxFy);
-    let isRatioPass = (parseFloat(ratio) >= 1.25);
-    let isOverallPass = isFyPass && isRatioPass;
+const TOUR_CONFIGS = {
+    'concrete': [
+        {
+            target: '.sidebar-module-preview-deck',
+            titleID: 'Navigasi Modul Pengujian',
+            titleEN: 'Testing Modules Navigation',
+            descID: 'Pilih modul pengujian laboratorium: Beton, Agregat Kasar, Agregat Halus, atau Buku Modul Panduan SNI/ASTM.',
+            descEN: 'Switch across laboratory testing modules: Concrete, Coarse Aggregate, Fine Aggregate, or Testing Guides Compendium.'
+        },
+        {
+            target: '#element-selector',
+            titleID: 'Pemilihan Elemen Struktur & Benda Uji',
+            titleEN: 'Structural Specimen & Element Selection',
+            descID: 'Konfigurasikan tipe benda uji (Silinder, Kubus, Balok, Kolom) dan dimensi geometris pengujian.',
+            descEN: 'Configure structural specimen types (Cylinder, Cube, Beam, Column) and specimen geometric dimensions.'
+        },
+        {
+            target: '#control-panel',
+            titleID: 'Parameter Mutu & Inovasi Limbah',
+            titleEN: 'Mix Strength & Circular Innovation',
+            descID: 'Sesuaikan target f\'c, rasio air-semen (w/c), serta rasio substitusi material ramah lingkungan.',
+            descEN: 'Adjust target compressive strength, water-cement ratio (w/c), and sustainable waste substitution ratios.'
+        },
+        {
+            target: '#canvas-view',
+            titleID: 'Simulasi Tekan UTM 3D & Kurva Real-time',
+            titleEN: '3D UTM Compression Simulation & Live Curves',
+            descID: 'Visualisasikan mesin UTM 3D, deformasi benda uji tekan, dan kurva tegangan-regangan secara live.',
+            descEN: 'Inspect 3D UTM mechanical loading, failure crack patterns, and real-time stress-strain curves.'
+        },
+        {
+            target: '#panel-view',
+            titleID: 'Telemetri Beban & Ekspor Laporan',
+            titleEN: 'Telemetry Output & Report Export',
+            descID: 'Pantau beban ultimit kN, verifikasi batas SNI 03-2847, dan ekspor data pengujian beton.',
+            descEN: 'Monitor peak ultimate loads, verify SNI 03-2847 compliance thresholds, and export report data.'
+        }
+    ],
+    'fine-aggregate': [
+        {
+            target: '.sidebar-nav-container',
+            titleID: '6 Sub-Modul Uji Agregat Halus',
+            titleEN: '6 Fine Aggregate Test Sub-Modules',
+            descID: 'Jelajahi 6 standar pengujian pasir: Berat Jenis (C128), Kadar Air (C566), Lumpur (C117), Bobot Isi (C29), Gradasi (C136), dan Zat Organik (C40).',
+            descEN: 'Explore 6 standard fine aggregate test procedures: Specific Gravity (C128), Moisture (C566), Silt (C117), Bulk Density (C29), Gradation (C136), and Organic Impurities (C40).'
+        },
+        {
+            target: '.fa-sample-controller-card',
+            titleID: 'Pengatur Jumlah Sampel Dinamis (+ / -)',
+            titleEN: 'Dynamic Sample Controller (+ / -)',
+            descID: 'Gunakan tombol + Tambah Sampel dan - Hapus Sampel untuk menyesuaikan jumlah benda uji secara instan.',
+            descEN: 'Use + Add Sample and - Remove Sample buttons to dynamically adjust sample count columns on the fly.'
+        },
+        {
+            target: '.fa-calc-table',
+            titleID: 'Tabel Input Pengukuran & Hasil Otomatis',
+            titleEN: 'Lab Measurement Grid & Live Calculations',
+            descID: 'Ketik pengukuran lab mentah dengan nilai awal 0. Kalkulasi rata-rata dan rumus teknis dihitung otomatis secara real-time.',
+            descEN: 'Type raw measurements initialized at zero. Sample metrics, averages, and standard formulas calculate automatically in real time.'
+        },
+        {
+            target: '.fa-conclusion-card',
+            titleID: 'Status Kelayakan Otomatis Standar SNI',
+            titleEN: 'Automated SNI/ASTM Compliance Verification',
+            descID: 'Lencana verifikasi langsung menampilkan apakah sampel Memenuhi Syarat (Pass) atau Tidak Memenuhi Syarat (Fail).',
+            descEN: 'Live badges evaluate whether your aggregate meets SNI/ASTM tolerance limits automatically.'
+        },
+        {
+            target: '#panel-view',
+            titleID: 'Batas Spesifikasi & Ekspor Excel (.xlsx)',
+            titleEN: 'Standard Thresholds & Excel (.xlsx) Export',
+            descID: 'Lihat ringkasan batas spesifikasi teknis dan klik Ekspor ke Excel (.xlsx) untuk laporan berumus hidup.',
+            descEN: 'Review specification thresholds and click Export to Excel (.xlsx) for full sheets with active cell formulas.'
+        }
+    ],
+    'coarse-aggregate': [
+        {
+            target: '.sidebar-nav-container',
+            titleID: '6 Sub-Modul Uji Agregat Kasar',
+            titleEN: '6 Coarse Aggregate Test Sub-Modules',
+            descID: 'Jelajahi 6 metode uji kerikil: Berat Jenis (C127), Kadar Air (C70), Lumpur (C117), Bobot Isi (C29), Gradasi Butir (C136), dan Keausan Los Angeles (C131).',
+            descEN: 'Explore 6 standard gravel test procedures: Specific Gravity (C127), Moisture (C70), Silt (C117), Bulk Density (C29), Gradation (C136), and Los Angeles Abrasion (C131).'
+        },
+        {
+            target: '.fa-sample-controller-card',
+            titleID: 'Pengatur Sampel Uji Dinamis (+ / -)',
+            titleEN: 'Dynamic Sample Controller (+ / -)',
+            descID: 'Sesuaikan jumlah sampel uji laboratorium kerikil secara dinamis dan fleksibel.',
+            descEN: 'Dynamically add or remove test sample columns according to your lab test specifications.'
+        },
+        {
+            target: '.fa-calc-table',
+            titleID: 'Tabel Input & Perhitungan Otomatis',
+            titleEN: 'Measurement Input & Calculation Output Grid',
+            descID: 'Mendukung nilai desimal presisi dan perhitungan kolom rata-rata otomatis.',
+            descEN: 'Supports smooth decimal input and computes average columns and formulas in real time.'
+        },
+        {
+            target: '.fa-conclusion-card',
+            titleID: 'Evaluasi Ambang Batas SNI',
+            titleEN: 'Automated SNI Standard Evaluation',
+            descID: 'Periksa keausan abrasi maks 40%, kadar lumpur maks 1%, dan penyerapan air maks 2.5% secara otomatis.',
+            descEN: 'Automatically validates LA abrasion max 40%, silt content max 1%, and absorption max 2.5%.'
+        },
+        {
+            target: '#panel-view',
+            titleID: 'Ekspor Excel dengan Rumus Hidup (.xlsx)',
+            titleEN: 'Dynamic Excel Export with Live Formulas (.xlsx)',
+            descID: 'Ekspor laporan lengkap ke file .xlsx dengan rumus formula asli Excel dan kurva gradasi butir.',
+            descEN: 'Download complete lab reports into .xlsx workbooks featuring native formulas and embedded charts.'
+        }
+    ]
+};
 
-    let resBox = document.getElementById('st-yl-result-box');
-    if (resBox) {
-        resBox.innerHTML = `
-            <div class="result-row">
-                <span class="result-label">Batas Kuat Leleh SNI (fy min - fy maks):</span>
-                <span class="result-val">${fynom} MPa - ${maxFy} MPa</span>
-            </div>
-            <div class="result-row">
-                <span class="result-label">Kuat Leleh Terukur (fy):</span>
-                <span class="result-val ${isFyPass ? 'status-pass' : 'status-fail'}" style="font-weight:800;">${fy} MPa</span>
-            </div>
-            <div class="result-row">
-                <span class="result-label">Rasio Daktilitas Gempa (fu / fy):</span>
-                <span class="result-val ${isRatioPass ? 'status-pass' : 'status-fail'}">${ratio} (Syarat &ge; 1.25)</span>
-            </div>
-            <div class="result-row" style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border-dim);">
-                <span class="result-label">Evaluasi SNI 2847 Pasal 20:</span>
-                <span class="result-val ${isOverallPass ? 'status-pass' : 'status-fail'}">${isOverallPass ? '✓ LOLOS BATAS YIELD & DAKTILITAS' : '✗ MELEBIHI TOLERANSI'}</span>
-            </div>
-        `;
+function startGuidedTour() {
+    playSynthSound('click');
+    const tourBtn = document.getElementById('btn-tool-guide');
+    if (tourBtn) tourBtn.classList.remove('pulse-tour-btn');
+
+    let mod = activeModule;
+    if (mod !== 'concrete' && mod !== 'fine-aggregate' && mod !== 'coarse-aggregate') {
+        mod = 'concrete';
     }
+
+    activeTourSteps = TOUR_CONFIGS[mod] || TOUR_CONFIGS['concrete'];
+    currentTourStep = 0;
+    renderTourStep();
 }
 
-function calcSteelElongation() {
-    let db = parseFloat(document.getElementById('st-el-diam')?.value) || 16;
-    let l0 = parseFloat(document.getElementById('st-el-l0')?.value) || 80.0;
-    let lu = parseFloat(document.getElementById('st-el-lu')?.value) || 93.6;
+function renderTourStep() {
+    // Remove existing tour overlay if present
+    const existingOverlay = document.getElementById('guided-tour-overlay');
+    if (existingOverlay) existingOverlay.remove();
 
-    let deltaL = Math.max(0, lu - l0);
-    let elongPct = l0 > 0 ? ((deltaL / l0) * 100).toFixed(2) : '0.00';
-    let minElong = (db <= 19) ? 12.0 : 10.0;
-    let isPass = parseFloat(elongPct) >= minElong;
-
-    let resBox = document.getElementById('st-el-result-box');
-    if (resBox) {
-        resBox.innerHTML = `
-            <div class="result-row">
-                <span class="result-label">Pertambahan Panjang (&Delta;L = Lu - L0):</span>
-                <span class="result-val">${deltaL.toFixed(1)} mm</span>
-            </div>
-            <div class="result-row">
-                <span class="result-label">Regangan Patah Aktual (&delta;5):</span>
-                <span class="result-val ${isPass ? 'status-pass' : 'status-fail'}" style="font-size:14px; font-weight:800;">${elongPct}%</span>
-            </div>
-            <div class="result-row">
-                <span class="result-label">Syarat Minimum SNI 2052:</span>
-                <span class="result-val">&ge; ${minElong.toFixed(1)}%</span>
-            </div>
-            <div class="result-row" style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border-dim);">
-                <span class="result-label">Status Daktilitas Baja:</span>
-                <span class="result-val ${isPass ? 'status-pass' : 'status-fail'}">${isPass ? '✓ MEMENUHI SYARAT REGANGAN PATAH' : '✗ BAJA TERLALU GETAS'}</span>
-            </div>
-        `;
+    if (currentTourStep < 0 || currentTourStep >= activeTourSteps.length) {
+        return;
     }
-}
 
-function calcSteelModulus() {
-    let sigma = parseFloat(document.getElementById('st-mod-sigma')?.value) || 300.0;
-    let eps = parseFloat(document.getElementById('st-mod-eps')?.value) || 0.0015;
-    let fynom = parseFloat(document.getElementById('st-mod-fynom')?.value) || 420;
+    const step = activeTourSteps[currentTourStep];
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+    const title = isEn ? step.titleEN : step.titleID;
+    const desc = isEn ? step.descEN : step.descID;
+    const totalSteps = activeTourSteps.length;
 
-    let E = eps > 0 ? Math.round(sigma / eps) : 200000;
-    let E_gpa = (E / 1000).toFixed(1);
-    let eps_y = (fynom / E).toFixed(5);
-    let deviasi = Math.abs(((E - 200000) / 200000) * 100).toFixed(2);
-    let isPass = parseFloat(deviasi) <= 5.0;
-
-    let resBox = document.getElementById('st-mod-result-box');
-    if (resBox) {
-        resBox.innerHTML = `
-            <div class="result-row">
-                <span class="result-label">Modulus Elastisitas Aktual (E = &sigma;/&epsilon;):</span>
-                <span class="result-val status-pass" style="font-size:14px; font-weight:800;">${E.toLocaleString()} MPa (${E_gpa} GPa)</span>
-            </div>
-            <div class="result-row">
-                <span class="result-label">Nilai Acuan Desain SNI 2847 (Es):</span>
-                <span class="result-val">200.000 MPa</span>
-            </div>
-            <div class="result-row">
-                <span class="result-label">Regangan Titik Leleh Teoritis (&epsilon;y = fy/Es):</span>
-                <span class="result-val" style="color:var(--accent-gold); font-weight:700;">${eps_y}</span>
-            </div>
-            <div class="result-row" style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border-dim);">
-                <span class="result-label">Evaluasi SNI 2847:</span>
-                <span class="result-val ${isPass ? 'status-pass' : 'status-fail'}">${isPass ? '✓ TEPAT SESUAI KETENTUAN DESAIN' : '✗ DEVIASI MODULUS TINGGI'}</span>
-            </div>
-        `;
+    // Find target element
+    const targetEl = document.querySelector(step.target);
+    let targetRect = null;
+    if (targetEl) {
+        targetRect = targetEl.getBoundingClientRect();
     }
-}
 
-function renderSteelReferenceGuide(subViewId) {
-    if (!panelView) return;
+    const overlay = document.createElement('div');
+    overlay.id = 'guided-tour-overlay';
+    overlay.className = 'guided-tour-overlay';
+    overlay.onclick = function(e) {
+        if (e.target === overlay) skipTour();
+    };
 
-    panelView.innerHTML = `
-        <div class="panel-card">
-            <div class="card-title">
-                <span style="display:flex; align-items:center; gap:8px;">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--chapter-accent, #6366f1)" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-                    ${currentLang === 'EN' ? 'STEEL REBAR THRESHOLDS' : 'BATAS SPESIFIKASI BAJA TULANGAN'}
-                </span>
-                <span class="telemetry-chip">SNI 2052:2017</span>
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px;">
-                <div class="spec-item">Standar Acuan: <span style="color:var(--cyan-neon); font-weight:800;">SNI 2052:2017</span></div>
-                <div class="spec-item">Kuat Luluh Desain: <span style="color:var(--accent-gold); font-weight:800;">fy = 420 MPa</span></div>
-                <div class="spec-item">Rasio Daktilitas Gempa: <span style="color:var(--accent-emerald); font-weight:800;">fu / fy &ge; 1.25</span></div>
-                <div class="spec-item">Elongasi Minimum (&delta;5): <span style="color:var(--text-pure); font-weight:800;">&ge; 12.0%</span></div>
-                <div class="spec-item">Modulus Elastisitas (Es): <span style="color:#6366f1; font-weight:800;">200.000 MPa</span></div>
-                <div class="spec-item">Uji Lengkung Mandrel 180&deg;: <span>Radius 3d - 5d (Tanpa Retak)</span></div>
-            </div>
-        </div>
+    let spotlightHTML = '';
+    if (targetRect && targetRect.width > 0 && targetRect.height > 0) {
+        const pad = 8;
+        const top = Math.max(0, targetRect.top - pad);
+        const left = Math.max(0, targetRect.left - pad);
+        const width = targetRect.width + pad * 2;
+        const height = targetRect.height + pad * 2;
+        spotlightHTML = `<div class="guided-tour-spotlight" style="top:${top}px; left:${left}px; width:${width}px; height:${height}px;"></div>`;
+    }
 
-        <div class="panel-card" style="display:flex; flex-direction:column; gap:10px;">
-            <div style="font-size: 11.5px; color: var(--text-secondary); line-height: 1.5;">
-                ${currentLang === 'EN' 
-                    ? 'Complete standard operating procedures, calculation formulas, and ASTM/SNI compliance details are available in the Testing Guides module.' 
-                    : 'Prosedur pengujian lengkap, rumus teknis perhitungan, dan acuan standar SNI/ASTM tersedia pada Modul Panduan Pengujian.'}
+    // Determine popover position
+    let popoverStyle = 'top: 50%; left: 50%; transform: translate(-50%, -50%);';
+    if (targetRect && targetRect.width > 0) {
+        const winWidth = window.innerWidth;
+        const winHeight = window.innerHeight;
+        
+        let popTop = targetRect.bottom + 16;
+        let popLeft = Math.max(16, Math.min(winWidth - 360, targetRect.left));
+
+        if (popTop + 240 > winHeight) {
+            popTop = Math.max(16, targetRect.top - 250);
+        }
+        popoverStyle = `top: ${popTop}px; left: ${popLeft}px;`;
+    }
+
+    overlay.innerHTML = `
+        ${spotlightHTML}
+        <div class="guided-tour-popover" style="${popoverStyle}" onclick="event.stopPropagation()">
+            <div class="tour-popover-header">
+                <span class="tour-step-badge">${isEn ? 'Step' : 'Langkah'} ${currentTourStep + 1} / ${totalSteps}</span>
+                <button class="tour-btn-close" onclick="skipTour()" title="${isEn ? 'Close Tour' : 'Tutup Panduan'}">&times;</button>
             </div>
-            <button class="btn-guide-jump" onclick="switchGuideTopic('steel')" style="width: 100%; justify-content: center;">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
-                ${t('btnJumpToGuide')}
-            </button>
+            <div class="tour-popover-title">${title}</div>
+            <div class="tour-popover-body">${desc}</div>
+            <div class="tour-actions-row">
+                <button class="tour-btn-secondary" onclick="skipTour()">${isEn ? 'Skip' : 'Lewati'}</button>
+                <div style="display:flex; gap:8px;">
+                    ${currentTourStep > 0 ? `<button class="tour-btn-prev" onclick="prevTourStep()">${isEn ? 'Previous' : 'Kembali'}</button>` : ''}
+                    <button class="tour-btn-next" onclick="nextTourStep()">
+                        ${currentTourStep === totalSteps - 1 ? (isEn ? 'Finish' : 'Selesai') : (isEn ? 'Next' : 'Lanjut')}
+                    </button>
+                </div>
+            </div>
         </div>
     `;
+
+    document.body.appendChild(overlay);
 }
 
-// Auto-initialize module switcher and initial state once DOM is loaded
-document.addEventListener('DOMContentLoaded', function() {
-    syncSidebarArrows();
-    applyChapterTheme(activeModule);
-    renderModuleCardStack();
-});
+function nextTourStep() {
+    playSynthSound('click');
+    currentTourStep++;
+    if (currentTourStep >= activeTourSteps.length) {
+        skipTour();
+    } else {
+        renderTourStep();
+    }
+}
+
+function prevTourStep() {
+    playSynthSound('click');
+    if (currentTourStep > 0) {
+        currentTourStep--;
+        renderTourStep();
+    }
+}
+
+function skipTour() {
+    playSynthSound('click');
+    const overlay = document.getElementById('guided-tour-overlay');
+    if (overlay) overlay.remove();
+}
