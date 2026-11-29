@@ -10614,71 +10614,331 @@ function renderCASpecGravWorkspace() {
     calcCASpecGrav();
 }
 
+/* ==========================================================================
+   COARSE AGGREGATE MOISTURE CONTENT TEST (ASTM C70 / SNI 03-1971-1990)
+   ========================================================================== */
+const DEFAULT_CA_MOISTURE_SAMPLES = [
+    { name: 'Sampel I', w1: 250.0, w2: 2250.0, w4: 2210.0 },
+    { name: 'Sampel II', w1: 252.0, w2: 2255.0, w4: 2214.5 }
+];
+
+let caMoistureSamples = JSON.parse(JSON.stringify(DEFAULT_CA_MOISTURE_SAMPLES));
+
+function addCAMoistureSample() {
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+    if (caMoistureSamples.length >= 6) {
+        if (typeof showToast === 'function') {
+            showToast(isEn ? 'Maximum 6 samples allowed' : 'Jumlah sampel maksimum adalah 6', 'warning');
+        }
+        return;
+    }
+
+    const nextIdx = caMoistureSamples.length + 1;
+    const lastSample = caMoistureSamples[caMoistureSamples.length - 1];
+    caMoistureSamples.push({
+        name: isEn ? `Sample ${getRomanNumeral(nextIdx)}` : `Sampel ${getRomanNumeral(nextIdx)}`,
+        w1: lastSample ? Number((lastSample.w1 + 2.0).toFixed(1)) : 250.0,
+        w2: lastSample ? Number((lastSample.w2 + 5.0).toFixed(1)) : 2250.0,
+        w4: lastSample ? Number((lastSample.w4 + 4.5).toFixed(1)) : 2210.0
+    });
+
+    if (typeof playSynthSound === 'function') playSynthSound('click');
+    renderCAMoistureWorkspace();
+
+    if (typeof showToast === 'function') {
+        showToast(isEn ? `Sample ${getRomanNumeral(nextIdx)} added` : `Sampel ${getRomanNumeral(nextIdx)} berhasil ditambahkan`, 'success');
+    }
+}
+
+function removeCAMoistureSample() {
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+    if (caMoistureSamples.length <= 1) {
+        if (typeof showToast === 'function') {
+            showToast(isEn ? 'Minimum 1 sample required' : 'Jumlah sampel minimum adalah 1', 'warning');
+        }
+        return;
+    }
+
+    const removed = caMoistureSamples.pop();
+    if (typeof playSynthSound === 'function') playSynthSound('click');
+    renderCAMoistureWorkspace();
+
+    if (typeof showToast === 'function') {
+        showToast(isEn ? `${removed.name} removed` : `${removed.name} dihapus`, 'info');
+    }
+}
+
+function resetCAMoistureDefaults() {
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+    caMoistureSamples = JSON.parse(JSON.stringify(DEFAULT_CA_MOISTURE_SAMPLES));
+
+    if (typeof playSynthSound === 'function') playSynthSound('click');
+    renderCAMoistureWorkspace();
+
+    if (typeof showToast === 'function') {
+        showToast(isEn ? 'Reset to ASTM C70 / SNI standard lab data (Duplo)' : 'Data direset ke standar lab ASTM C70 / SNI (Duplo)', 'info');
+    }
+}
+
+function updateCAMoistureSampleValue(sampleIdx, paramKey, val) {
+    const parsed = parseFloat(val);
+    if (!isNaN(parsed) && caMoistureSamples[sampleIdx]) {
+        caMoistureSamples[sampleIdx][paramKey] = parsed;
+        const rowMap = { w1: 0, w2: 1, w4: 2 };
+        const rowIdx = rowMap[paramKey];
+        if (rowIdx !== undefined) {
+            const rowInputs = document.querySelectorAll('#ca-m-input-tbody tr');
+            if (rowInputs[rowIdx]) {
+                const inp = rowInputs[rowIdx].querySelectorAll('input')[sampleIdx];
+                if (inp && parseFloat(inp.value) !== parsed) {
+                    inp.value = parsed;
+                }
+            }
+        }
+    }
+    calcCAMoisture();
+}
+
+function renderCAMoistureWorkspace() {
+    if (!canvasView) return;
+    canvasView.classList.add('scroll-mode');
+
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+    const n = caMoistureSamples.length;
+    const isDuplo = (n === 2);
+
+    let sampleHeadersHTML = '';
+    caMoistureSamples.forEach((s, idx) => {
+        const sName = isEn ? `Sample ${getRomanNumeral(idx + 1)}` : (s.name || `Sampel ${getRomanNumeral(idx + 1)}`);
+        sampleHeadersHTML += `<th class="ca-sample-col-header">${sName}</th>`;
+    });
+
+    const inputRowsDef = [
+        {
+            no: 1,
+            label: isEn ? 'Tare Mass of Pan / Container' : 'Berat Talam (Wadah Benda Uji)',
+            symbol: 'W1AK',
+            unit: 'gram',
+            key: 'w1',
+            step: '0.1'
+        },
+        {
+            no: 2,
+            label: isEn ? 'Mass of Pan + Wet Coarse Specimen' : 'Berat Talam + Benda Uji Basah (Kerikil)',
+            symbol: 'W2AK',
+            unit: 'gram',
+            key: 'w2',
+            step: '0.1'
+        },
+        {
+            no: 3,
+            label: isEn ? 'Mass of Pan + Oven-Dry Specimen' : 'Berat Talam + Benda Uji Kering Oven',
+            symbol: 'W4AK',
+            unit: 'gram',
+            key: 'w4',
+            step: '0.1'
+        }
+    ];
+
+    let inputRowsHTML = '';
+    inputRowsDef.forEach(r => {
+        let cellsHTML = '';
+        caMoistureSamples.forEach((s, sIdx) => {
+            const val = s[r.key] !== undefined ? s[r.key] : 0;
+            let legacyAttrs = '';
+            if (sIdx === 0) {
+                if (r.key === 'w1') legacyAttrs = 'id="ca-m-w1"';
+                else if (r.key === 'w2') legacyAttrs = 'id="ca-m-w2"';
+                else if (r.key === 'w4') legacyAttrs = 'id="ca-m-w3" data-symbol="W4AK"';
+            }
+            cellsHTML += `
+                <td class="ca-sample-cell">
+                    <input type="number" class="ca-sample-input" ${legacyAttrs} value="${val}" step="${r.step}" oninput="updateCAMoistureSampleValue(${sIdx}, '${r.key}', this.value)">
+                </td>
+            `;
+        });
+
+        inputRowsHTML += `
+            <tr>
+                <td style="text-align:center; font-weight:700; color:var(--text-muted);">${r.no}</td>
+                <td style="font-weight:600;">${r.label}</td>
+                <td style="text-align:center;"><span class="formula-code">${r.symbol}</span></td>
+                <td style="text-align:center; font-family:var(--font-mono); color:var(--chapter-accent, #e05638);">${r.unit}</td>
+                ${cellsHTML}
+            </tr>
+        `;
+    });
+
+    canvasView.innerHTML = `
+        <div class="module-workspace-container">
+            <div class="module-header-banner">
+                <div>
+                    <div class="module-header-title">
+                        <span style="color:#e05638;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="6 11 16 4 26 9 27 21 17 28 6 23"></polygon></svg></span>
+                        ${isEn ? 'COARSE AGGREGATE MOISTURE CONTENT TEST' : 'UJI KADAR AIR ASLI AGREGAT KASAR (KERIKIL)'}
+                    </div>
+                    <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
+                        ${isEn 
+                            ? 'Oven-drying method (110 ± 5)°C to determine moisture content of coarse aggregate for batching plant water correction.' 
+                            : 'Pengukuran persentase kandungan air bebas pada kerikil untuk koreksi air pencampur beton batching plant.'}
+                    </div>
+                </div>
+                <span class="module-header-code" onclick="switchGuideTopic('coarse-aggregate')" title="${isEn ? 'Open Standard in Guide Module' : 'Buka Standar di Modul Panduan'}">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-right:4px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg> ASTM C70 / SNI 03-1971-1990
+                </span>
+            </div>
+
+            <!-- Dynamic Sample Controller Toolbar -->
+            <div class="sample-controller-toolbar">
+                <div class="sample-count-badge">
+                    <span>${isEn ? 'TEST SAMPLES:' : 'JUMLAH SAMPEL PENGUJIAN:'}</span>
+                    <span class="sample-count-pill" id="ca-m-sample-count-pill">
+                        ${n} ${isEn ? 'SAMPLES' : 'SAMPEL'} ${isDuplo ? '(DUPLO)' : ''}
+                    </span>
+                    <span style="font-size: 11px; color: var(--text-muted); font-weight: 500;">
+                        ${isDuplo ? (isEn ? '• Standard Duplo ASTM C70 / SNI 03-1971-1990' : '• Standar Uji Duplo ASTM C70 / SNI 03-1971-1990') : ''}
+                    </span>
+                </div>
+                <div class="sample-actions-group">
+                    <button class="btn-sample-action btn-add-sample" onclick="addCAMoistureSample()" ${n >= 6 ? 'disabled' : ''} title="${isEn ? 'Add Sample Column' : 'Tambah Kolom Sampel'}">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        ${isEn ? 'Add Sample' : 'Tambah Sampel'}
+                    </button>
+                    <button class="btn-sample-action btn-remove-sample" onclick="removeCAMoistureSample()" ${n <= 1 ? 'disabled' : ''} title="${isEn ? 'Remove Sample Column' : 'Kurangi Kolom Sampel'}">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        ${isEn ? 'Remove Sample' : 'Kurangi Sampel'}
+                    </button>
+                    <button class="btn-sample-action btn-reset-sample" onclick="resetCAMoistureDefaults()" title="${isEn ? 'Reset to Duplo Standards' : 'Kembali ke Standar Duplo'}">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                        ${isEn ? 'Reset Default' : 'Reset Standar'}
+                    </button>
+                </div>
+            </div>
+
+            <!-- Table 1: Lab Data Input Grid -->
+            <div class="testing-calc-card" style="width: 100%;">
+                <div class="testing-calc-header">
+                    <span>${isEn ? 'TABLE 1: LABORATORY RAW MEASUREMENT DATA' : 'TABEL 1: DATA PENGUKURAN LABORATORIUM (RAW LAB MEASUREMENTS)'}</span>
+                    <span class="telemetry-chip live-chip"><span class="dot-live"></span>OVEN DRYING GRID</span>
+                </div>
+                <div class="fa-table-scroll-wrap">
+                    <table class="ca-report-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px; text-align: center;">No</th>
+                                <th>${isEn ? 'Measurement Parameter' : 'Parameter Pengukuran Benda Uji'}</th>
+                                <th style="text-align: center;">${isEn ? 'Lab Symbol' : 'Notasi Lab'}</th>
+                                <th style="text-align: center;">${isEn ? 'Unit' : 'Satuan'}</th>
+                                ${sampleHeadersHTML}
+                            </tr>
+                        </thead>
+                        <tbody id="ca-m-input-tbody">
+                            ${inputRowsHTML}
+                        </tbody>
+                    </table>
+                </div>
+                <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+                    ${isEn 
+                        ? '*Specimen dried in oven at (110 ± 5)°C until reaching constant weight per ASTM C70 / SNI 03-1971-1990.' 
+                        : '*Benda uji dikeringkan pada oven (110 ± 5)°C hingga mencapai berat konstan sesuai ASTM C70 / SNI 03-1971-1990.'}
+                </div>
+            </div>
+
+            <!-- Table 2: Intermediate & Final Moisture Content Results Grid -->
+            <div class="testing-calc-card" style="width: 100%; margin-top: 14px;">
+                <div class="testing-calc-header">
+                    <span>${isEn ? 'TABLE 2: INTERMEDIATE & FINAL MOISTURE CONTENT RESULTS' : 'TABEL 2: HASIL PERHITUNGAN KADAR AIR (INTERMEDIATE & OUTPUT)'}</span>
+                    <span class="telemetry-chip" style="color:var(--accent-emerald);">AUTOMATED REAL-TIME</span>
+                </div>
+                <div class="fa-table-scroll-wrap">
+                    <table class="ca-report-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px; text-align: center;">No</th>
+                                <th>${isEn ? 'Calculation Parameter' : 'Parameter Hasil Perhitungan'}</th>
+                                <th>${isEn ? 'Formula / Calculation Notation' : 'Notasi &amp; Rumus Perhitungan'}</th>
+                                <th style="text-align: center;">${isEn ? 'Unit' : 'Satuan'}</th>
+                                ${sampleHeadersHTML}
+                                <th class="ca-avg-col-header">${isEn ? 'AVERAGE' : 'RATA-RATA'}</th>
+                                <th style="text-align: center;">${isEn ? 'Standard Reference' : 'Acuan Standar'}</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ca-m-output-tbody">
+                            <!-- Populated dynamically via calcCAMoisture -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="ca-m-result-box" style="display:none;"></div>
+            </div>
+
+            <!-- Card 3: Summary Metrics Grid -->
+            <div class="fa-summary-metrics-grid">
+                <div class="ca-metric-box">
+                    <span class="metric-title">${isEn ? 'Avg Wet Specimen (W3AK)' : 'Rata-rata Benda Uji Basah (W3AK)'}</span>
+                    <span class="metric-val" id="ca-m-card-metric-w3">-</span>
+                    <span class="metric-sub" id="ca-m-card-sub-w3">${isEn ? 'Initial Mass (≥ 2000 gr)' : 'Berat Contoh Awal Uji (≥ 2000 gr)'}</span>
+                </div>
+                <div class="ca-metric-box">
+                    <span class="metric-title">${isEn ? 'Avg Oven-Dry (W5AK)' : 'Rata-rata Kering Oven (W5AK)'}</span>
+                    <span class="metric-val" id="ca-m-card-metric-w5">-</span>
+                    <span class="metric-sub" id="ca-m-card-sub-w5">${isEn ? 'Dried at (110 ± 5)°C' : 'Suhu Oven (110 ± 5)°C'}</span>
+                </div>
+                <div class="ca-metric-box">
+                    <span class="metric-title">${isEn ? 'Avg Evaporated Water' : 'Air Menguap (W3AK - W5AK)'}</span>
+                    <span class="metric-val" id="ca-m-card-metric-water" style="color:#38bdf8;">-</span>
+                    <span class="metric-sub">${isEn ? 'Free Surface Water Loss' : 'Kandungan Air Bebas Permukaan'}</span>
+                </div>
+                <div class="ca-metric-box">
+                    <span class="metric-title">${isEn ? 'Average Moisture Content (w)' : 'Kadar Air Rata-rata (w)'}</span>
+                    <span class="metric-val" id="ca-m-card-metric-moisture">-</span>
+                    <span class="metric-sub" id="ca-m-card-sub-moisture">${isEn ? 'Target: 0.50% - 4.00%' : 'Rentang Standar: 0.50% - 4.00%'}</span>
+                </div>
+            </div>
+
+            <!-- Card 4: Technical Conclusion & ASTM C70 Evaluation -->
+            <div class="testing-calc-card" style="width: 100%; margin-top: 14px;" id="ca-m-conclusion-card">
+                <div class="testing-calc-header" style="flex-wrap: wrap; gap: 8px;">
+                    <span>${isEn ? 'SPECIFICATION EVALUATION & BATCHING PLANT WATER CORRECTION' : 'KESIMPULAN PENGUJIAN &amp; KOREKSI AIR PENCAMPUR BETON (ASTM C70)'}</span>
+                    <span class="telemetry-chip live-chip" id="ca-m-eval-status-badge">MEMENUHI SYARAT (ASTM C70: 0.5% - 4.0%)</span>
+                </div>
+                <div style="padding: 16px 20px;">
+                    <div id="ca-m-conclusion-text" style="font-size: 13px; line-height: 1.7; color: var(--text-pure); margin-bottom: 14px;">
+                        <!-- Dynamically populated via calcCAMoisture -->
+                    </div>
+
+                    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:10px 14px; background:rgba(8,16,36,0.6); border:1px solid var(--border-dim); border-radius:6px;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="color:#e05638;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></span>
+                            <span style="font-size:11.5px; color:var(--text-secondary);">
+                                ${isEn 
+                                    ? 'Detailed calculation methodologies, batching plant moisture compensations, and ASTM C70 standards are accessible in Testing Guides.' 
+                                    : 'Metode koreksi kadar air agregat kasar pada batching plant, rumus teknis, dan prosedur ASTM C70 / SNI 03-1971-1990 tersedia lengkap di Panduan Pengujian.'}
+                            </span>
+                        </div>
+                        <button class="btn-guide-jump" onclick="switchGuideTopic('coarse-aggregate')" style="padding:4px 12px; font-size:11px;">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-right:6px;"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 1 3-3h7z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                            ${isEn ? 'Open Testing Guides (Coarse Aggregate)' : 'Buka Modul Panduan (Agregat Kasar)'}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    calcCAMoisture();
+}
+
 function renderCoarseAggregateWorkspace(subViewId) {
     if (!canvasView || !panelView) return;
     canvasView.classList.add('scroll-mode');
 
-    let curSub = subViewId || 'ca-spec-grav';
+    let curSub = subViewId || currentSubModuleView['coarse-aggregate'] || 'ca-spec-grav';
+    currentSubModuleView['coarse-aggregate'] = curSub;
 
     if (curSub === 'ca-spec-grav') {
         renderCASpecGravWorkspace();
     } else if (curSub === 'ca-moisture') {
-        canvasView.innerHTML = `
-            <div class="module-workspace-container">
-                <div class="module-header-banner">
-                    <div>
-                        <div class="module-header-title">
-                            <span style="color:#e05638;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="6 11 16 4 26 9 27 21 17 28 6 23"></polygon></svg></span>
-                            UJI KADAR AIR ASLI AGREGAT KASAR (KERIKIL)
-                        </div>
-                        <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
-                            Pengukuran persentase kandungan air bebas pada kerikil untuk koreksi air pencampur beton batching plant.
-                        </div>
-                    </div>
-                    <span class="module-header-code" onclick="switchGuideTopic('coarse-aggregate')" title="Buka Standar di Modul Panduan"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-right:4px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg> SNI 03-1971-1990 / ASTM C566</span>
-                </div>
-                <div class="testing-calc-grid">
-                    <div class="testing-calc-card">
-                        <div class="testing-calc-header">
-                            <span>PARAMETER PENIMBANGAN OVEN (KERIKIL)</span>
-                            <span class="telemetry-chip live-chip"><span class="dot-live"></span>LAB INPUT</span>
-                        </div>
-                        <div class="testing-input-group">
-                            <label>Berat Wadah / Talam (W1)</label>
-                            <div class="testing-input-row">
-                                <input type="number" id="ca-m-w1" value="250.0" step="1" oninput="calcCAMoisture()">
-                                <span class="testing-input-unit">gram</span>
-                            </div>
-                        </div>
-                        <div class="testing-input-group">
-                            <label>Berat Wadah + Kerikil Basah (W2)</label>
-                            <div class="testing-input-row">
-                                <input type="number" id="ca-m-w2" value="2250.0" step="1" oninput="calcCAMoisture()">
-                                <span class="testing-input-unit">gram</span>
-                            </div>
-                        </div>
-                        <div class="testing-input-group">
-                            <label>Berat Wadah + Kerikil Kering Oven (W3)</label>
-                            <div class="testing-input-row">
-                                <input type="number" id="ca-m-w3" value="2210.0" step="1" oninput="calcCAMoisture()">
-                                <span class="testing-input-unit">gram</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="testing-calc-card">
-                        <div class="testing-calc-header">
-                            <span>HASIL KALKULASI KADAR AIR KERIKIL</span>
-                            <span class="telemetry-chip" style="color:var(--accent-emerald);">AUTOMATED</span>
-                        </div>
-                        <div class="testing-result-box" id="ca-m-result-box"></div>
-                        <div style="font-size: 11px; color: var(--text-muted); line-height: 1.45;">
-                            *Rumus SNI: w = [(W2 - W3) / (W3 - W1)] &times; 100%. Digunakan untuk koreksi takaran air pencampur beton.
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
-        calcCAMoisture();
+        renderCAMoistureWorkspace();
     } else if (curSub === 'ca-silt') {
         canvasView.innerHTML = `
             <div class="module-workspace-container">
@@ -11043,32 +11303,257 @@ function calcCASpecGrav() {
 }
 
 function calcCAMoisture() {
-    let w1 = parseFloat(document.getElementById('ca-m-w1')?.value) || 250.0;
-    let w2 = parseFloat(document.getElementById('ca-m-w2')?.value) || 2250.0;
-    let w3 = parseFloat(document.getElementById('ca-m-w3')?.value) || 2210.0;
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
 
-    let waterWeight = Math.max(0, w2 - w3);
-    let dryWeight = Math.max(1, w3 - w1);
-    let moisturePct = ((waterWeight / dryWeight) * 100).toFixed(2);
+    // Two-way sync: if legacy inputs exist on DOM, sync sample 0
+    const elW1 = document.getElementById('ca-m-w1');
+    const elW2 = document.getElementById('ca-m-w2');
+    const elW3 = document.getElementById('ca-m-w3');
+    if (caMoistureSamples && caMoistureSamples[0]) {
+        if (elW1 && !isNaN(parseFloat(elW1.value))) caMoistureSamples[0].w1 = parseFloat(elW1.value);
+        if (elW2 && !isNaN(parseFloat(elW2.value))) caMoistureSamples[0].w2 = parseFloat(elW2.value);
+        if (elW3 && !isNaN(parseFloat(elW3.value))) caMoistureSamples[0].w4 = parseFloat(elW3.value);
+    }
 
-    let resBox = document.getElementById('ca-m-result-box');
+    const n = caMoistureSamples.length;
+    if (n === 0) return;
+
+    // Calculate individual sample metrics
+    const sampleResults = caMoistureSamples.map(s => {
+        const w1 = Number(s.w1) || 0;
+        const w2 = Number(s.w2) || 0;
+        const w4 = Number(s.w4) || 0;
+
+        const w3 = Math.max(0, w2 - w1); // Berat benda uji basah (W3AK)
+        const w5 = Math.max(0, w4 - w1); // Berat benda uji kering oven (W5AK)
+        const water = Math.max(0, w3 - w5); // Massa air menguap (W3AK - W5AK)
+        const moisture = w5 > 0 ? ((water / w5) * 100) : 0; // ((W3AK - W5AK) / W5AK) * 100%
+
+        return { w1, w2, w4, w3, w5, water, moisture };
+    });
+
+    // Compute averages
+    const avgW1 = sampleResults.reduce((acc, c) => acc + c.w1, 0) / n;
+    const avgW2 = sampleResults.reduce((acc, c) => acc + c.w2, 0) / n;
+    const avgW4 = sampleResults.reduce((acc, c) => acc + c.w4, 0) / n;
+    const avgW3 = sampleResults.reduce((acc, c) => acc + c.w3, 0) / n;
+    const avgW5 = sampleResults.reduce((acc, c) => acc + c.w5, 0) / n;
+    const avgWater = sampleResults.reduce((acc, c) => acc + c.water, 0) / n;
+    const avgMoisture = sampleResults.reduce((acc, c) => acc + c.moisture, 0) / n;
+
+    // ASTM C70 Specification Range (0.50% - 4.00%)
+    const isNormalRange = (avgMoisture >= 0.50 && avgMoisture <= 4.00);
+    const isTooDry = (avgMoisture < 0.50);
+    const isTooWet = (avgMoisture > 4.00);
+
+    // Populate Table 2: Intermediate & Final Moisture Content Results Grid
+    const tbody = document.getElementById('ca-m-output-tbody');
+    if (tbody) {
+        let r1Cells = '', r2Cells = '', r3Cells = '', r4Cells = '';
+        sampleResults.forEach(r => {
+            r1Cells += `<td class="ca-sample-cell fa-val-mono">${r.w3.toFixed(2)}</td>`;
+            r2Cells += `<td class="ca-sample-cell fa-val-mono">${r.w5.toFixed(2)}</td>`;
+            r3Cells += `<td class="ca-sample-cell fa-val-mono">${r.water.toFixed(2)}</td>`;
+            const rPass = (r.moisture >= 0.50 && r.moisture <= 4.00);
+            r4Cells += `<td class="ca-sample-cell fa-val-mono ${rPass ? 'status-pass' : 'status-fail'}">${r.moisture.toFixed(2)}%</td>`;
+        });
+
+        tbody.innerHTML = `
+            <tr>
+                <td style="text-align:center; font-weight:700; color:var(--text-muted);">1</td>
+                <td style="font-weight:600;">${isEn ? 'Mass of Wet Specimen (W3AK)' : 'Berat Benda Uji Basah (W3AK)'}</td>
+                <td><span class="formula-code">W2AK - W1AK</span></td>
+                <td style="text-align:center; font-family:var(--font-mono); color:var(--chapter-accent, #e05638);">gram</td>
+                ${r1Cells}
+                <td class="ca-avg-col-cell">${avgW3.toFixed(2)}</td>
+                <td style="text-align:center; color:var(--text-secondary);">&ge; 2000 gr (ASTM C70)</td>
+            </tr>
+            <tr>
+                <td style="text-align:center; font-weight:700; color:var(--text-muted);">2</td>
+                <td style="font-weight:600;">${isEn ? 'Mass of Oven-Dry Specimen (W5AK)' : 'Berat Benda Uji Kering Oven (W5AK)'}</td>
+                <td><span class="formula-code">W4AK - W1AK</span></td>
+                <td style="text-align:center; font-family:var(--font-mono); color:var(--chapter-accent, #e05638);">gram</td>
+                ${r2Cells}
+                <td class="ca-avg-col-cell">${avgW5.toFixed(2)}</td>
+                <td style="text-align:center; color:var(--text-secondary);">${isEn ? 'Constant Weight' : 'Berat Kering Konstan'}</td>
+            </tr>
+            <tr>
+                <td style="text-align:center; font-weight:700; color:var(--text-muted);">3</td>
+                <td style="font-weight:600;">${isEn ? 'Mass of Evaporated Water' : 'Berat Air Menguap (Massa Air Bebas)'}</td>
+                <td><span class="formula-code">W3AK - W5AK</span></td>
+                <td style="text-align:center; font-family:var(--font-mono); color:var(--chapter-accent, #e05638);">gram</td>
+                ${r3Cells}
+                <td class="ca-avg-col-cell">${avgWater.toFixed(2)}</td>
+                <td style="text-align:center; color:var(--text-secondary);">${isEn ? 'Free Water Loss' : 'Massa Air Menguap'}</td>
+            </tr>
+            <tr>
+                <td style="text-align:center; font-weight:700; color:var(--text-muted);">4</td>
+                <td style="font-weight:600;">${isEn ? 'Moisture Content (w %)' : 'Kadar Air Agregat Kasar (w %)'}</td>
+                <td><span class="formula-code">((W3AK - W5AK) / W5AK) &times; 100%</span></td>
+                <td style="text-align:center; font-family:var(--font-mono); color:var(--chapter-accent, #e05638);">%</td>
+                ${r4Cells}
+                <td class="ca-avg-col-cell ${isNormalRange ? 'status-pass' : 'status-fail'}">${avgMoisture.toFixed(2)}%</td>
+                <td style="text-align:center; font-weight:700; color:var(--accent-emerald);">0.50% - 4.00%</td>
+            </tr>
+        `;
+    }
+
+    // Update Summary Metric Cards
+    const elCardW3 = document.getElementById('ca-m-card-metric-w3');
+    const elCardW5 = document.getElementById('ca-m-card-metric-w5');
+    const elCardWater = document.getElementById('ca-m-card-metric-water');
+    const elCardMoisture = document.getElementById('ca-m-card-metric-moisture');
+    const elCardSubMoisture = document.getElementById('ca-m-card-sub-moisture');
+
+    if (elCardW3) elCardW3.innerHTML = `${avgW3.toFixed(2)} <span style="font-size:12px; font-weight:600; color:var(--text-muted);">g</span>`;
+    if (elCardW5) elCardW5.innerHTML = `${avgW5.toFixed(2)} <span style="font-size:12px; font-weight:600; color:var(--text-muted);">g</span>`;
+    if (elCardWater) elCardWater.innerHTML = `${avgWater.toFixed(2)} <span style="font-size:12px; font-weight:600; color:var(--text-muted);">g</span>`;
+    if (elCardMoisture) {
+        elCardMoisture.textContent = `${avgMoisture.toFixed(2)}%`;
+        elCardMoisture.className = `metric-val ${isNormalRange ? 'status-pass' : 'status-fail'}`;
+    }
+    if (elCardSubMoisture) {
+        elCardSubMoisture.textContent = isNormalRange 
+            ? (isEn ? '✓ Normal Range (0.50% - 4.00%)' : '✓ Rentang Normal (0.50% - 4.00%)')
+            : (isTooDry 
+                ? (isEn ? '⚠️ Very Dry (< 0.50%)' : '⚠️ Terlalu Kering (< 0.50%)') 
+                : (isEn ? '⚠️ High Moisture (> 4.00%)' : '⚠️ Kelembapan Tinggi (> 4.00%)'));
+        elCardSubMoisture.className = `metric-sub ${isNormalRange ? 'status-pass' : 'status-fail'}`;
+    }
+
+    // Batching Plant Water Correction Calculations
+    const waterCorrKg = avgW5 > 0 ? (avgWater / (avgW5 / 1000)).toFixed(1) : '0.0';
+    const waterCorrM3 = avgW5 > 0 ? (avgWater / avgW5 * 1000).toFixed(1) : '0.0';
+
+    // Update Status Badge
+    const badgeEl = document.getElementById('ca-m-eval-status-badge');
+    if (badgeEl) {
+        if (isNormalRange) {
+            badgeEl.className = 'telemetry-chip live-chip';
+            badgeEl.style.color = 'var(--accent-emerald)';
+            badgeEl.textContent = isEn 
+                ? 'ASTM C70 COMPLIANT (0.50% - 4.00%)' 
+                : 'MEMENUHI SYARAT (ASTM C70: 0.5% - 4.0%)';
+        } else if (isTooDry) {
+            badgeEl.className = 'telemetry-chip';
+            badgeEl.style.color = '#f59e0b';
+            badgeEl.textContent = isEn 
+                ? 'OUT OF STANDARD RANGE (< 0.5% VERY DRY)' 
+                : 'DI LUAR RENTANG STANDAR (< 0.5% SANGAT KERING)';
+        } else {
+            badgeEl.className = 'telemetry-chip';
+            badgeEl.style.color = '#f43f5e';
+            badgeEl.textContent = isEn 
+                ? 'OUT OF STANDARD RANGE (> 4.0% VERY WET)' 
+                : 'DI LUAR RENTANG STANDAR (> 4.0% SANGAT BASAH)';
+        }
+    }
+
+    // Update Conclusion & Technical Batching Narrative
+    const concEl = document.getElementById('ca-m-conclusion-text');
+    if (concEl) {
+        if (isNormalRange) {
+            concEl.innerHTML = isEn ? `
+                <div style="margin-bottom:8px;">
+                    <strong style="color:var(--accent-emerald);">✓ Normal Working Moisture:</strong> The average coarse aggregate moisture content is 
+                    <strong style="font-family:var(--font-mono); color:var(--accent-emerald);">${avgMoisture.toFixed(2)}%</strong>, 
+                    conforming to the standard ASTM C70 / SNI 03-1971-1990 recommended range (<strong>0.50% &ndash; 4.00%</strong>). Coarse aggregate particles exhibit stable surface moisture suitable for structural concrete batching.
+                </div>
+                <div style="background:rgba(16, 185, 129, 0.08); border-left:3px solid var(--accent-emerald); padding:10px 14px; border-radius:4px; margin-top:8px;">
+                    <div style="font-weight:700; color:var(--accent-emerald); margin-bottom:4px;">Batching Plant Mixing Water Correction:</div>
+                    <div style="font-size:12px; color:var(--text-secondary); line-height:1.6;">
+                        • Subtract <strong style="font-family:var(--font-mono); color:var(--text-pure);">${waterCorrKg} kg (liters)</strong> water per 1,000 kg gravel in batch plant recipe.<br>
+                        • Deduct approximately <strong style="font-family:var(--font-mono); color:var(--text-pure);">${waterCorrM3} liters</strong> of water per m&sup3; of concrete (assuming 1,000 kg gravel/m&sup3;) to preserve target water-cement ratio (<span style="font-family:var(--font-mono);">w/c</span>) and compressive strength (<span style="font-family:var(--font-mono);">f'<sub>c</sub></span>).
+                    </div>
+                </div>
+            ` : `
+                <div style="margin-bottom:8px;">
+                    <strong style="color:var(--accent-emerald);">✓ Kondisi Kelembapan Normal:</strong> Hasil pengujian kadar air rata-rata kerikil adalah 
+                    <strong style="font-family:var(--font-mono); color:var(--accent-emerald);">${avgMoisture.toFixed(2)}%</strong>, 
+                    berada dalam rentang acuan standar ASTM C70 / SNI 03-1971-1990 (<strong>0.50% &ndash; 4.00%</strong>). Agregat kasar berada dalam kondisi stabil dan siap digunakan dalam perancangan campuran beton (mix design).
+                </div>
+                <div style="background:rgba(16, 185, 129, 0.08); border-left:3px solid var(--accent-emerald); padding:10px 14px; border-radius:4px; margin-top:8px;">
+                    <div style="font-weight:700; color:var(--accent-emerald); margin-bottom:4px;">Koreksi Air Pencampur Beton (Batching Plant):</div>
+                    <div style="font-size:12px; color:var(--text-secondary); line-height:1.6;">
+                        • Kurangi takaran air pencampur sebesar <strong style="font-family:var(--font-mono); color:var(--text-pure);">${waterCorrKg} liter (kg)</strong> per 1.000 kg kerikil pada resep batching plant.<br>
+                        • Untuk proporsi standar beton (~1.000 kg kerikil/m&sup3;), kurangi sekitar <strong style="font-family:var(--font-mono); color:var(--text-pure);">${waterCorrM3} liter air</strong> per m&sup3; adukan beton guna mempertahankan rasio air-semen (<span style="font-family:var(--font-mono);">fas</span>) dan mutu kuat tekan target (<span style="font-family:var(--font-mono);">f'<sub>c</sub></span>).
+                    </div>
+                </div>
+            `;
+        } else if (isTooDry) {
+            concEl.innerHTML = isEn ? `
+                <div style="margin-bottom:8px;">
+                    <strong style="color:#f59e0b;">⚠️ Dry Aggregate Warning:</strong> Average coarse aggregate moisture is 
+                    <strong style="font-family:var(--font-mono); color:#f59e0b;">${avgMoisture.toFixed(2)}%</strong> (&lt; 0.50%), falling below standard ASTM C70 range. Gravel is dry/air-dry approaching oven dryness.
+                </div>
+                <div style="background:rgba(245, 158, 11, 0.08); border-left:3px solid #f59e0b; padding:10px 14px; border-radius:4px; margin-top:8px;">
+                    <div style="font-weight:700; color:#f59e0b; margin-bottom:4px;">Technical Recommendations:</div>
+                    <div style="font-size:12px; color:var(--text-secondary); line-height:1.6;">
+                        • Dry coarse aggregate will absorb free mixing water inside the mixer drum, causing rapid slump loss and workability degradation.<br>
+                        • Recommendation: Pre-wet the gravel stockpile prior to batching or add compensating water (<strong style="font-family:var(--font-mono); color:var(--text-pure);">${((0.50 - avgMoisture) * 10).toFixed(1)} L/m&sup3;</strong>) in batching plant mixer to ensure complete cement hydration.
+                    </div>
+                </div>
+            ` : `
+                <div style="margin-bottom:8px;">
+                    <strong style="color:#f59e0b;">⚠️ Peringatan Agregat Terlalu Kering:</strong> Kadar air rata-rata kerikil adalah 
+                    <strong style="font-family:var(--font-mono); color:#f59e0b;">${avgMoisture.toFixed(2)}%</strong> (&lt; 0.50%), berada di bawah rentang acuan ASTM C70. Agregat dalam kondisi sangat kering/kering udara mendekati oven.
+                </div>
+                <div style="background:rgba(245, 158, 11, 0.08); border-left:3px solid #f59e0b; padding:10px 14px; border-radius:4px; margin-top:8px;">
+                    <div style="font-weight:700; color:#f59e0b; margin-bottom:4px;">Rekomendasi Tindakan Teknis:</div>
+                    <div style="font-size:12px; color:var(--text-secondary); line-height:1.6;">
+                        • Agregat kering akan menyerap air pencampur selama proses pengadukan beton, yang memicu penurunan drastis nilai slump (slump loss) dan kesulitan pemadatan.<br>
+                        • Tindakan: Lakukan pembasahan awal (pre-wetting / sprinkling) pada timbunan kerikil sebelum penimbangan atau berikan kompensasi penambahan air pengaduk sebesar <strong style="font-family:var(--font-mono); color:var(--text-pure);">${((0.50 - avgMoisture) * 10).toFixed(1)} liter/m&sup3;</strong> beton pada batching plant.
+                    </div>
+                </div>
+            `;
+        } else {
+            concEl.innerHTML = isEn ? `
+                <div style="margin-bottom:8px;">
+                    <strong style="color:#f43f5e;">⚠️ Excessive Moisture Warning:</strong> Average coarse aggregate moisture is 
+                    <strong style="font-family:var(--font-mono); color:#f43f5e;">${avgMoisture.toFixed(2)}%</strong> (&gt; 4.00%), exceeding the standard ASTM C70 threshold. Significant surface water detected due to rainfall or saturated stockpile storage.
+                </div>
+                <div style="background:rgba(244, 63, 94, 0.08); border-left:3px solid #f43f5e; padding:10px 14px; border-radius:4px; margin-top:8px;">
+                    <div style="font-weight:700; color:#f43f5e; margin-bottom:4px;">Technical Recommendations:</div>
+                    <div style="font-size:12px; color:var(--text-secondary); line-height:1.6;">
+                        • High free surface moisture will drastically increase effective w/c ratio if uncorrected, causing segregation, severe bleeding, and loss of 28-day compressive strength.<br>
+                        • Immediate action: Deduct <strong style="font-family:var(--font-mono); color:var(--text-pure);">${waterCorrKg} liters/kg</strong> coarse aggregate from batching mixing water or allow aggregate stockpile to drain gravity water before batching.
+                    </div>
+                </div>
+            ` : `
+                <div style="margin-bottom:8px;">
+                    <strong style="color:#f43f5e;">⚠️ Peringatan Kelembapan Berlebih:</strong> Kadar air rata-rata kerikil adalah 
+                    <strong style="font-family:var(--font-mono); color:#f43f5e;">${avgMoisture.toFixed(2)}%</strong> (&gt; 4.00%), melebihi batas standar normal ASTM C70. Kerikil mengandung air bebas permukaan sangat tinggi akibat curah hujan atau drainase timbunan yang kurang baik.
+                </div>
+                <div style="background:rgba(244, 63, 94, 0.08); border-left:3px solid #f43f5e; padding:10px 14px; border-radius:4px; margin-top:8px;">
+                    <div style="font-weight:700; color:#f43f5e; margin-bottom:4px;">Rekomendasi Tindakan Teknis:</div>
+                    <div style="font-size:12px; color:var(--text-secondary); line-height:1.6;">
+                        • Tingginya air bebas permukaan berisiko menaikkan rasio fas efektif secara liar, memicu segregasi, bleeding parah, dan penurunan signifikan kuat tekan beton 28 hari.<br>
+                        • Tindakan segera: Kurangi takaran air pencampur di batching plant sebesar <strong style="font-family:var(--font-mono); color:var(--text-pure);">${waterCorrKg} liter/kg</strong> kerikil secara tepat atau tiriskan timbunan kerikil sebelum mixing.
+                    </div>
+                </div>
+            `;
+        }
+    }
+
+    // Backward-compatible fallback for ca-m-result-box
+    const resBox = document.getElementById('ca-m-result-box');
     if (resBox) {
         resBox.innerHTML = `
             <div class="result-row">
                 <span class="result-label">Berat Air Kerikil (W2 - W3):</span>
-                <span class="result-val">${waterWeight.toFixed(1)} gram</span>
+                <span class="result-val">${avgWater.toFixed(1)} gram</span>
             </div>
             <div class="result-row">
                 <span class="result-label">Berat Kerikil Kering Oven (W3 - W1):</span>
-                <span class="result-val">${dryWeight.toFixed(1)} gram</span>
+                <span class="result-val">${avgW5.toFixed(1)} gram</span>
             </div>
             <div class="result-row">
                 <span class="result-label">Kadar Air Aktual Kerikil (w):</span>
-                <span class="result-val status-pass" style="font-size:14px; font-weight:800;">${moisturePct}%</span>
+                <span class="result-val ${isNormalRange ? 'status-pass' : 'status-fail'}" style="font-size:14px; font-weight:800;">${avgMoisture.toFixed(2)}%</span>
             </div>
             <div class="result-row" style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border-dim);">
                 <span class="result-label">Koreksi Batching Plant:</span>
-                <span class="result-val status-pass">Koreksi air = ${(waterWeight / (dryWeight / 1000)).toFixed(1)} gram/kg kerikil</span>
+                <span class="result-val status-pass">Koreksi air = ${waterCorrKg} gram/kg kerikil</span>
             </div>
         `;
     }
