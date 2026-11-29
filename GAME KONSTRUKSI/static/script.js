@@ -11601,69 +11601,7 @@ function renderCoarseAggregateWorkspace(subViewId) {
     } else if (curSub === 'ca-gradation') {
         renderCAGradationWorkspace();
     } else if (curSub === 'ca-abrasion') {
-        canvasView.innerHTML = `
-            <div class="module-workspace-container">
-                <div class="module-header-banner">
-                    <div>
-                        <div class="module-header-title">
-                            <span style="color:#e05638;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></span>
-                            UJI KEAUSAN AGREGAT DENGAN MESIN LOS ANGELES (LA ABRASION)
-                        </div>
-                        <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
-                            Pengujian degradasi mekanis bola baja (500 putaran) untuk ketahanan aus beton struktural (maks. 40%).
-                        </div>
-                    </div>
-                    <span class="module-header-code" onclick="switchGuideTopic('coarse-aggregate')" title="Buka Standar di Modul Panduan"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-right:4px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg> SNI 2417:2008 / ASTM C131</span>
-                </div>
-                <div class="testing-calc-grid">
-                    <div class="testing-calc-card">
-                        <div class="testing-calc-header">
-                            <span>PARAMETER PENGUJIAN DRUM LOS ANGELES</span>
-                            <span class="telemetry-chip live-chip"><span class="dot-live"></span>LAB INPUT</span>
-                        </div>
-                        <div class="testing-input-group">
-                            <label>Berat Benda Uji Semula (M1)</label>
-                            <div class="testing-input-row">
-                                <input type="number" id="ca-la-m1" value="5000" step="10" oninput="calcCAAbrasion()">
-                                <span class="testing-input-unit">gram</span>
-                            </div>
-                        </div>
-                        <div class="testing-input-group">
-                            <label>Jumlah Putaran Drum Mesin LA</label>
-                            <div class="testing-input-row">
-                                <input type="number" id="ca-la-rev" value="500" step="50" readonly style="opacity:0.8;">
-                                <span class="testing-input-unit">Putaran</span>
-                            </div>
-                        </div>
-                        <div class="testing-input-group">
-                            <label>Jumlah Bola Baja Pemukul (Grading A)</label>
-                            <div class="testing-input-row">
-                                <input type="number" id="ca-la-balls" value="12" readonly style="opacity:0.8;">
-                                <span class="testing-input-unit">Bola Baja</span>
-                            </div>
-                        </div>
-                        <div class="testing-input-group">
-                            <label>Berat Tertahan Saringan No. 12 (1.7 mm) Setelah Pengujian (M2)</label>
-                            <div class="testing-input-row">
-                                <input type="number" id="ca-la-m2" value="3840" step="5" oninput="calcCAAbrasion()">
-                                <span class="testing-input-unit">gram</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="testing-calc-card">
-                        <div class="testing-calc-header">
-                            <span>HASIL EVALUASI TINGKAT KEAUSAN</span>
-                            <span class="telemetry-chip" style="color:var(--accent-emerald);">AUTOMATED</span>
-                        </div>
-                        <div class="testing-result-box" id="ca-la-result-box"></div>
-                        <div style="font-size: 11px; color: var(--text-muted); line-height: 1.45;">
-                            *Batas SNI 2417: Keausan &le; 40% untuk beton mutu struktural, dan &le; 50% untuk lapis pondasi perkerasan jalan.
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
-        calcCAAbrasion();
+        renderCAAbrasionWorkspace();
     }
 
     // Right Panel SNI/ASTM Reference Guide
@@ -13294,24 +13232,460 @@ function resetCASieveDefault() {
     resetCAGradationDefault();
 }
 
+/* ==========================================================================
+   COARSE AGGREGATE LOS ANGELES ABRASION TEST (SNI 2417:2008 / ASTM C131)
+   ========================================================================== */
+const DEFAULT_CA_ABRASION_SAMPLES = [
+    { name: 'Sampel I', aak: 5000.0, bak: 3840.0 },
+    { name: 'Sampel II', aak: 5000.0, bak: 3815.0 }
+];
+
+let caAbrasionSamples = JSON.parse(JSON.stringify(DEFAULT_CA_ABRASION_SAMPLES));
+
+function addCAAbrasionSample() {
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+    if (caAbrasionSamples.length >= 6) {
+        if (typeof showToast === 'function') {
+            showToast(isEn ? 'Maximum 6 samples allowed' : 'Jumlah sampel maksimum adalah 6', 'warning');
+        }
+        return;
+    }
+
+    const nextIdx = caAbrasionSamples.length + 1;
+    const lastSample = caAbrasionSamples[caAbrasionSamples.length - 1];
+    caAbrasionSamples.push({
+        name: isEn ? `Sample ${getRomanNumeral(nextIdx)}` : `Sampel ${getRomanNumeral(nextIdx)}`,
+        aak: lastSample ? Number(lastSample.aak.toFixed(1)) : 5000.0,
+        bak: lastSample ? Number((lastSample.bak - 15.0).toFixed(1)) : 3825.0
+    });
+
+    if (typeof playSynthSound === 'function') playSynthSound('click');
+    renderCAAbrasionWorkspace();
+
+    if (typeof showToast === 'function') {
+        showToast(isEn ? `Sample ${getRomanNumeral(nextIdx)} added` : `Sampel ${getRomanNumeral(nextIdx)} berhasil ditambahkan`, 'success');
+    }
+}
+
+function removeCAAbrasionSample() {
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+    if (caAbrasionSamples.length <= 1) {
+        if (typeof showToast === 'function') {
+            showToast(isEn ? 'Minimum 1 sample required' : 'Jumlah sampel minimum adalah 1', 'warning');
+        }
+        return;
+    }
+
+    const removed = caAbrasionSamples.pop();
+    if (typeof playSynthSound === 'function') playSynthSound('click');
+    renderCAAbrasionWorkspace();
+
+    if (typeof showToast === 'function') {
+        showToast(isEn ? `${removed.name} removed` : `${removed.name} dihapus`, 'info');
+    }
+}
+
+function resetCAAbrasionDefaults() {
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+    caAbrasionSamples = JSON.parse(JSON.stringify(DEFAULT_CA_ABRASION_SAMPLES));
+
+    if (typeof playSynthSound === 'function') playSynthSound('click');
+    renderCAAbrasionWorkspace();
+
+    if (typeof showToast === 'function') {
+        showToast(isEn ? 'Reset to SNI 2417:2008 standard lab data (Duplo)' : 'Data direset ke standar lab SNI 2417:2008 (Duplo)', 'info');
+    }
+}
+
+function updateCAAbrasionSampleValue(sampleIdx, paramKey, val) {
+    const parsed = parseFloat(val);
+    if (!isNaN(parsed) && caAbrasionSamples[sampleIdx]) {
+        caAbrasionSamples[sampleIdx][paramKey] = parsed;
+        const rowMap = { aak: 0, bak: 1 };
+        const rowIdx = rowMap[paramKey];
+        if (rowIdx !== undefined) {
+            const rowInputs = document.querySelectorAll('#ca-abrasion-input-tbody tr');
+            if (rowInputs[rowIdx]) {
+                const inp = rowInputs[rowIdx].querySelectorAll('input')[sampleIdx];
+                if (inp && parseFloat(inp.value) !== parsed) {
+                    inp.value = parsed;
+                }
+            }
+        }
+    }
+    calcCAAbrasion();
+}
+
+function renderCAAbrasionWorkspace() {
+    if (!canvasView) return;
+    canvasView.classList.add('scroll-mode');
+
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+    const n = caAbrasionSamples.length;
+    const isDuplo = (n === 2);
+
+    let sampleHeadersHTML = '';
+    caAbrasionSamples.forEach((s, idx) => {
+        const sName = isEn ? `Sample ${getRomanNumeral(idx + 1)}` : (s.name || `Sampel ${getRomanNumeral(idx + 1)}`);
+        sampleHeadersHTML += `<th class="ca-sample-col-header">${sName}</th>`;
+    });
+
+    const inputRowsDef = [
+        {
+            no: 1,
+            label: isEn ? 'Initial Specimen Mass Before Testing' : 'Berat Benda Uji Semula (Sebelum Pengujian)',
+            symbol: 'AAK',
+            unit: 'gram',
+            key: 'aak',
+            step: '1.0'
+        },
+        {
+            no: 2,
+            label: isEn ? 'Specimen Mass Retained on Sieve No. 12 (1.70 mm)' : 'Berat Benda Uji Tertahan Saringan No. 12 (1,70 mm)',
+            symbol: 'BAK',
+            unit: 'gram',
+            key: 'bak',
+            step: '1.0'
+        }
+    ];
+
+    let inputRowsHTML = '';
+    inputRowsDef.forEach(r => {
+        let cellsHTML = '';
+        caAbrasionSamples.forEach((s, sIdx) => {
+            const val = s[r.key] !== undefined ? s[r.key] : 0;
+            let legacyAttrs = '';
+            if (sIdx === 0) {
+                if (r.key === 'aak') legacyAttrs = 'id="ca-la-m1"';
+                else if (r.key === 'bak') legacyAttrs = 'id="ca-la-m2"';
+            }
+            cellsHTML += `
+                <td class="ca-sample-cell">
+                    <input type="number" class="ca-sample-input" ${legacyAttrs} value="${val}" step="${r.step}" oninput="updateCAAbrasionSampleValue(${sIdx}, '${r.key}', this.value)">
+                </td>
+            `;
+        });
+
+        inputRowsHTML += `
+            <tr>
+                <td style="text-align:center; font-weight:700; color:var(--text-muted);">${r.no}</td>
+                <td style="font-weight:600;">${r.label}</td>
+                <td style="text-align:center;"><span class="formula-code">${r.symbol}</span></td>
+                <td style="text-align:center; font-family:var(--font-mono); color:var(--chapter-accent, #e05638);">${r.unit}</td>
+                ${cellsHTML}
+            </tr>
+        `;
+    });
+
+    canvasView.innerHTML = `
+        <div class="module-workspace-container">
+            <!-- Header Banner -->
+            <div class="module-header-banner">
+                <div>
+                    <div class="module-header-title">
+                        <span style="color:#e05638;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></span>
+                        ${isEn ? 'COARSE AGGREGATE LOS ANGELES ABRASION TEST' : 'UJI KEAUSAN AGREGAT DENGAN MESIN LOS ANGELES (LA ABRASION)'}
+                    </div>
+                    <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
+                        ${isEn 
+                            ? 'Mechanical degradation testing using steel spheres (500 revolutions) to evaluate wear resistance of coarse aggregate (max. 40%).' 
+                            : 'Pengujian degradasi mekanis bola baja (500 putaran) untuk ketahanan aus beton struktural &amp; perkerasan jalan (maks. 40%).'}
+                    </div>
+                </div>
+                <span class="module-header-code" onclick="switchGuideTopic('coarse-aggregate')" title="${isEn ? 'Open Standard in Guide Module' : 'Buka Standar di Modul Panduan'}">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-right:4px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg> SNI 2417:2008 / ASTM C131
+                </span>
+            </div>
+
+            <!-- Dynamic Sample Controller Toolbar -->
+            <div class="sample-controller-toolbar">
+                <div class="sample-count-badge">
+                    <span>${isEn ? 'TEST SAMPLES:' : 'JUMLAH SAMPEL PENGUJIAN:'}</span>
+                    <span class="sample-count-pill" id="ca-abrasion-sample-count-pill">
+                        ${n} ${isEn ? 'SAMPLES' : 'SAMPEL'} ${isDuplo ? '(DUPLO)' : ''}
+                    </span>
+                    <span style="font-size: 11px; color: var(--text-muted); font-weight: 500;">
+                        ${isDuplo ? (isEn ? '• Standard Duplo SNI 2417:2008 / ASTM C131' : '• Standar Uji Duplo SNI 2417:2008 / ASTM C131') : ''}
+                    </span>
+                </div>
+                <div class="sample-actions-group">
+                    <button class="btn-sample-action btn-add-sample" onclick="addCAAbrasionSample()" ${n >= 6 ? 'disabled' : ''} title="${isEn ? 'Add Sample Column' : 'Tambah Kolom Sampel'}">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        ${isEn ? 'Add Sample' : 'Tambah Sampel'}
+                    </button>
+                    <button class="btn-sample-action btn-remove-sample" onclick="removeCAAbrasionSample()" ${n <= 1 ? 'disabled' : ''} title="${isEn ? 'Remove Sample Column' : 'Kurangi Kolom Sampel'}">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        ${isEn ? 'Remove Sample' : 'Kurangi Sampel'}
+                    </button>
+                    <button class="btn-sample-action btn-reset-sample" onclick="resetCAAbrasionDefaults()" title="${isEn ? 'Reset to Duplo Standards' : 'Kembali ke Standar Duplo'}">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                        ${isEn ? 'Reset Default' : 'Reset Standar'}
+                    </button>
+                </div>
+            </div>
+
+            <!-- Table 1: Lab Data Input Grid -->
+            <div class="testing-calc-card" style="width: 100%;">
+                <div class="testing-calc-header">
+                    <span>${isEn ? 'TABLE 1: LABORATORY RAW MEASUREMENT DATA' : 'TABEL 1: DATA PENGUKURAN LABORATORIUM (RAW LAB MEASUREMENTS)'}</span>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span class="telemetry-chip live-chip"><span class="dot-live"></span>LOS ANGELES DRUM</span>
+                        <span class="telemetry-chip" style="color:var(--text-secondary); font-size:10.5px;">500 PUTARAN (GRADING A)</span>
+                    </div>
+                </div>
+                <div class="fa-table-scroll-wrap">
+                    <table class="ca-report-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px; text-align: center;">No</th>
+                                <th>${isEn ? 'Measurement Parameter' : 'Parameter Pengukuran Benda Uji'}</th>
+                                <th style="text-align: center;">${isEn ? 'Lab Symbol' : 'Notasi Lab'}</th>
+                                <th style="text-align: center;">${isEn ? 'Unit' : 'Satuan'}</th>
+                                ${sampleHeadersHTML}
+                            </tr>
+                        </thead>
+                        <tbody id="ca-abrasion-input-tbody">
+                            ${inputRowsHTML}
+                        </tbody>
+                    </table>
+                </div>
+                <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+                    ${isEn 
+                        ? '*Drum Los Angeles rotated for 500 revolutions at 30–33 rpm with 12 abrasive steel charges (total charge weight 5000 ± 25 g). Washed over No. 12 sieve (1.70 mm) per SNI 2417:2008 / ASTM C131.' 
+                        : '*Drum mesin Los Angeles diputar sebanyak 500 putaran (kecepatan 30–33 rpm) dengan 12 bola baja pemukul (berat 5000 ± 25 gram, Grading A). Benda uji dicuci di atas saringan No. 12 (1,70 mm) sesuai SNI 2417:2008 / ASTM C131.'}
+                </div>
+            </div>
+
+            <!-- Table 2: Intermediate & Final Abrasion Calculation Results -->
+            <div class="testing-calc-card" style="width: 100%; margin-top: 14px;">
+                <div class="testing-calc-header">
+                    <span>${isEn ? 'TABLE 2: ABRASION CALCULATION RESULTS' : 'TABEL 2: HASIL PERHITUNGAN KEAUSAN AGREGAT (INTERMEDIATE &amp; OUTPUT)'}</span>
+                    <span class="telemetry-chip" style="color:var(--accent-emerald);">AUTOMATED REAL-TIME</span>
+                </div>
+                <div class="fa-table-scroll-wrap">
+                    <table class="ca-report-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px; text-align: center;">No</th>
+                                <th>${isEn ? 'Calculation Parameter' : 'Parameter Hasil Perhitungan'}</th>
+                                <th>${isEn ? 'Formula / Calculation Notation' : 'Notasi &amp; Rumus Perhitungan'}</th>
+                                <th style="text-align: center;">${isEn ? 'Unit' : 'Satuan'}</th>
+                                ${sampleHeadersHTML}
+                                <th class="ca-avg-col-header">${isEn ? 'AVERAGE' : 'RATA-RATA'}</th>
+                                <th style="text-align: center;">${isEn ? 'Standard Reference' : 'Acuan Standar'}</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ca-abrasion-output-tbody">
+                            <!-- Populated dynamically via calcCAAbrasion -->
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Legacy hidden result box for backward compatibility -->
+                <div id="ca-la-result-box" style="display:none;"></div>
+            </div>
+
+            <!-- Card 3: Summary Metrics Grid -->
+            <div class="fa-summary-metrics-grid">
+                <div class="ca-metric-box">
+                    <span class="metric-title">${isEn ? 'Avg Initial Specimen Mass (AAK)' : 'Rata-rata Berat Semula (AAK)'}</span>
+                    <span class="metric-val" id="ca-abrasion-card-metric-aak">-</span>
+                    <span class="metric-sub">${isEn ? 'Standard Test Mass (5000 gr)' : 'Massa Benda Uji Uji (5000 gr)'}</span>
+                </div>
+                <div class="ca-metric-box">
+                    <span class="metric-title">${isEn ? 'Avg Retained on No. 12 (BAK)' : 'Rata-rata Tertahan #12 (BAK)'}</span>
+                    <span class="metric-val" id="ca-abrasion-card-metric-bak">-</span>
+                    <span class="metric-sub">${isEn ? 'Retained Sieve #12 (1.70 mm)' : 'Tertahan Saringan No. 12 (1,70 mm)'}</span>
+                </div>
+                <div class="ca-metric-box">
+                    <span class="metric-title">${isEn ? 'Avg Abrasion Mass Loss' : 'Rata-rata Berat Aus (Loss)'}</span>
+                    <span class="metric-val" id="ca-abrasion-card-metric-loss" style="color:#38bdf8;">-</span>
+                    <span class="metric-sub">${isEn ? 'Passes Sieve No. 12 (< 1.70 mm)' : 'Lolos Ayakan No. 12 (< 1,70 mm)'}</span>
+                </div>
+                <div class="ca-metric-box">
+                    <span class="metric-title">${isEn ? 'Average LA Abrasion Loss (% Wear)' : 'Nilai Keausan Rata-rata (Abrasi LA)'}</span>
+                    <span class="metric-val" id="ca-abrasion-card-metric-wear">-</span>
+                    <span class="metric-sub" id="ca-abrasion-card-sub-wear">${isEn ? 'Max Allowable: ≤ 40.00%' : 'Batas Maksimum SNI: ≤ 40.00%'}</span>
+                </div>
+            </div>
+
+            <!-- Card 4: Technical Conclusion & SNI 2417:2008 Evaluation -->
+            <div class="testing-calc-card" style="width: 100%; margin-top: 14px;" id="ca-abrasion-conclusion-card">
+                <div class="testing-calc-header" style="flex-wrap: wrap; gap: 8px;">
+                    <span>${isEn ? 'SPECIFICATION EVALUATION & WEAR RESISTANCE CONCLUSION' : 'KESIMPULAN PENGUJIAN &amp; EVALUASI KETAHANAN AUS (SNI 2417:2008)'}</span>
+                    <span class="telemetry-chip live-chip" id="ca-la-eval-status-badge">MEMENUHI SYARAT (SNI 2417:2008 <= 40%)</span>
+                </div>
+                <div style="padding: 16px 20px;">
+                    <div id="ca-la-conclusion-text" style="font-size: 13px; line-height: 1.7; color: var(--text-pure); margin-bottom: 14px;">
+                        <!-- Dynamically populated via calcCAAbrasion -->
+                    </div>
+
+                    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:10px 14px; background:rgba(8,16,36,0.6); border:1px solid var(--border-dim); border-radius:6px;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="color:#e05638;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></span>
+                            <span style="font-size:11.5px; color:var(--text-secondary);">
+                                ${isEn 
+                                    ? 'Detailed LA abrasion procedures, grading gradations (A to G), and structural thresholds per SNI 2417:2008 / ASTM C131 are available in Testing Guides.' 
+                                    : 'Prosedur pengujian drum LA, klasifikasi gradasi fraksi (A s.d. G), dan batas aus struktural SNI 2417:2008 / ASTM C131 tersedia lengkap di Panduan Pengujian.'}
+                            </span>
+                        </div>
+                        <button class="btn-guide-jump" onclick="switchGuideTopic('coarse-aggregate')" style="padding:4px 12px; font-size:11px;">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-right:6px;"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 1 3-3h7z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                            ${isEn ? 'Open Testing Guides (Coarse Aggregate)' : 'Buka Modul Panduan (Agregat Kasar)'}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    calcCAAbrasion();
+}
+
 function calcCAAbrasion() {
-    let m1 = parseFloat(document.getElementById('ca-la-m1')?.value) || 5000;
-    let m2 = parseFloat(document.getElementById('ca-la-m2')?.value) || 3840;
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+    const n = caAbrasionSamples.length;
+    if (n === 0) return;
 
-    let lossWeight = Math.max(0, m1 - m2);
-    let lossPct = m1 > 0 ? ((lossWeight / m1) * 100).toFixed(2) : '0.00';
-    let isPass = parseFloat(lossPct) <= 40.0;
+    let sumAak = 0;
+    let sumBak = 0;
+    let sumLoss = 0;
+    let sumLossPct = 0;
 
-    let resBox = document.getElementById('ca-la-result-box');
+    let sampleLossList = [];
+    let sampleLossPctList = [];
+
+    caAbrasionSamples.forEach(s => {
+        const A = parseFloat(s.aak) || 0;
+        const B = parseFloat(s.bak) || 0;
+        const loss = Math.max(0, A - B);
+        const lossPct = A > 0 ? ((loss / A) * 100) : 0;
+
+        sumAak += A;
+        sumBak += B;
+        sumLoss += loss;
+        sumLossPct += lossPct;
+
+        sampleLossList.push(loss);
+        sampleLossPctList.push(lossPct);
+    });
+
+    const avgAak = sumAak / n;
+    const avgBak = sumBak / n;
+    const avgLoss = sumLoss / n;
+    const avgLossPct = sumLossPct / n;
+
+    // SNI 2417:2008 Specification check: Max 40.0%
+    const isOverallPass = (avgLossPct <= 40.00);
+
+    // Populate Table 2 Output
+    const tbody = document.getElementById('ca-abrasion-output-tbody');
+    if (tbody) {
+        let row1Cells = '';
+        let row2Cells = '';
+
+        sampleLossList.forEach(val => {
+            row1Cells += `<td class="ca-sample-cell" style="text-align:center; font-family:var(--font-mono); font-weight:600;">${val.toFixed(1)}</td>`;
+        });
+
+        sampleLossPctList.forEach(val => {
+            const pass = val <= 40.00;
+            row2Cells += `<td class="ca-sample-cell" style="text-align:center; font-family:var(--font-mono); font-weight:700; color:${pass ? 'var(--accent-emerald)' : '#ef4444'};">${val.toFixed(2)}%</td>`;
+        });
+
+        tbody.innerHTML = `
+            <tr>
+                <td style="text-align:center; font-weight:700; color:var(--text-muted);">1</td>
+                <td style="font-weight:600;">${isEn ? 'Abrasion Loss Mass (Passing No. 12 Sieve)' : 'Berat Butir Aus Lolos Saringan No. 12 (Massa Aus)'}</td>
+                <td><span class="formula-code">AAK - BAK</span></td>
+                <td style="text-align:center; font-family:var(--font-mono); color:var(--chapter-accent, #e05638);">gram</td>
+                ${row1Cells}
+                <td class="ca-avg-cell" style="text-align:center; font-family:var(--font-mono); font-weight:800; color:var(--text-pure);">${avgLoss.toFixed(1)}</td>
+                <td style="text-align:center; font-size:11px; color:var(--text-muted);">${isEn ? 'Mass Difference' : 'Selisih Massa'}</td>
+            </tr>
+            <tr style="background: rgba(14, 25, 52, 0.5);">
+                <td style="text-align:center; font-weight:700; color:var(--text-muted);">2</td>
+                <td style="font-weight:700; color:var(--text-pure);">${isEn ? 'Los Angeles Abrasion / Wear Value' : 'Derajat Keausan Agregat Kasar (Nilai Abrasi LA)'}</td>
+                <td><span class="formula-code">((AAK - BAK) / AAK) &times; 100%</span></td>
+                <td style="text-align:center; font-family:var(--font-mono); color:var(--chapter-accent, #e05638);">%</td>
+                ${row2Cells}
+                <td class="ca-avg-cell" style="text-align:center; font-family:var(--font-mono); font-weight:800; font-size:13px; color:${isOverallPass ? 'var(--accent-emerald)' : '#ef4444'};">${avgLossPct.toFixed(2)}%</td>
+                <td style="text-align:center; font-size:11.5px; font-weight:700; color:${isOverallPass ? 'var(--accent-emerald)' : '#ef4444'};">SNI 2417 &le; 40.0%</td>
+            </tr>
+        `;
+    }
+
+    // Update Summary Metric Cards
+    const metricAak = document.getElementById('ca-abrasion-card-metric-aak');
+    const metricBak = document.getElementById('ca-abrasion-card-metric-bak');
+    const metricLoss = document.getElementById('ca-abrasion-card-metric-loss');
+    const metricWear = document.getElementById('ca-abrasion-card-metric-wear');
+
+    if (metricAak) metricAak.textContent = `${avgAak.toFixed(1)} g`;
+    if (metricBak) metricBak.textContent = `${avgBak.toFixed(1)} g`;
+    if (metricLoss) metricLoss.textContent = `${avgLoss.toFixed(1)} g`;
+    if (metricWear) {
+        metricWear.textContent = `${avgLossPct.toFixed(2)}%`;
+        metricWear.style.color = isOverallPass ? 'var(--accent-emerald)' : '#ef4444';
+    }
+
+    // Update Evaluation Badge
+    const badgeEl = document.getElementById('ca-la-eval-status-badge');
+    if (badgeEl) {
+        if (isOverallPass) {
+            badgeEl.className = 'telemetry-chip live-chip';
+            badgeEl.textContent = isEn ? 'MEMENUHI SYARAT (SNI 2417:2008 <= 40%)' : 'MEMENUHI SYARAT (SNI 2417:2008 <= 40%)';
+            badgeEl.style.color = '';
+        } else {
+            badgeEl.className = 'telemetry-chip';
+            badgeEl.textContent = isEn ? 'TIDAK MEMENUHI SYARAT (> 40%)' : 'TIDAK MEMENUHI SYARAT (> 40%)';
+            badgeEl.style.color = '#ef4444';
+        }
+    }
+
+    // Update Technical Conclusion Text
+    const conclusionEl = document.getElementById('ca-la-conclusion-text');
+    if (conclusionEl) {
+        if (isEn) {
+            conclusionEl.innerHTML = isOverallPass ? `
+                Based on Los Angeles abrasion test results per <strong>SNI 2417:2008 / ASTM C131</strong>, 
+                the average coarse aggregate wear is <strong style="color:var(--accent-emerald); font-size:14px;">${avgLossPct.toFixed(2)}%</strong>. 
+                This result <strong style="color:var(--accent-emerald);">MEETS SPECIFICATION REQUIREMENTS</strong> for coarse aggregate 
+                in structural concrete (&le; 40.0%) and road base pavement courses. The aggregate exhibits high mechanical durability 
+                and toughness against impact fragmentation and abrasive breakdown.
+            ` : `
+                Based on Los Angeles abrasion test results per <strong>SNI 2417:2008 / ASTM C131</strong>, 
+                the average coarse aggregate wear is <strong style="color:#ef4444; font-size:14px;">${avgLossPct.toFixed(2)}%</strong>. 
+                This result <strong style="color:#ef4444;">EXCEEDS MAXIMUM ALLOWABLE LIMITS</strong> (&le; 40.0%). 
+                The tested material is mechanically brittle or excessively soft, posing risks of surface pop-outs, 
+                paste unbonding, and reduction in structural concrete compressive strength.
+            `;
+        } else {
+            conclusionEl.innerHTML = isOverallPass ? `
+                Berdasarkan hasil pengujian keausan agregat kasar menggunakan mesin Los Angeles sesuai <strong>SNI 2417:2008 / ASTM C131</strong>, 
+                diperoleh nilai keausan rata-rata sebesar <strong style="color:var(--accent-emerald); font-size:14px;">${avgLossPct.toFixed(2)}%</strong>. 
+                Nilai ini <strong style="color:var(--accent-emerald);">MEMENUHI PERSYARATAN</strong> batas maksimum keausan agregat kasar untuk 
+                campuran beton struktural (&le; 40.0%) maupun lapis pondasi perkerasan jalan. Agregat memiliki ketahanan mekanis, kekerasan, 
+                dan ketangguhan yang baik terhadap gesekan serta beban benturan (impact).
+            ` : `
+                Berdasarkan hasil pengujian keausan agregat kasar menggunakan mesin Los Angeles sesuai <strong>SNI 2417:2008 / ASTM C131</strong>, 
+                diperoleh nilai keausan rata-rata sebesar <strong style="color:#ef4444; font-size:14px;">${avgLossPct.toFixed(2)}%</strong>. 
+                Nilai ini <strong style="color:#ef4444;">TIDAK MEMENUHI PERSYARATAN</strong> karena melampaui batas maksimum spesifikasi SNI 2417:2008 (&le; 40.0%). 
+                Agregat tergolong getas atau lunak (mudah hancur), sehingga tidak direkomendasikan untuk beton struktural mutu tinggi tanpa perbaikan sumber material.
+            `;
+        }
+    }
+
+    // Legacy result box update for backward compatibility
+    const resBox = document.getElementById('ca-la-result-box');
     if (resBox) {
         resBox.innerHTML = `
             <div class="result-row">
                 <span class="result-label">Berat Butir Aus Lolos #12 (M1 - M2):</span>
-                <span class="result-val">${lossWeight} gram</span>
+                <span class="result-val">${avgLoss.toFixed(1)} gram</span>
             </div>
             <div class="result-row">
                 <span class="result-label">Nilai Keausan Los Angeles:</span>
-                <span class="result-val ${isPass ? 'status-pass' : 'status-fail'}" style="font-size:14px; font-weight:800;">${lossPct}%</span>
+                <span class="result-val ${isOverallPass ? 'status-pass' : 'status-fail'}" style="font-size:14px; font-weight:800;">${avgLossPct.toFixed(2)}%</span>
             </div>
             <div class="result-row">
                 <span class="result-label">Batas Maksimum SNI 2417:</span>
@@ -13319,7 +13693,7 @@ function calcCAAbrasion() {
             </div>
             <div class="result-row" style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border-dim);">
                 <span class="result-label">Status Ketahanan Aus:</span>
-                <span class="result-val ${isPass ? 'status-pass' : 'status-fail'}">${isPass ? '✓ MEMENUHI PERSYARATAN KEAUSAN' : '✗ BATU MUDAH PECAH / AUS'}</span>
+                <span class="result-val ${isOverallPass ? 'status-pass' : 'status-fail'}">${isOverallPass ? '✓ MEMENUHI PERSYARATAN KEAUSAN' : '✗ BATU MUDAH PECAH / AUS'}</span>
             </div>
         `;
     }
