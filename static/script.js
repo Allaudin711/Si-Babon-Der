@@ -11232,6 +11232,357 @@ function renderCASiltWorkspace() {
     calcCASilt();
 }
 
+/* ==========================================================================
+   COARSE AGGREGATE BULK DENSITY & VOID CONTENT (SNI 03-1973-2008 / ASTM C29)
+   ========================================================================== */
+const DEFAULT_CA_UNIT_WEIGHT_SAMPLES = [
+    { name: 'Sampel I', vak: 0.0100, aak: 4.20, bak: 19.85, swak: 1.50, sak: 2.65, cak: 18.60, wak: 998.0 },
+    { name: 'Sampel II', vak: 0.0100, aak: 4.20, bak: 19.80, swak: 1.50, sak: 2.65, cak: 18.55, wak: 998.0 }
+];
+
+let caUnitWeightSamples = JSON.parse(JSON.stringify(DEFAULT_CA_UNIT_WEIGHT_SAMPLES));
+
+function addCAUnitWeightSample() {
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+    if (caUnitWeightSamples.length >= 6) {
+        if (typeof showToast === 'function') {
+            showToast(isEn ? 'Maximum 6 samples allowed' : 'Jumlah sampel maksimum adalah 6', 'warning');
+        }
+        return;
+    }
+
+    const nextIdx = caUnitWeightSamples.length + 1;
+    const lastSample = caUnitWeightSamples[caUnitWeightSamples.length - 1];
+    caUnitWeightSamples.push({
+        name: isEn ? `Sample ${getRomanNumeral(nextIdx)}` : `Sampel ${getRomanNumeral(nextIdx)}`,
+        vak: lastSample ? lastSample.vak : 0.0100,
+        aak: lastSample ? lastSample.aak : 4.20,
+        bak: lastSample ? Number((lastSample.bak - 0.05).toFixed(2)) : 19.80,
+        swak: lastSample ? lastSample.swak : 1.50,
+        sak: lastSample ? lastSample.sak : 2.65,
+        cak: lastSample ? Number((lastSample.cak - 0.05).toFixed(2)) : 18.55,
+        wak: lastSample ? lastSample.wak : 998.0
+    });
+
+    if (typeof playSynthSound === 'function') playSynthSound('click');
+    renderCAUnitWeightWorkspace();
+
+    if (typeof showToast === 'function') {
+        showToast(isEn ? `Sample ${getRomanNumeral(nextIdx)} added` : `Sampel ${getRomanNumeral(nextIdx)} berhasil ditambahkan`, 'success');
+    }
+}
+
+function removeCAUnitWeightSample() {
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+    if (caUnitWeightSamples.length <= 1) {
+        if (typeof showToast === 'function') {
+            showToast(isEn ? 'Minimum 1 sample required' : 'Jumlah sampel minimum adalah 1', 'warning');
+        }
+        return;
+    }
+
+    const removed = caUnitWeightSamples.pop();
+    if (typeof playSynthSound === 'function') playSynthSound('click');
+    renderCAUnitWeightWorkspace();
+
+    if (typeof showToast === 'function') {
+        showToast(isEn ? `${removed.name} removed` : `${removed.name} dihapus`, 'info');
+    }
+}
+
+function resetCAUnitWeightDefaults() {
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+    caUnitWeightSamples = JSON.parse(JSON.stringify(DEFAULT_CA_UNIT_WEIGHT_SAMPLES));
+
+    if (typeof playSynthSound === 'function') playSynthSound('click');
+    renderCAUnitWeightWorkspace();
+
+    if (typeof showToast === 'function') {
+        showToast(isEn ? 'Reset to SNI 03-1973-2008 standard lab data (Duplo)' : 'Data direset ke standar lab SNI 03-1973-2008 (Duplo)', 'info');
+    }
+}
+
+function updateCAUnitWeightSampleValue(sampleIdx, paramKey, val) {
+    const parsed = parseFloat(val);
+    if (!isNaN(parsed) && caUnitWeightSamples[sampleIdx]) {
+        caUnitWeightSamples[sampleIdx][paramKey] = parsed;
+        const rowMap = { vak: 0, aak: 1, bak: 2, swak: 3, sak: 4, cak: 5, wak: 6 };
+        const rowIdx = rowMap[paramKey];
+        if (rowIdx !== undefined) {
+            const rowInputs = document.querySelectorAll('#ca-uw-input-tbody tr');
+            if (rowInputs[rowIdx]) {
+                const inp = rowInputs[rowIdx].querySelectorAll('input')[sampleIdx];
+                if (inp && parseFloat(inp.value) !== parsed) {
+                    inp.value = parsed;
+                }
+            }
+        }
+    }
+    calcCAUnitWeight();
+}
+
+function renderCAUnitWeightWorkspace() {
+    if (!canvasView) return;
+    canvasView.classList.add('scroll-mode');
+
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+    const n = caUnitWeightSamples.length;
+    const isDuplo = (n === 2);
+
+    let sampleHeadersHTML = '';
+    caUnitWeightSamples.forEach((s, idx) => {
+        const sName = isEn ? `Sample ${getRomanNumeral(idx + 1)}` : (s.name || `Sampel ${getRomanNumeral(idx + 1)}`);
+        sampleHeadersHTML += `<th class="ca-sample-col-header">${sName}</th>`;
+    });
+
+    const inputRowsDef = [
+        {
+            no: 1,
+            label: isEn ? 'Cylinder Measure Volume (VAK)' : 'Volume Lubang Silinder (VAK)',
+            symbol: 'VAK',
+            unit: 'm³',
+            key: 'vak',
+            step: '0.0001'
+        },
+        {
+            no: 2,
+            label: isEn ? 'Empty Cylinder Measure Mass (AAK)' : 'Berat Silinder Kosong (AAK)',
+            symbol: 'AAK',
+            unit: 'kg',
+            key: 'aak',
+            step: '0.01'
+        },
+        {
+            no: 3,
+            label: isEn ? 'Compacted Dry Gravel + Cylinder Mass (BAK)' : 'Berat Agregat Padat Kering + Silinder (BAK)',
+            symbol: 'BAK',
+            unit: 'kg',
+            key: 'bak',
+            step: '0.01'
+        },
+        {
+            no: 4,
+            label: isEn ? 'Water Absorption of Coarse Aggregate (SwAK)' : 'Serapan Air Agregat Kasar (SwAK)',
+            symbol: 'SwAK',
+            unit: '%',
+            key: 'swak',
+            step: '0.01'
+        },
+        {
+            no: 5,
+            label: isEn ? 'SSD Specific Gravity (SAK / Ss)' : 'Berat Jenis SSD (SAK / Ss)',
+            symbol: 'SAK (Ss)',
+            unit: '-',
+            key: 'sak',
+            step: '0.01'
+        },
+        {
+            no: 6,
+            label: isEn ? 'Loose Dry Gravel + Cylinder Mass (CAK)' : 'Berat Agregat Gembur Kering + Silinder (CAK)',
+            symbol: 'CAK',
+            unit: 'kg',
+            key: 'cak',
+            step: '0.01'
+        },
+        {
+            no: 7,
+            label: isEn ? 'Water Density at Test Temperature (WAK)' : 'Kerapatan Air Suhu Uji (WAK)',
+            symbol: 'WAK',
+            unit: 'kg/m³',
+            key: 'wak',
+            step: '1.0'
+        }
+    ];
+
+    let inputRowsHTML = '';
+    inputRowsDef.forEach(r => {
+        let cellsHTML = '';
+        caUnitWeightSamples.forEach((s, sIdx) => {
+            const val = s[r.key] !== undefined ? s[r.key] : 0;
+            let legacyAttrs = '';
+            if (sIdx === 0) {
+                if (r.key === 'vak') legacyAttrs = 'id="ca-uw-vak"';
+                else if (r.key === 'aak') legacyAttrs = 'id="ca-uw-wempty"';
+                else if (r.key === 'bak') legacyAttrs = 'id="ca-uw-wfull"';
+                else if (r.key === 'sak') legacyAttrs = 'id="ca-uw-gssd"';
+            }
+            cellsHTML += `
+                <td class="ca-sample-cell">
+                    <input type="number" class="ca-sample-input" ${legacyAttrs} value="${val}" step="${r.step}" oninput="updateCAUnitWeightSampleValue(${sIdx}, '${r.key}', this.value)">
+                </td>
+            `;
+        });
+
+        inputRowsHTML += `
+            <tr>
+                <td style="text-align:center; font-weight:700; color:var(--text-muted);">${r.no}</td>
+                <td style="font-weight:600;">${r.label}</td>
+                <td style="text-align:center;"><span class="formula-code">${r.symbol}</span></td>
+                <td style="text-align:center; font-family:var(--font-mono); color:var(--chapter-accent, #e05638);">${r.unit}</td>
+                ${cellsHTML}
+            </tr>
+        `;
+    });
+
+    canvasView.innerHTML = `
+        <div class="module-workspace-container">
+            <div class="module-header-banner">
+                <div>
+                    <div class="module-header-title">
+                        <span style="color:#e05638;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg></span>
+                        ${isEn ? 'COARSE AGGREGATE BULK DENSITY & VOID CONTENT TEST' : 'UJI BOBOT ISI DAN RONGGA UDARA AGREGAT KASAR'}
+                    </div>
+                    <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
+                        ${isEn 
+                            ? 'Compacted and loose bulk density, SSD unit weight, and inter-particle air void content per SNI 03-1973-2008 / ASTM C29.' 
+                            : 'Pengukuran bobot isi padat (rodding), bobot isi gembur, berat isi SSD, serta persentase rongga udara antar-butir kerikil/batu pecah.'}
+                    </div>
+                </div>
+                <span class="module-header-code" onclick="switchGuideTopic('coarse-aggregate')" title="${isEn ? 'Open Standard in Guide Module' : 'Buka Standar di Modul Panduan'}">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-right:4px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg> SNI 03-1973-2008 / ASTM C29
+                </span>
+            </div>
+
+            <!-- Dynamic Sample Controller Toolbar -->
+            <div class="sample-controller-toolbar">
+                <div class="sample-count-badge">
+                    <span>${isEn ? 'TEST SAMPLES:' : 'JUMLAH SAMPEL PENGUJIAN:'}</span>
+                    <span class="sample-count-pill" id="ca-uw-sample-count-pill">
+                        ${n} ${isEn ? 'SAMPLES' : 'SAMPEL'} ${isDuplo ? '(DUPLO)' : ''}
+                    </span>
+                    <span style="font-size: 11px; color: var(--text-muted); font-weight: 500;">
+                        ${isDuplo ? (isEn ? '• Standard Duplo SNI 03-1973-2008 / ASTM C29' : '• Standar Uji Duplo SNI 03-1973-2008 / ASTM C29') : ''}
+                    </span>
+                </div>
+                <div class="sample-actions-group">
+                    <button class="btn-sample-action btn-add-sample" onclick="addCAUnitWeightSample()" ${n >= 6 ? 'disabled' : ''} title="${isEn ? 'Add Sample Column' : 'Tambah Kolom Sampel'}">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        ${isEn ? 'Add Sample' : 'Tambah Sampel'}
+                    </button>
+                    <button class="btn-sample-action btn-remove-sample" onclick="removeCAUnitWeightSample()" ${n <= 1 ? 'disabled' : ''} title="${isEn ? 'Remove Sample Column' : 'Kurangi Kolom Sampel'}">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        ${isEn ? 'Remove Sample' : 'Kurangi Sampel'}
+                    </button>
+                    <button class="btn-sample-action btn-reset-sample" onclick="resetCAUnitWeightDefaults()" title="${isEn ? 'Reset to Duplo Standards' : 'Kembali ke Standar Duplo'}">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                        ${isEn ? 'Reset Default' : 'Reset Standar'}
+                    </button>
+                </div>
+            </div>
+
+            <!-- Table 1: Lab Data Input Grid -->
+            <div class="testing-calc-card" style="width: 100%;">
+                <div class="testing-calc-header">
+                    <span>${isEn ? 'TABLE 1: LABORATORY RAW MEASUREMENT DATA' : 'TABEL 1: DATA PENGUKURAN LABORATORIUM (RAW LAB MEASUREMENTS)'}</span>
+                    <span class="telemetry-chip live-chip"><span class="dot-live"></span>CYLINDER MEASURE GRID</span>
+                </div>
+                <div class="fa-table-scroll-wrap">
+                    <table class="ca-report-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px; text-align: center;">No</th>
+                                <th>${isEn ? 'Measurement Parameter' : 'Parameter Pengukuran Benda Uji'}</th>
+                                <th style="text-align: center;">${isEn ? 'Lab Symbol' : 'Notasi Lab'}</th>
+                                <th style="text-align: center;">${isEn ? 'Unit' : 'Satuan'}</th>
+                                ${sampleHeadersHTML}
+                            </tr>
+                        </thead>
+                        <tbody id="ca-uw-input-tbody">
+                            ${inputRowsHTML}
+                        </tbody>
+                    </table>
+                </div>
+                <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+                    ${isEn 
+                        ? '*Cylinder measure calibrated with water per ASTM C29 / SNI 03-1973-2008. Compaction performed with standard rodding rod (25 strokes per 3 layers).' 
+                        : '*Bejana ukur dikalibrasi dengan air sesuai SNI 03-1973-2008 / ASTM C29. Pemadatan dilakukan dengan batang penusuk standar (25 kali tusukan per 3 lapis).'}
+                </div>
+            </div>
+
+            <!-- Table 2: Intermediate & Final Output Grid -->
+            <div class="testing-calc-card" style="width: 100%; margin-top: 14px;">
+                <div class="testing-calc-header">
+                    <span>${isEn ? 'TABLE 2: BULK DENSITY & VOID CONTENT CALCULATION RESULTS' : 'TABEL 2: HASIL PERHITUNGAN BOBOT ISI &amp; RONGGA UDARA (INTERMEDIATE &amp; OUTPUT)'}</span>
+                    <span class="telemetry-chip" style="color:var(--accent-emerald);">AUTOMATED REAL-TIME</span>
+                </div>
+                <div class="fa-table-scroll-wrap">
+                    <table class="ca-report-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px; text-align: center;">No</th>
+                                <th>${isEn ? 'Calculation Parameter' : 'Parameter Hasil Perhitungan'}</th>
+                                <th>${isEn ? 'Formula / Calculation Notation' : 'Notasi &amp; Rumus Perhitungan'}</th>
+                                <th style="text-align: center;">${isEn ? 'Unit' : 'Satuan'}</th>
+                                ${sampleHeadersHTML}
+                                <th class="ca-avg-col-header">${isEn ? 'AVERAGE' : 'RATA-RATA'}</th>
+                                <th style="text-align: center;">${isEn ? 'Standard Reference' : 'Acuan Standar'}</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ca-uw-output-tbody">
+                            <!-- Populated dynamically via calcCAUnitWeight -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="ca-uw-result-box" style="display:none;"></div>
+            </div>
+
+            <!-- Card 3: Summary Metrics Grid -->
+            <div class="fa-summary-metrics-grid">
+                <div class="ca-metric-box">
+                    <span class="metric-title">${isEn ? 'Avg Compacted Density (MAK)' : 'Rata-rata Bobot Isi Padat (MAK)'}</span>
+                    <span class="metric-val" id="ca-uw-card-metric-mak">-</span>
+                    <span class="metric-sub" id="ca-uw-card-sub-mak">${isEn ? 'Target: 400 - 1900 kg/m³' : 'Standar: 400 - 1900 kg/m³'}</span>
+                </div>
+                <div class="ca-metric-box">
+                    <span class="metric-title">${isEn ? 'Avg Loose Density (MgemburAK)' : 'Rata-rata Bobot Isi Gembur'}</span>
+                    <span class="metric-val" id="ca-uw-card-metric-mgembur">-</span>
+                    <span class="metric-sub">${isEn ? 'Loose Condition (Shovel Drop)' : 'Kondisi Lepas / Tanpa Tusukan'}</span>
+                </div>
+                <div class="ca-metric-box">
+                    <span class="metric-title">${isEn ? 'Avg SSD Density (MSSDAK)' : 'Rata-rata Bobot Isi SSD'}</span>
+                    <span class="metric-val" id="ca-uw-card-metric-mssd" style="color:#38bdf8;">-</span>
+                    <span class="metric-sub">${isEn ? 'Saturated Surface-Dry' : 'Kondisi Jenuh Kering Permukaan'}</span>
+                </div>
+                <div class="ca-metric-box">
+                    <span class="metric-title">${isEn ? 'Average Air Voids (%)' : 'Rata-rata Rongga Udara (%)'}</span>
+                    <span class="metric-val" id="ca-uw-card-metric-voids">-</span>
+                    <span class="metric-sub" id="ca-uw-card-sub-voids">${isEn ? 'Standard: 30.00% - 45.00%' : 'Batas Standar: 30.00% - 45.00%'}</span>
+                </div>
+            </div>
+
+            <!-- Card 4: Technical Conclusion & SNI 03-1973-2008 Evaluation -->
+            <div class="testing-calc-card" style="width: 100%; margin-top: 14px;" id="ca-uw-conclusion-card">
+                <div class="testing-calc-header" style="flex-wrap: wrap; gap: 8px;">
+                    <span>${isEn ? 'SPECIFICATION EVALUATION & CONCRETE SUITABILITY CONCLUSION' : 'KESIMPULAN PENGUJIAN &amp; EVALUASI MUTU AGREGAT KASAR (SNI 03-1973-2008)'}</span>
+                    <span class="telemetry-chip live-chip" id="ca-uw-eval-status-badge">MEMENUHI SYARAT (SNI 03-1973-2008 / ASTM C29)</span>
+                </div>
+                <div style="padding: 16px 20px;">
+                    <div id="ca-uw-conclusion-text" style="font-size: 13px; line-height: 1.7; color: var(--text-pure); margin-bottom: 14px;">
+                        <!-- Dynamically populated via calcCAUnitWeight -->
+                    </div>
+
+                    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:10px 14px; background:rgba(8,16,36,0.6); border:1px solid var(--border-dim); border-radius:6px;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="color:#e05638;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></span>
+                            <span style="font-size:11.5px; color:var(--text-secondary);">
+                                ${isEn 
+                                    ? 'Detailed cylinder volume calibration, rodding procedures, and ASTM C29 / SNI 03-1973 standards are accessible in Testing Guides.' 
+                                    : 'Metode kalibrasi volume silinder bejana ukur, pemadatan rodding, dan standar SNI 03-1973-2008 / ASTM C29 tersedia lengkap di Panduan Pengujian.'}
+                            </span>
+                        </div>
+                        <button class="btn-guide-jump" onclick="switchGuideTopic('coarse-aggregate')" style="padding:4px 12px; font-size:11px;">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-right:6px;"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 1 3-3h7z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                            ${isEn ? 'Open Testing Guides (Coarse Aggregate)' : 'Buka Modul Panduan (Agregat Kasar)'}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    calcCAUnitWeight();
+}
+
 function renderCoarseAggregateWorkspace(subViewId) {
     if (!canvasView || !panelView) return;
     canvasView.classList.add('scroll-mode');
@@ -11246,69 +11597,7 @@ function renderCoarseAggregateWorkspace(subViewId) {
     } else if (curSub === 'ca-silt') {
         renderCASiltWorkspace();
     } else if (curSub === 'ca-unit-weight') {
-        canvasView.innerHTML = `
-            <div class="module-workspace-container">
-                <div class="module-header-banner">
-                    <div>
-                        <div class="module-header-title">
-                            <span style="color:#e05638;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg></span>
-                            BOBOT ISI DAN RONGGA UDARA AGREGAT KASAR
-                        </div>
-                        <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
-                            Pengukuran berat volume kondisi padat (rodding) serta persentase rongga antar-butiran batu pecah/kerikil.
-                        </div>
-                    </div>
-                    <span class="module-header-code" onclick="switchGuideTopic('coarse-aggregate')" title="Buka Standar di Modul Panduan"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-right:4px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg> SNI 03-4804-1998 / ASTM C29</span>
-                </div>
-                <div class="testing-calc-grid">
-                    <div class="testing-calc-card">
-                        <div class="testing-calc-header">
-                            <span>PARAMETER BEJANA UKUR KALIBRASI (10 LITER)</span>
-                            <span class="telemetry-chip live-chip"><span class="dot-live"></span>LAB INPUT</span>
-                        </div>
-                        <div class="testing-input-group">
-                            <label>Volume Bejana Ukur (V)</label>
-                            <div class="testing-input-row">
-                                <input type="number" id="ca-uw-vol" value="10.0" step="0.1" oninput="calcCAUnitWeight()">
-                                <span class="testing-input-unit">Liter</span>
-                            </div>
-                        </div>
-                        <div class="testing-input-group">
-                            <label>Berat Bejana Kosong (Wb)</label>
-                            <div class="testing-input-row">
-                                <input type="number" id="ca-uw-wempty" value="4.2" step="0.1" oninput="calcCAUnitWeight()">
-                                <span class="testing-input-unit">kg</span>
-                            </div>
-                        </div>
-                        <div class="testing-input-group">
-                            <label>Berat Bejana + Kerikil Padat / Rodding (Wp)</label>
-                            <div class="testing-input-row">
-                                <input type="number" id="ca-uw-wfull" value="19.8" step="0.1" oninput="calcCAUnitWeight()">
-                                <span class="testing-input-unit">kg</span>
-                            </div>
-                        </div>
-                        <div class="testing-input-group">
-                            <label>Berat Jenis SSD Kerikil (Gssd)</label>
-                            <div class="testing-input-row">
-                                <input type="number" id="ca-uw-gssd" value="2.65" step="0.01" oninput="calcCAUnitWeight()">
-                                <span class="testing-input-unit">gr/cm&sup3;</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="testing-calc-card">
-                        <div class="testing-calc-header">
-                            <span>HASIL BOBOT ISI &amp; RONGGA UDARA</span>
-                            <span class="telemetry-chip" style="color:var(--accent-emerald);">AUTOMATED</span>
-                        </div>
-                        <div class="testing-result-box" id="ca-uw-result-box"></div>
-                        <div style="font-size: 11px; color: var(--text-muted); line-height: 1.45;">
-                            *Standar SNI 03-4804: Bobot isi padat kerikil normal berkisar antara 1400 - 1700 kg/m&sup3;.
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
-        calcCAUnitWeight();
+        renderCAUnitWeightWorkspace();
     } else if (curSub === 'ca-gradation') {
         canvasView.innerHTML = `
             <div class="module-workspace-container">
@@ -12007,34 +12296,240 @@ function calcCASilt() {
 }
 
 function calcCAUnitWeight() {
-    let volL = parseFloat(document.getElementById('ca-uw-vol')?.value) || 10.0;
-    let wb = parseFloat(document.getElementById('ca-uw-wempty')?.value) || 4.2;
-    let wp = parseFloat(document.getElementById('ca-uw-wfull')?.value) || 19.8;
-    let gssd = parseFloat(document.getElementById('ca-uw-gssd')?.value) || 2.65;
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
 
-    let netWeight = Math.max(0, wp - wb);
-    let volM3 = volL / 1000.0;
-    let unitWeight = volM3 > 0 ? (netWeight / volM3).toFixed(1) : '0.0';
-    let voidsPct = gssd > 0 ? ((1 - (parseFloat(unitWeight) / (gssd * 1000))) * 100).toFixed(2) : '0.00';
+    // Two-way sync: if legacy inputs exist on DOM, sync sample 0
+    const elVak = document.getElementById('ca-uw-vak');
+    const elVol = document.getElementById('ca-uw-vol');
+    const elWempty = document.getElementById('ca-uw-wempty');
+    const elWfull = document.getElementById('ca-uw-wfull');
+    const elGssd = document.getElementById('ca-uw-gssd');
 
-    let resBox = document.getElementById('ca-uw-result-box');
+    if (caUnitWeightSamples && caUnitWeightSamples[0]) {
+        if (elVak && !isNaN(parseFloat(elVak.value))) {
+            caUnitWeightSamples[0].vak = parseFloat(elVak.value);
+        } else if (elVol && !isNaN(parseFloat(elVol.value))) {
+            caUnitWeightSamples[0].vak = parseFloat(elVol.value) / 1000.0;
+        }
+        if (elWempty && !isNaN(parseFloat(elWempty.value))) caUnitWeightSamples[0].aak = parseFloat(elWempty.value);
+        if (elWfull && !isNaN(parseFloat(elWfull.value))) caUnitWeightSamples[0].bak = parseFloat(elWfull.value);
+        if (elGssd && !isNaN(parseFloat(elGssd.value))) caUnitWeightSamples[0].sak = parseFloat(elGssd.value);
+    }
+
+    const n = caUnitWeightSamples.length;
+    if (n === 0) return;
+
+    // Calculate individual sample metrics
+    const sampleResults = caUnitWeightSamples.map(s => {
+        const vak = Number(s.vak) || 0.0100;
+        const aak = Number(s.aak) || 0;
+        const bak = Number(s.bak) || 0;
+        const swak = Number(s.swak) || 0;
+        const sak = Number(s.sak) || 0;
+        const cak = Number(s.cak) || 0;
+        const wak = Number(s.wak) || 998.0;
+
+        const mak = vak > 0 ? ((bak - aak) / vak) : 0; // Compacted bulk density (kg/m³)
+        const mgembur = vak > 0 ? ((cak - aak) / vak) : 0; // Loose bulk density (kg/m³)
+        const mssd = mak * (1 + (swak / 100)); // SSD bulk density (kg/m³)
+        const theoDensity = sak * wak;
+        const voids = theoDensity > 0 ? (((theoDensity - mak) / theoDensity) * 100) : 0; // Air voids (%)
+
+        return { vak, aak, bak, swak, sak, cak, wak, mak, mgembur, mssd, voids };
+    });
+
+    // Compute averages
+    const avgMak = sampleResults.reduce((acc, c) => acc + c.mak, 0) / n;
+    const avgMgembur = sampleResults.reduce((acc, c) => acc + c.mgembur, 0) / n;
+    const avgMssd = sampleResults.reduce((acc, c) => acc + c.mssd, 0) / n;
+    const avgVoids = sampleResults.reduce((acc, c) => acc + c.voids, 0) / n;
+
+    // SNI 03-1973-2008 & ASTM C29 Standards:
+    // Allowable bulk density: 0.4 - 1.9 g/cm³ (400 - 1900 kg/m³)
+    // Allowable air voids: 30% - 45%
+    const isMakPass = (avgMak >= 400.0 && avgMak <= 1900.0);
+    const isMgemburPass = (avgMgembur >= 400.0 && avgMgembur <= 1900.0);
+    const isVoidsPass = (avgVoids >= 30.0 && avgVoids <= 45.0);
+    const isOverallPass = (isMakPass && isVoidsPass);
+
+    // Populate Table 2: Intermediate & Final Bulk Density and Void Content Results Grid
+    const tbody = document.getElementById('ca-uw-output-tbody');
+    if (tbody) {
+        let r1Cells = '', r2Cells = '', r3Cells = '', r4Cells = '';
+        sampleResults.forEach(r => {
+            const rMakPass = (r.mak >= 400.0 && r.mak <= 1900.0);
+            r1Cells += `<td class="ca-sample-cell fa-val-mono ${rMakPass ? 'status-pass' : 'status-fail'}">${r.mak.toFixed(2)}</td>`;
+            const rMgemburPass = (r.mgembur >= 400.0 && r.mgembur <= 1900.0);
+            r2Cells += `<td class="ca-sample-cell fa-val-mono ${rMgemburPass ? 'status-pass' : 'status-fail'}">${r.mgembur.toFixed(2)}</td>`;
+            r3Cells += `<td class="ca-sample-cell fa-val-mono">${r.mssd.toFixed(2)}</td>`;
+            const rVoidsPass = (r.voids >= 30.0 && r.voids <= 45.0);
+            r4Cells += `<td class="ca-sample-cell fa-val-mono ${rVoidsPass ? 'status-pass' : 'status-fail'}">${r.voids.toFixed(2)}%</td>`;
+        });
+
+        tbody.innerHTML = `
+            <tr>
+                <td style="text-align:center; font-weight:700; color:var(--text-muted);">1</td>
+                <td style="font-weight:600;">${isEn ? 'Compacted Bulk Density / Density (MAK)' : 'Berat Asli / Bobot Isi Padat (MAK)'}</td>
+                <td><span class="formula-code">(BAK - AAK) / VAK</span></td>
+                <td style="text-align:center; font-family:var(--font-mono); color:var(--chapter-accent, #e05638);">kg/m³</td>
+                ${r1Cells}
+                <td class="ca-avg-col-cell ${isMakPass ? 'status-pass' : 'status-fail'}">${avgMak.toFixed(2)}</td>
+                <td style="text-align:center; color:var(--accent-emerald); font-weight:700;">400 &ndash; 1900 kg/m³</td>
+            </tr>
+            <tr>
+                <td style="text-align:center; font-weight:700; color:var(--text-muted);">2</td>
+                <td style="font-weight:600;">${isEn ? 'Loose Bulk Density (MgemburAK)' : 'Berat Isi Gembur (MgemburAK)'}</td>
+                <td><span class="formula-code">(CAK - AAK) / VAK</span></td>
+                <td style="text-align:center; font-family:var(--font-mono); color:var(--chapter-accent, #e05638);">kg/m³</td>
+                ${r2Cells}
+                <td class="ca-avg-col-cell ${isMgemburPass ? 'status-pass' : 'status-fail'}">${avgMgembur.toFixed(2)}</td>
+                <td style="text-align:center; color:var(--text-secondary);">400 &ndash; 1900 kg/m³</td>
+            </tr>
+            <tr>
+                <td style="text-align:center; font-weight:700; color:var(--text-muted);">3</td>
+                <td style="font-weight:600;">${isEn ? 'SSD Bulk Density (MSSDAK)' : 'Berat Isi Kondisi SSD (MSSDAK)'}</td>
+                <td><span class="formula-code">MAK &times; (1 + (SwAK / 100))</span></td>
+                <td style="text-align:center; font-family:var(--font-mono); color:var(--chapter-accent, #e05638);">kg/m³</td>
+                ${r3Cells}
+                <td class="ca-avg-col-cell">${avgMssd.toFixed(2)}</td>
+                <td style="text-align:center; color:var(--text-secondary);">${isEn ? 'SSD Condition' : 'Kondisi SSD'}</td>
+            </tr>
+            <tr>
+                <td style="text-align:center; font-weight:700; color:var(--text-muted);">4</td>
+                <td style="font-weight:600;">${isEn ? 'Inter-particle Air Void Content (%)' : 'Persentase Rongga Udara Antar-butir (%)'}</td>
+                <td><span class="formula-code">(((SAK &times; WAK) - MAK) / (SAK &times; WAK)) &times; 100%</span></td>
+                <td style="text-align:center; font-family:var(--font-mono); color:var(--chapter-accent, #e05638);">%</td>
+                ${r4Cells}
+                <td class="ca-avg-col-cell ${isVoidsPass ? 'status-pass' : 'status-fail'}">${avgVoids.toFixed(2)}%</td>
+                <td style="text-align:center; color:var(--accent-emerald); font-weight:700;">30.00% &ndash; 45.00%</td>
+            </tr>
+        `;
+    }
+
+    // Update Summary Metric Cards
+    const elCardMak = document.getElementById('ca-uw-card-metric-mak');
+    const elCardMgembur = document.getElementById('ca-uw-card-metric-mgembur');
+    const elCardMssd = document.getElementById('ca-uw-card-metric-mssd');
+    const elCardVoids = document.getElementById('ca-uw-card-metric-voids');
+    const elCardSubVoids = document.getElementById('ca-uw-card-sub-voids');
+
+    if (elCardMak) elCardMak.innerHTML = `${avgMak.toFixed(2)} <span style="font-size:12px; font-weight:600; color:var(--text-muted);">kg/m³</span>`;
+    if (elCardMgembur) elCardMgembur.innerHTML = `${avgMgembur.toFixed(2)} <span style="font-size:12px; font-weight:600; color:var(--text-muted);">kg/m³</span>`;
+    if (elCardMssd) elCardMssd.innerHTML = `${avgMssd.toFixed(2)} <span style="font-size:12px; font-weight:600; color:var(--text-muted);">kg/m³</span>`;
+    if (elCardVoids) {
+        elCardVoids.textContent = `${avgVoids.toFixed(2)}%`;
+        elCardVoids.className = `metric-val ${isVoidsPass ? 'status-pass' : 'status-fail'}`;
+    }
+    if (elCardSubVoids) {
+        elCardSubVoids.textContent = isVoidsPass 
+            ? (isEn ? '✓ Normal Voids (30% - 45%)' : '✓ Rongga Normal (30% - 45%)')
+            : (isEn ? '⚠️ Out of Range (30% - 45%)' : '⚠️ Di Luar Batas Standar (30% - 45%)');
+        elCardSubVoids.className = `metric-sub ${isVoidsPass ? 'status-pass' : 'status-fail'}`;
+    }
+
+    // Update Status Badge
+    const badgeEl = document.getElementById('ca-uw-eval-status-badge');
+    if (badgeEl) {
+        if (isOverallPass) {
+            badgeEl.className = 'telemetry-chip live-chip';
+            badgeEl.style.color = 'var(--accent-emerald)';
+            badgeEl.textContent = isEn 
+                ? 'MEETS SPECIFICATION (SNI 03-1973-2008 / ASTM C29)' 
+                : 'MEMENUHI SYARAT (SNI 03-1973-2008 / ASTM C29)';
+        } else {
+            badgeEl.className = 'telemetry-chip';
+            badgeEl.style.color = '#f43f5e';
+            badgeEl.textContent = isEn 
+                ? 'OUT OF STANDARD RANGE' 
+                : 'DI LUAR BATAS STANDAR';
+        }
+    }
+
+    // Update Conclusion Text & Technical Narrative
+    const concEl = document.getElementById('ca-uw-conclusion-text');
+    if (concEl) {
+        if (isOverallPass) {
+            concEl.innerHTML = isEn ? `
+                <div style="margin-bottom:8px;">
+                    <strong style="color:var(--accent-emerald);">✓ Meets Standard Specification:</strong> Average compacted coarse aggregate bulk density is 
+                    <strong style="font-family:var(--font-mono); color:var(--accent-emerald);">${avgMak.toFixed(2)} kg/m³</strong> 
+                    (conforming to the SNI 03-1973-2008 / ASTM C29 allowable range of <strong>400 &ndash; 1900 kg/m³</strong>, equivalent to 0.4 &ndash; 1.9 g/cm³) and average air void percentage is 
+                    <strong style="font-family:var(--font-mono); color:var(--accent-emerald);">${avgVoids.toFixed(2)}%</strong> 
+                    (fully meeting the standard requirement of <strong>30.00% &ndash; 45.00%</strong>).
+                </div>
+                <div style="background:rgba(16, 185, 129, 0.08); border-left:3px solid var(--accent-emerald); padding:10px 14px; border-radius:4px; margin-top:8px;">
+                    <div style="font-weight:700; color:var(--accent-emerald); margin-bottom:4px;">Concrete Mix Performance Evaluation:</div>
+                    <div style="font-size:12px; color:var(--text-secondary); line-height:1.6;">
+                        • Coarse aggregate particles demonstrate effective interlocking and high structural density.<br>
+                        • The optimal air void proportion minimizes the volume of cement-sand mortar paste required to fill inter-particle spaces, reducing heat of hydration, decreasing drying shrinkage, and maximizing concrete compressive strength (<span style="font-family:var(--font-mono);">f'<sub>c</sub></span>).
+                    </div>
+                </div>
+            ` : `
+                <div style="margin-bottom:8px;">
+                    <strong style="color:var(--accent-emerald);">✓ Memenuhi Spesifikasi Standar:</strong> Bobot isi padat rata-rata kerikil adalah 
+                    <strong style="font-family:var(--font-mono); color:var(--accent-emerald);">${avgMak.toFixed(2)} kg/m³</strong> 
+                    (memenuhi rentang acuan SNI 03-1973-2008 / ASTM C29 sebesar <strong>400 &ndash; 1900 kg/m³</strong>, setara 0.4 &ndash; 1.9 g/cm³) dan kadar rongga udara rata-rata adalah 
+                    <strong style="font-family:var(--font-mono); color:var(--accent-emerald);">${avgVoids.toFixed(2)}%</strong> 
+                    (memenuhi batas standar <strong>30.00% &ndash; 45.00%</strong>).
+                </div>
+                <div style="background:rgba(16, 185, 129, 0.08); border-left:3px solid var(--accent-emerald); padding:10px 14px; border-radius:4px; margin-top:8px;">
+                    <div style="font-weight:700; color:var(--accent-emerald); margin-bottom:4px;">Evaluasi Mutu Campuran Beton:</div>
+                    <div style="font-size:12px; color:var(--text-secondary); line-height:1.6;">
+                        • Partikel agregat kasar memiliki susunan yang padat dan saling mengunci (<em>interlocking</em>) secara optimal.<br>
+                        • Persentase rongga udara yang ideal meminimalkan kebutuhan pasta semen pengisi ruang antar-butir batu pecah, sehingga menurunkan panas hidrasi, mereduksi retak susut, serta meningkatkan efisiensi dan kuat tekan beton struktural.
+                    </div>
+                </div>
+            `;
+        } else {
+            concEl.innerHTML = isEn ? `
+                <div style="margin-bottom:8px;">
+                    <strong style="color:#f43f5e;">⚠️ Out of Standard Range:</strong> Compacted bulk density 
+                    (<strong style="font-family:var(--font-mono); color:#f43f5e;">${avgMak.toFixed(2)} kg/m³</strong>) or air void content 
+                    (<strong style="font-family:var(--font-mono); color:#f43f5e;">${avgVoids.toFixed(2)}%</strong>) falls outside the SNI 03-1973-2008 reference thresholds (Density: 400 &ndash; 1900 kg/m³, Voids: 30% &ndash; 45%).
+                </div>
+                <div style="background:rgba(244, 63, 94, 0.08); border-left:3px solid #f43f5e; padding:10px 14px; border-radius:4px; margin-top:8px;">
+                    <div style="font-weight:700; color:#f43f5e; margin-bottom:4px;">Technical Recommendations:</div>
+                    <div style="font-size:12px; color:var(--text-secondary); line-height:1.6;">
+                        • Verify gradation consistency and eliminate uniform single-sized packing to enhance particle distribution.<br>
+                        • Blend multiple coarse aggregate size fractions (e.g. 10-20 mm with 5-10 mm gravel) to fill inter-particle spaces and decrease excessive void ratio.
+                    </div>
+                </div>
+            ` : `
+                <div style="margin-bottom:8px;">
+                    <strong style="color:#f43f5e;">⚠️ Di Luar Batas Standar:</strong> Nilai bobot isi padat 
+                    (<strong style="font-family:var(--font-mono); color:#f43f5e;">${avgMak.toFixed(2)} kg/m³</strong>) atau kadar rongga udara 
+                    (<strong style="font-family:var(--font-mono); color:#f43f5e;">${avgVoids.toFixed(2)}%</strong>) berada di luar batas acuan SNI 03-1973-2008 (Bobot isi: 400 &ndash; 1900 kg/m³, Rongga udara: 30% &ndash; 45%).
+                </div>
+                <div style="background:rgba(244, 63, 94, 0.08); border-left:3px solid #f43f5e; padding:10px 14px; border-radius:4px; margin-top:8px;">
+                    <div style="font-weight:700; color:#f43f5e; margin-bottom:4px;">Rekomendasi Tindakan:</div>
+                    <div style="font-size:12px; color:var(--text-secondary); line-height:1.6;">
+                        • Periksa keseragaman gradasi butir kerikil dan hindari penggunaan batu pecah dengan ukuran seragam tunggal.<br>
+                        • Kombinasikan beberapa fraksi ukuran kerikil (misalnya memadukan batu pecah 10-20 mm dengan kerikil 5-10 mm) agar tercapai kemampatan partikel yang lebih rapat dan rongga udara tereduksi ke dalam rentang normal.
+                    </div>
+                </div>
+            `;
+        }
+    }
+
+    // Backward-compatible fallback for ca-uw-result-box
+    const resBox = document.getElementById('ca-uw-result-box');
     if (resBox) {
         resBox.innerHTML = `
             <div class="result-row">
-                <span class="result-label">Berat Bersih Kerikil (Wp - Wb):</span>
-                <span class="result-val">${netWeight.toFixed(2)} kg</span>
+                <span class="result-label">Berat Bersih Kerikil (BAK - AAK):</span>
+                <span class="result-val">${(sampleResults[0] ? (sampleResults[0].bak - sampleResults[0].aak) : (avgMak * 0.01)).toFixed(2)} kg</span>
             </div>
             <div class="result-row">
                 <span class="result-label">Bobot Isi Padat Kerikil:</span>
-                <span class="result-val status-pass" style="font-size:14px; font-weight:800;">${unitWeight} kg/m&sup3;</span>
+                <span class="result-val ${isMakPass ? 'status-pass' : 'status-fail'}" style="font-size:14px; font-weight:800;">${avgMak.toFixed(1)} kg/m³</span>
             </div>
             <div class="result-row">
                 <span class="result-label">Persentase Rongga Udara (Voids):</span>
-                <span class="result-val" style="color:var(--cyan-neon); font-weight:700;">${voidsPct}%</span>
+                <span class="result-val ${isVoidsPass ? 'status-pass' : 'status-fail'}" style="color:var(--cyan-neon); font-weight:700;">${avgVoids.toFixed(2)}%</span>
             </div>
             <div class="result-row" style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border-dim);">
-                <span class="result-label">Evaluasi SNI 03-4804:</span>
-                <span class="result-val status-pass">✓ BOBOT ISI NORMAL AGREGAT KASAR</span>
+                <span class="result-label">Evaluasi SNI 03-1973-2008:</span>
+                <span class="result-val ${isOverallPass ? 'status-pass' : 'status-fail'}">${isOverallPass ? '✓ MEMENUHI STANDAR (NORMAL)' : '✗ DI LUAR BATAS STANDAR'}</span>
             </div>
         `;
     }
