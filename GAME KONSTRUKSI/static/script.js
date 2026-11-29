@@ -10928,6 +10928,310 @@ function renderCAMoistureWorkspace() {
     calcCAMoisture();
 }
 
+/* ==========================================================================
+   COARSE AGGREGATE SILT CONTENT TEST (SNI S-04-1989-F / ASTM C117)
+   ========================================================================== */
+const DEFAULT_CA_SILT_SAMPLES = [
+    { name: 'Sampel I', aak: 2500.0, bak: 2482.5 },
+    { name: 'Sampel II', aak: 2500.0, bak: 2485.0 }
+];
+
+let caSiltSamples = JSON.parse(JSON.stringify(DEFAULT_CA_SILT_SAMPLES));
+
+function addCASiltSample() {
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+    if (caSiltSamples.length >= 6) {
+        if (typeof showToast === 'function') {
+            showToast(isEn ? 'Maximum 6 samples allowed' : 'Jumlah sampel maksimum adalah 6', 'warning');
+        }
+        return;
+    }
+
+    const nextIdx = caSiltSamples.length + 1;
+    const lastSample = caSiltSamples[caSiltSamples.length - 1];
+    caSiltSamples.push({
+        name: isEn ? `Sample ${getRomanNumeral(nextIdx)}` : `Sampel ${getRomanNumeral(nextIdx)}`,
+        aak: lastSample ? Number(lastSample.aak.toFixed(1)) : 2500.0,
+        bak: lastSample ? Number((lastSample.bak + 1.5).toFixed(1)) : 2483.5
+    });
+
+    if (typeof playSynthSound === 'function') playSynthSound('click');
+    renderCASiltWorkspace();
+
+    if (typeof showToast === 'function') {
+        showToast(isEn ? `Sample ${getRomanNumeral(nextIdx)} added` : `Sampel ${getRomanNumeral(nextIdx)} berhasil ditambahkan`, 'success');
+    }
+}
+
+function removeCASiltSample() {
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+    if (caSiltSamples.length <= 1) {
+        if (typeof showToast === 'function') {
+            showToast(isEn ? 'Minimum 1 sample required' : 'Jumlah sampel minimum adalah 1', 'warning');
+        }
+        return;
+    }
+
+    const removed = caSiltSamples.pop();
+    if (typeof playSynthSound === 'function') playSynthSound('click');
+    renderCASiltWorkspace();
+
+    if (typeof showToast === 'function') {
+        showToast(isEn ? `${removed.name} removed` : `${removed.name} dihapus`, 'info');
+    }
+}
+
+function resetCASiltDefaults() {
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+    caSiltSamples = JSON.parse(JSON.stringify(DEFAULT_CA_SILT_SAMPLES));
+
+    if (typeof playSynthSound === 'function') playSynthSound('click');
+    renderCASiltWorkspace();
+
+    if (typeof showToast === 'function') {
+        showToast(isEn ? 'Reset to SNI S-04-1989-F standard lab data (Duplo)' : 'Data direset ke standar lab SNI S-04-1989-F (Duplo)', 'info');
+    }
+}
+
+function updateCASiltSampleValue(sampleIdx, paramKey, val) {
+    const parsed = parseFloat(val);
+    if (!isNaN(parsed) && caSiltSamples[sampleIdx]) {
+        caSiltSamples[sampleIdx][paramKey] = parsed;
+        const rowMap = { aak: 0, bak: 1 };
+        const rowIdx = rowMap[paramKey];
+        if (rowIdx !== undefined) {
+            const rowInputs = document.querySelectorAll('#ca-silt-input-tbody tr');
+            if (rowInputs[rowIdx]) {
+                const inp = rowInputs[rowIdx].querySelectorAll('input')[sampleIdx];
+                if (inp && parseFloat(inp.value) !== parsed) {
+                    inp.value = parsed;
+                }
+            }
+        }
+    }
+    calcCASilt();
+}
+
+function renderCASiltWorkspace() {
+    if (!canvasView) return;
+    canvasView.classList.add('scroll-mode');
+
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+    const n = caSiltSamples.length;
+    const isDuplo = (n === 2);
+
+    let sampleHeadersHTML = '';
+    caSiltSamples.forEach((s, idx) => {
+        const sName = isEn ? `Sample ${getRomanNumeral(idx + 1)}` : (s.name || `Sampel ${getRomanNumeral(idx + 1)}`);
+        sampleHeadersHTML += `<th class="ca-sample-col-header">${sName}</th>`;
+    });
+
+    const inputRowsDef = [
+        {
+            no: 1,
+            label: isEn ? 'Initial Oven-Dry Specimen Mass (Before Washing)' : 'Berat Kering Oven Awal (Sebelum Dicuci)',
+            symbol: 'AAK',
+            unit: 'gram',
+            key: 'aak',
+            step: '0.1'
+        },
+        {
+            no: 2,
+            label: isEn ? 'Oven-Dry Specimen Mass After Washing (#200)' : 'Berat Kering Oven Setelah Dicuci Lolos #200',
+            symbol: 'BAK',
+            unit: 'gram',
+            key: 'bak',
+            step: '0.1'
+        }
+    ];
+
+    let inputRowsHTML = '';
+    inputRowsDef.forEach(r => {
+        let cellsHTML = '';
+        caSiltSamples.forEach((s, sIdx) => {
+            const val = s[r.key] !== undefined ? s[r.key] : 0;
+            let legacyAttrs = '';
+            if (sIdx === 0) {
+                if (r.key === 'aak') legacyAttrs = 'id="ca-silt-w1"';
+                else if (r.key === 'bak') legacyAttrs = 'id="ca-silt-w2"';
+            }
+            cellsHTML += `
+                <td class="ca-sample-cell">
+                    <input type="number" class="ca-sample-input" ${legacyAttrs} value="${val}" step="${r.step}" oninput="updateCASiltSampleValue(${sIdx}, '${r.key}', this.value)">
+                </td>
+            `;
+        });
+
+        inputRowsHTML += `
+            <tr>
+                <td style="text-align:center; font-weight:700; color:var(--text-muted);">${r.no}</td>
+                <td style="font-weight:600;">${r.label}</td>
+                <td style="text-align:center;"><span class="formula-code">${r.symbol}</span></td>
+                <td style="text-align:center; font-family:var(--font-mono); color:var(--chapter-accent, #e05638);">${r.unit}</td>
+                ${cellsHTML}
+            </tr>
+        `;
+    });
+
+    canvasView.innerHTML = `
+        <div class="module-workspace-container">
+            <div class="module-header-banner">
+                <div>
+                    <div class="module-header-title">
+                        <span style="color:#e05638;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="6 11 16 4 26 9 27 21 17 28 6 23"></polygon></svg></span>
+                        ${isEn ? 'COARSE AGGREGATE SILT CONTENT TEST' : 'UJI KANDUNGAN LUMPUR AGREGAT KASAR (KERIKIL)'}
+                    </div>
+                    <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
+                        ${isEn 
+                            ? 'Gravimetric washing method over No. 200 sieve (75 μm) to determine silt, clay, and dust content.' 
+                            : 'Metode pencucian basah lewat ayakan No. 200 (75 μm) untuk mengukur kadar debu, lempung, dan lanau pada kerikil.'}
+                    </div>
+                </div>
+                <span class="module-header-code" onclick="switchGuideTopic('coarse-aggregate')" title="${isEn ? 'Open Standard in Guide Module' : 'Buka Standar di Modul Panduan'}">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-right:4px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg> SNI S-04-1989-F / ASTM C117
+                </span>
+            </div>
+
+            <!-- Dynamic Sample Controller Toolbar -->
+            <div class="sample-controller-toolbar">
+                <div class="sample-count-badge">
+                    <span>${isEn ? 'TEST SAMPLES:' : 'JUMLAH SAMPEL PENGUJIAN:'}</span>
+                    <span class="sample-count-pill" id="ca-silt-sample-count-pill">
+                        ${n} ${isEn ? 'SAMPLES' : 'SAMPEL'} ${isDuplo ? '(DUPLO)' : ''}
+                    </span>
+                    <span style="font-size: 11px; color: var(--text-muted); font-weight: 500;">
+                        ${isDuplo ? (isEn ? '• Standard Duplo SNI S-04-1989-F / ASTM C117' : '• Standar Uji Duplo SNI S-04-1989-F / ASTM C117') : ''}
+                    </span>
+                </div>
+                <div class="sample-actions-group">
+                    <button class="btn-sample-action btn-add-sample" onclick="addCASiltSample()" ${n >= 6 ? 'disabled' : ''} title="${isEn ? 'Add Sample Column' : 'Tambah Kolom Sampel'}">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        ${isEn ? 'Add Sample' : 'Tambah Sampel'}
+                    </button>
+                    <button class="btn-sample-action btn-remove-sample" onclick="removeCASiltSample()" ${n <= 1 ? 'disabled' : ''} title="${isEn ? 'Remove Sample Column' : 'Kurangi Kolom Sampel'}">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        ${isEn ? 'Remove Sample' : 'Kurangi Sampel'}
+                    </button>
+                    <button class="btn-sample-action btn-reset-sample" onclick="resetCASiltDefaults()" title="${isEn ? 'Reset to Duplo Standards' : 'Kembali ke Standar Duplo'}">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                        ${isEn ? 'Reset Default' : 'Reset Standar'}
+                    </button>
+                </div>
+            </div>
+
+            <!-- Table 1: Lab Data Input Grid -->
+            <div class="testing-calc-card" style="width: 100%;">
+                <div class="testing-calc-header">
+                    <span>${isEn ? 'TABLE 1: LABORATORY RAW MEASUREMENT DATA' : 'TABEL 1: DATA PENGUKURAN LABORATORIUM (RAW LAB MEASUREMENTS)'}</span>
+                    <span class="telemetry-chip live-chip"><span class="dot-live"></span>GRAVIMETRIC WASH GRID</span>
+                </div>
+                <div class="fa-table-scroll-wrap">
+                    <table class="ca-report-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px; text-align: center;">No</th>
+                                <th>${isEn ? 'Measurement Parameter' : 'Parameter Pengukuran Benda Uji'}</th>
+                                <th style="text-align: center;">${isEn ? 'Lab Symbol' : 'Notasi Lab'}</th>
+                                <th style="text-align: center;">${isEn ? 'Unit' : 'Satuan'}</th>
+                                ${sampleHeadersHTML}
+                            </tr>
+                        </thead>
+                        <tbody id="ca-silt-input-tbody">
+                            ${inputRowsHTML}
+                        </tbody>
+                    </table>
+                </div>
+                <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+                    ${isEn 
+                        ? '*Specimen washed over No. 200 sieve (75 μm) and oven-dried at (110 ± 5)°C to constant weight per SNI S-04-1989-F / ASTM C117.' 
+                        : '*Pencucian agregat kasar dilakukan di atas saringan No. 200 (75 μm) hingga air bilasan jernih dan dikeringkan pada oven (110 ± 5)°C sesuai SNI S-04-1989-F / ASTM C117.'}
+                </div>
+            </div>
+
+            <!-- Table 2: Intermediate & Final Silt Content Output Grid -->
+            <div class="testing-calc-card" style="width: 100%; margin-top: 14px;">
+                <div class="testing-calc-header">
+                    <span>${isEn ? 'TABLE 2: SILT CONTENT CALCULATION RESULTS' : 'TABEL 2: HASIL PERHITUNGAN KANDUNGAN LUMPUR (INTERMEDIATE & OUTPUT)'}</span>
+                    <span class="telemetry-chip" style="color:var(--accent-emerald);">AUTOMATED REAL-TIME</span>
+                </div>
+                <div class="fa-table-scroll-wrap">
+                    <table class="ca-report-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 40px; text-align: center;">No</th>
+                                <th>${isEn ? 'Calculation Parameter' : 'Parameter Hasil Perhitungan'}</th>
+                                <th>${isEn ? 'Formula / Calculation Notation' : 'Notasi &amp; Rumus Perhitungan'}</th>
+                                <th style="text-align: center;">${isEn ? 'Unit' : 'Satuan'}</th>
+                                ${sampleHeadersHTML}
+                                <th class="ca-avg-col-header">${isEn ? 'AVERAGE' : 'RATA-RATA'}</th>
+                                <th style="text-align: center;">${isEn ? 'Standard Reference' : 'Acuan Standar'}</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ca-silt-output-tbody">
+                            <!-- Populated dynamically via calcCASilt -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="ca-silt-result-box" style="display:none;"></div>
+            </div>
+
+            <!-- Card 3: Summary Metrics Grid -->
+            <div class="fa-summary-metrics-grid">
+                <div class="ca-metric-box">
+                    <span class="metric-title">${isEn ? 'Avg Initial Oven-Dry (AAK)' : 'Rata-rata Berat Kering Awal (AAK)'}</span>
+                    <span class="metric-val" id="ca-silt-card-metric-aak">-</span>
+                    <span class="metric-sub" id="ca-silt-card-sub-aak">${isEn ? 'Initial Mass (≥ 2500 gr)' : 'Berat Contoh Awal Uji (≥ 2500 gr)'}</span>
+                </div>
+                <div class="ca-metric-box">
+                    <span class="metric-title">${isEn ? 'Avg Washed Oven-Dry (BAK)' : 'Rata-rata Setelah Dicuci (BAK)'}</span>
+                    <span class="metric-val" id="ca-silt-card-metric-bak">-</span>
+                    <span class="metric-sub" id="ca-silt-card-sub-bak">${isEn ? 'Retained on #200 Sieve' : 'Tertahan Saringan #200'}</span>
+                </div>
+                <div class="ca-metric-box">
+                    <span class="metric-title">${isEn ? 'Avg Washed Silt Loss' : 'Rata-rata Lumpur Tercuci'}</span>
+                    <span class="metric-val" id="ca-silt-card-metric-loss" style="color:#38bdf8;">-</span>
+                    <span class="metric-sub">${isEn ? 'Passes No. 200 (< 75 μm)' : 'Lolos Ayakan No. 200 (< 75 μm)'}</span>
+                </div>
+                <div class="ca-metric-box">
+                    <span class="metric-title">${isEn ? 'Average Silt Content (L %)' : 'Kadar Lumpur Rata-rata (L %)'}</span>
+                    <span class="metric-val" id="ca-silt-card-metric-silt">-</span>
+                    <span class="metric-sub" id="ca-silt-card-sub-silt">${isEn ? 'Standard Limit: ≤ 1.00%' : 'Batas Maksimum: ≤ 1.00%'}</span>
+                </div>
+            </div>
+
+            <!-- Card 4: Technical Conclusion & SNI S-04-1989-F Evaluation -->
+            <div class="testing-calc-card" style="width: 100%; margin-top: 14px;" id="ca-silt-conclusion-card">
+                <div class="testing-calc-header" style="flex-wrap: wrap; gap: 8px;">
+                    <span>${isEn ? 'SPECIFICATION EVALUATION & CONCRETE SUITABILITY CONCLUSION' : 'KESIMPULAN PENGUJIAN &amp; EVALUASI KELAYAKAN BETON (SNI S-04-1989-F)'}</span>
+                    <span class="telemetry-chip live-chip" id="ca-silt-eval-status-badge">MEMENUHI SYARAT (SNI S-04-1989-F <= 1.0%)</span>
+                </div>
+                <div style="padding: 16px 20px;">
+                    <div id="ca-silt-conclusion-text" style="font-size: 13px; line-height: 1.7; color: var(--text-pure); margin-bottom: 14px;">
+                        <!-- Dynamically populated via calcCASilt -->
+                    </div>
+
+                    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:10px 14px; background:rgba(8,16,36,0.6); border:1px solid var(--border-dim); border-radius:6px;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="color:#e05638;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></span>
+                            <span style="font-size:11.5px; color:var(--text-secondary);">
+                                ${isEn 
+                                    ? 'Detailed washing procedures, standard sieve sizes, and SNI S-04-1989-F / ASTM C117 thresholds are accessible in Testing Guides.' 
+                                    : 'Prosedur pencucian saringan #200, metode oven konstan, dan ambang batas SNI S-04-1989-F / ASTM C117 tersedia lengkap di Panduan Pengujian.'}
+                            </span>
+                        </div>
+                        <button class="btn-guide-jump" onclick="switchGuideTopic('coarse-aggregate')" style="padding:4px 12px; font-size:11px;">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-right:6px;"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 1 3-3h7z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                            ${isEn ? 'Open Testing Guides (Coarse Aggregate)' : 'Buka Modul Panduan (Agregat Kasar)'}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    calcCASilt();
+}
+
 function renderCoarseAggregateWorkspace(subViewId) {
     if (!canvasView || !panelView) return;
     canvasView.classList.add('scroll-mode');
@@ -10940,55 +11244,7 @@ function renderCoarseAggregateWorkspace(subViewId) {
     } else if (curSub === 'ca-moisture') {
         renderCAMoistureWorkspace();
     } else if (curSub === 'ca-silt') {
-        canvasView.innerHTML = `
-            <div class="module-workspace-container">
-                <div class="module-header-banner">
-                    <div>
-                        <div class="module-header-title">
-                            <span style="color:#e05638;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="6 11 16 4 26 9 27 21 17 28 6 23"></polygon></svg></span>
-                            UJI KANDUNGAN LUMPUR / LEWAT AYAKAN NO. 200 (&lt; 75 &mu;m)
-                        </div>
-                        <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
-                            Pemisahan partikel debu, lanau, dan lempung pada kerikil melalui pencucian dan penyaringan basah.
-                        </div>
-                    </div>
-                    <span class="module-header-code" onclick="switchGuideTopic('coarse-aggregate')" title="Buka Standar di Modul Panduan"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-right:4px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg> SNI 03-4142-1996 / ASTM C117</span>
-                </div>
-                <div class="testing-calc-grid">
-                    <div class="testing-calc-card">
-                        <div class="testing-calc-header">
-                            <span>PARAMETER PENCUCIAN KERIKIL</span>
-                            <span class="telemetry-chip live-chip"><span class="dot-live"></span>LAB INPUT</span>
-                        </div>
-                        <div class="testing-input-group">
-                            <label>Berat Kering Oven Kerikil Semula (W1)</label>
-                            <div class="testing-input-row">
-                                <input type="number" id="ca-silt-w1" value="2500.0" step="1" oninput="calcCASilt()">
-                                <span class="testing-input-unit">gram</span>
-                            </div>
-                        </div>
-                        <div class="testing-input-group">
-                            <label>Berat Kering Kerikil Setelah Dicuci Lolos #200 (W2)</label>
-                            <div class="testing-input-row">
-                                <input type="number" id="ca-silt-w2" value="2482.5" step="0.5" oninput="calcCASilt()">
-                                <span class="testing-input-unit">gram</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="testing-calc-card">
-                        <div class="testing-calc-header">
-                            <span>EVALUASI KANDUNGAN LUMPUR SNI</span>
-                            <span class="telemetry-chip" style="color:var(--accent-emerald);">AUTOMATED</span>
-                        </div>
-                        <div class="testing-result-box" id="ca-silt-result-box"></div>
-                        <div style="font-size: 11px; color: var(--text-muted); line-height: 1.45;">
-                            *Batas SNI: Kandungan lumpur pada agregat kasar beton tidak boleh melebihi 1.0% berat kering.
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
-        calcCASilt();
+        renderCASiltWorkspace();
     } else if (curSub === 'ca-unit-weight') {
         canvasView.innerHTML = `
             <div class="module-workspace-container">
@@ -11560,31 +11816,191 @@ function calcCAMoisture() {
 }
 
 function calcCASilt() {
-    let w1 = parseFloat(document.getElementById('ca-silt-w1')?.value) || 2500.0;
-    let w2 = parseFloat(document.getElementById('ca-silt-w2')?.value) || 2482.5;
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
 
-    let siltWeight = Math.max(0, w1 - w2);
-    let siltPct = w1 > 0 ? ((siltWeight / w1) * 100).toFixed(2) : '0.00';
-    let isPass = parseFloat(siltPct) <= 1.0;
+    // Two-way sync: if legacy inputs exist on DOM, sync sample 0
+    const elW1 = document.getElementById('ca-silt-w1');
+    const elW2 = document.getElementById('ca-silt-w2');
+    if (caSiltSamples && caSiltSamples[0]) {
+        if (elW1 && !isNaN(parseFloat(elW1.value))) caSiltSamples[0].aak = parseFloat(elW1.value);
+        if (elW2 && !isNaN(parseFloat(elW2.value))) caSiltSamples[0].bak = parseFloat(elW2.value);
+    }
 
-    let resBox = document.getElementById('ca-silt-result-box');
+    const n = caSiltSamples.length;
+    if (n === 0) return;
+
+    // Calculate individual sample metrics
+    const sampleResults = caSiltSamples.map(s => {
+        const aak = Number(s.aak) || 0;
+        const bak = Number(s.bak) || 0;
+
+        const loss = Math.max(0, aak - bak); // Massa lumpur lolos #200 (AAK - BAK)
+        const silt = aak > 0 ? ((loss / aak) * 100) : 0; // ((AAK - BAK) / AAK) * 100%
+
+        return { aak, bak, loss, silt };
+    });
+
+    // Compute averages
+    const avgAak = sampleResults.reduce((acc, c) => acc + c.aak, 0) / n;
+    const avgBak = sampleResults.reduce((acc, c) => acc + c.bak, 0) / n;
+    const avgLoss = sampleResults.reduce((acc, c) => acc + c.loss, 0) / n;
+    const avgSilt = sampleResults.reduce((acc, c) => acc + c.silt, 0) / n;
+
+    // SNI S-04-1989-F Threshold: Max 1.00%
+    const isPass = (avgSilt <= 1.00);
+
+    // Populate Table 2: Intermediate & Final Silt Content Results Grid
+    const tbody = document.getElementById('ca-silt-output-tbody');
+    if (tbody) {
+        let r1Cells = '', r2Cells = '';
+        sampleResults.forEach(r => {
+            r1Cells += `<td class="ca-sample-cell fa-val-mono">${r.loss.toFixed(2)}</td>`;
+            const rPass = (r.silt <= 1.00);
+            r2Cells += `<td class="ca-sample-cell fa-val-mono ${rPass ? 'status-pass' : 'status-fail'}">${r.silt.toFixed(2)}%</td>`;
+        });
+
+        tbody.innerHTML = `
+            <tr>
+                <td style="text-align:center; font-weight:700; color:var(--text-muted);">1</td>
+                <td style="font-weight:600;">${isEn ? 'Mass of Material Finer than No. 200 Sieve (Loss)' : 'Berat Lumpur Lolos Ayakan No. 200 (< 75 μm)'}</td>
+                <td><span class="formula-code">AAK - BAK</span></td>
+                <td style="text-align:center; font-family:var(--font-mono); color:var(--chapter-accent, #e05638);">gram</td>
+                ${r1Cells}
+                <td class="ca-avg-col-cell">${avgLoss.toFixed(2)}</td>
+                <td style="text-align:center; color:var(--text-secondary);">${isEn ? 'Washed Silt Mass' : 'Massa Lumpur Tercuci'}</td>
+            </tr>
+            <tr>
+                <td style="text-align:center; font-weight:700; color:var(--text-muted);">2</td>
+                <td style="font-weight:600;">${isEn ? 'Coarse Aggregate Silt Content (L %)' : 'Kandungan Lumpur Agregat Kasar (L %)'}</td>
+                <td><span class="formula-code">((AAK - BAK) / AAK) &times; 100%</span></td>
+                <td style="text-align:center; font-family:var(--font-mono); color:var(--chapter-accent, #e05638);">%</td>
+                ${r2Cells}
+                <td class="ca-avg-col-cell ${isPass ? 'status-pass' : 'status-fail'}">${avgSilt.toFixed(2)}%</td>
+                <td style="text-align:center; font-weight:700; color:var(--accent-emerald);">&le; 1.00% (SNI)</td>
+            </tr>
+        `;
+    }
+
+    // Update Summary Metric Cards
+    const elCardAak = document.getElementById('ca-silt-card-metric-aak');
+    const elCardBak = document.getElementById('ca-silt-card-metric-bak');
+    const elCardLoss = document.getElementById('ca-silt-card-metric-loss');
+    const elCardSilt = document.getElementById('ca-silt-card-metric-silt');
+    const elCardSubSilt = document.getElementById('ca-silt-card-sub-silt');
+
+    if (elCardAak) elCardAak.innerHTML = `${avgAak.toFixed(2)} <span style="font-size:12px; font-weight:600; color:var(--text-muted);">g</span>`;
+    if (elCardBak) elCardBak.innerHTML = `${avgBak.toFixed(2)} <span style="font-size:12px; font-weight:600; color:var(--text-muted);">g</span>`;
+    if (elCardLoss) elCardLoss.innerHTML = `${avgLoss.toFixed(2)} <span style="font-size:12px; font-weight:600; color:var(--text-muted);">g</span>`;
+    if (elCardSilt) {
+        elCardSilt.textContent = `${avgSilt.toFixed(2)}%`;
+        elCardSilt.className = `metric-val ${isPass ? 'status-pass' : 'status-fail'}`;
+    }
+    if (elCardSubSilt) {
+        elCardSubSilt.textContent = isPass 
+            ? (isEn ? '✓ Meets Spec (≤ 1.00%)' : '✓ Memenuhi Syarat (≤ 1.00%)')
+            : (isEn ? '⚠️ Exceeds Limit (> 1.00%)' : '⚠️ Melebihi Batas (> 1.00%)');
+        elCardSubSilt.className = `metric-sub ${isPass ? 'status-pass' : 'status-fail'}`;
+    }
+
+    // Update Status Badge
+    const badgeEl = document.getElementById('ca-silt-eval-status-badge');
+    if (badgeEl) {
+        if (isPass) {
+            badgeEl.className = 'telemetry-chip live-chip';
+            badgeEl.style.color = 'var(--accent-emerald)';
+            badgeEl.textContent = isEn 
+                ? 'MEETS SPECIFICATION (SNI S-04-1989-F <= 1.0%)' 
+                : 'MEMENUHI SYARAT (SNI S-04-1989-F <= 1.0%)';
+        } else {
+            badgeEl.className = 'telemetry-chip';
+            badgeEl.style.color = '#f43f5e';
+            badgeEl.textContent = isEn 
+                ? 'NON-COMPLIANT (> 1.0%)' 
+                : 'TIDAK MEMENUHI SYARAT (> 1.0%)';
+        }
+    }
+
+    // Update Conclusion Text & Technical Narrative
+    const concEl = document.getElementById('ca-silt-conclusion-text');
+    if (concEl) {
+        if (isPass) {
+            concEl.innerHTML = isEn ? `
+                <div style="margin-bottom:8px;">
+                    <strong style="color:var(--accent-emerald);">✓ Meets Standard Specification:</strong> The average coarse aggregate silt content is 
+                    <strong style="font-family:var(--font-mono); color:var(--accent-emerald);">${avgSilt.toFixed(2)}%</strong>, 
+                    which is well within the maximum allowable limit of SNI S-04-1989-F / ASTM C117 (maximum <strong>1.00%</strong>).
+                </div>
+                <div style="background:rgba(16, 185, 129, 0.08); border-left:3px solid var(--accent-emerald); padding:10px 14px; border-radius:4px; margin-top:8px;">
+                    <div style="font-weight:700; color:var(--accent-emerald); margin-bottom:4px;">Technical Recommendation:</div>
+                    <div style="font-size:12px; color:var(--text-secondary); line-height:1.6;">
+                        • Coarse aggregate is sufficiently clean and suitable for structural concrete mix production.<br>
+                        • Clean aggregate surfaces ensure optimal interfacial transition zone (ITZ) bond strength with cement paste, avoiding unwanted slump loss and achieving target compressive strength (<span style="font-family:var(--font-mono);">f'<sub>c</sub></span>).
+                    </div>
+                </div>
+            ` : `
+                <div style="margin-bottom:8px;">
+                    <strong style="color:var(--accent-emerald);">✓ Memenuhi Spesifikasi Standar:</strong> Hasil pengujian kadar lumpur rata-rata kerikil adalah 
+                    <strong style="font-family:var(--font-mono); color:var(--accent-emerald);">${avgSilt.toFixed(2)}%</strong>, 
+                    berada di bawah batas maksimum yang diizinkan oleh SNI S-04-1989-F / ASTM C117 (maksimum <strong>1.00%</strong>).
+                </div>
+                <div style="background:rgba(16, 185, 129, 0.08); border-left:3px solid var(--accent-emerald); padding:10px 14px; border-radius:4px; margin-top:8px;">
+                    <div style="font-weight:700; color:var(--accent-emerald); margin-bottom:4px;">Rekomendasi Teknis:</div>
+                    <div style="font-size:12px; color:var(--text-secondary); line-height:1.6;">
+                        • Agregat kasar cukup bersih dan layak digunakan sebagai bahan campuran beton.<br>
+                        • Permukaan kerikil yang bersih dari selimut lempung/debu memastikan ikatan pasta semen dengan agregat (<em>interfacial transition zone</em> / ITZ) bekerja optimal sehingga kuat tekan dan kuat tarik lentur beton tercapai maksimal.
+                    </div>
+                </div>
+            `;
+        } else {
+            concEl.innerHTML = isEn ? `
+                <div style="margin-bottom:8px;">
+                    <strong style="color:#f43f5e;">⚠️ Exceeds Standard Threshold:</strong> The average coarse aggregate silt content is 
+                    <strong style="font-family:var(--font-mono); color:#f43f5e;">${avgSilt.toFixed(2)}%</strong>, 
+                    exceeding the maximum allowable limit of SNI S-04-1989-F / ASTM C117 (maximum <strong>1.00%</strong>).
+                </div>
+                <div style="background:rgba(244, 63, 94, 0.08); border-left:3px solid #f43f5e; padding:10px 14px; border-radius:4px; margin-top:8px;">
+                    <div style="font-weight:700; color:#f43f5e; margin-bottom:4px;">Technical Recommendation:</div>
+                    <div style="font-size:12px; color:var(--text-secondary); line-height:1.6;">
+                        • Silt content exceeds the 1.0% threshold; coarse aggregate must be washed before batching.<br>
+                        • Fine dust and clay film on aggregate surfaces compromise the bond with cement paste, inflate water demand, increase drying shrinkage cracking, and reduce concrete compressive strength.
+                    </div>
+                </div>
+            ` : `
+                <div style="margin-bottom:8px;">
+                    <strong style="color:#f43f5e;">⚠️ Melebihi Batas Spesifikasi:</strong> Hasil pengujian kadar lumpur rata-rata kerikil adalah 
+                    <strong style="font-family:var(--font-mono); color:#f43f5e;">${avgSilt.toFixed(2)}%</strong>, 
+                    melebihi batas maksimum SNI S-04-1989-F (maksimum <strong>1.00%</strong>).
+                </div>
+                <div style="background:rgba(244, 63, 94, 0.08); border-left:3px solid #f43f5e; padding:10px 14px; border-radius:4px; margin-top:8px;">
+                    <div style="font-weight:700; color:#f43f5e; margin-bottom:4px;">Rekomendasi Tindakan Teknis:</div>
+                    <div style="font-size:12px; color:var(--text-secondary); line-height:1.6;">
+                        • Kadar lumpur melebihi batas maksimum 1%, agregat kasar wajib dicuci ulang sebelum digunakan.<br>
+                        • Partikel debu atau lempung yang menyelimuti kerikil akan menghalangi daya lekat semen-agregat, meningkatkan kebutuhan air pengaduk, memicu retak susut (<em>drying shrinkage</em>), dan menurunkan mutu kuat tekan beton secara signifikan.
+                    </div>
+                </div>
+            `;
+        }
+    }
+
+    // Backward-compatible fallback for ca-silt-result-box
+    const resBox = document.getElementById('ca-silt-result-box');
     if (resBox) {
         resBox.innerHTML = `
             <div class="result-row">
                 <span class="result-label">Berat Lumpur Lolos #200 (W1 - W2):</span>
-                <span class="result-val">${siltWeight.toFixed(1)} gram</span>
+                <span class="result-val">${avgLoss.toFixed(1)} gram</span>
             </div>
             <div class="result-row">
                 <span class="result-label">Kadar Lumpur Terukur:</span>
-                <span class="result-val ${isPass ? 'status-pass' : 'status-fail'}" style="font-size:14px; font-weight:800;">${siltPct}%</span>
+                <span class="result-val ${isPass ? 'status-pass' : 'status-fail'}" style="font-size:14px; font-weight:800;">${avgSilt.toFixed(2)}%</span>
             </div>
             <div class="result-row">
-                <span class="result-label">Batas Maksimum SNI 03-4142:</span>
+                <span class="result-label">Batas Maksimum SNI S-04-1989-F:</span>
                 <span class="result-val">&le; 1.0%</span>
             </div>
             <div class="result-row" style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border-dim);">
                 <span class="result-label">Evaluasi SNI Agregat Kasar:</span>
-                <span class="result-val ${isPass ? 'status-pass' : 'status-fail'}">${isPass ? '✓ MEMENUHI STANDAR (BERSIH)' : '✗ PERLU PENCUCIAN ULANG'}</span>
+                <span class="result-val ${isPass ? 'status-pass' : 'status-fail'}">${isPass ? '✓ MEMENUHI SYARAT (BERSIH)' : '✗ PERLU PENCUCIAN ULANG'}</span>
             </div>
         `;
     }
