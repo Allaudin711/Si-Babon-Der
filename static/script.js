@@ -731,6 +731,272 @@ function toggleAudio() {
 }
 
 /* ==========================================================================
+   STRUCTURAL BATTLE BACKGROUND MUSIC CONTROLLER (SINGLE-INSTANCE)
+   ========================================================================== */
+const BATTLE_BGM_SRC = 'static/audio/structural-battle-bgm.mp3';
+const BATTLE_BGM_START_SEC = 13;
+
+let battleBgmAudio = null;
+let battleBgmActive = false;
+let battleBgmMuted = false;
+let battleBgmToken = 0;
+let battleBgmAutoplayBlocked = false;
+
+/** Returns the single shared HTMLAudioElement for Structural Battle music. */
+function getBattleBgmAudio() {
+    if (!battleBgmAudio) {
+        battleBgmAudio = new Audio(BATTLE_BGM_SRC);
+        battleBgmAudio.preload = 'auto';
+        battleBgmAudio.loop = true;
+    }
+    return battleBgmAudio;
+}
+
+/** Silently preloads track metadata upon entering the workspace so seeking to 13s is instant. */
+function preloadBattleMusicMetadata() {
+    try {
+        const audio = getBattleBgmAudio();
+        audio.loop = true;
+        if (audio.readyState === 0 && typeof HTMLMediaElement !== 'undefined' && audio.networkState === HTMLMediaElement.NETWORK_EMPTY) {
+            audio.load();
+        }
+    } catch (e) {}
+}
+
+/** Returns strictly single-language UI labels & tooltips for the Battle BGM control. */
+function getBattleBgmUIState() {
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+    if (battleBgmMuted) {
+        return {
+            label: isEn ? 'BGM: OFF' : 'MUSIK: NONAKTIF',
+            title: isEn ? 'Unmute Structural Battle Music' : 'Aktifkan Musik Pertempuran',
+            isMutedOrBlocked: true
+        };
+    }
+    if (battleBgmAutoplayBlocked) {
+        return {
+            label: isEn ? 'BGM: PLAY' : 'MUSIK: PUTAR',
+            title: isEn ? 'Play Structural Battle Music' : 'Putar Musik Pertempuran',
+            isMutedOrBlocked: true
+        };
+    }
+    return {
+        label: isEn ? 'BGM: ON' : 'MUSIK: AKTIF',
+        title: isEn ? 'Mute Structural Battle Music' : 'Bisukan Musik Pertempuran',
+        isMutedOrBlocked: false
+    };
+}
+
+/** Syncs the Structural Battle BGM pill button icon, label, and tooltip if mounted. */
+function updateBattleBgmButtonUI() {
+    const btn = document.getElementById('btn-battle-bgm-toggle');
+    if (!btn) return;
+    const ui = getBattleBgmUIState();
+    btn.title = ui.title;
+    btn.setAttribute('aria-label', ui.title);
+    const labelEl = btn.querySelector('.battle-bgm-label');
+    if (labelEl) labelEl.textContent = ui.label;
+    const iconEl = btn.querySelector('.battle-bgm-icon');
+    if (iconEl) {
+        iconEl.innerHTML = ui.isMutedOrBlocked
+            ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>'
+            : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>';
+    }
+    btn.style.color = ui.isMutedOrBlocked ? 'var(--text-muted)' : 'var(--cyan-neon)';
+    btn.style.borderColor = ui.isMutedOrBlocked ? 'var(--border-dim)' : 'rgba(0, 240, 255, 0.45)';
+}
+
+function attemptPlayBattleAudio(audio, token) {
+    if (!audio || !battleBgmActive || token !== battleBgmToken || battleBgmMuted) return;
+    try {
+        const playPromise = audio.play();
+        if (playPromise !== undefined && typeof playPromise.then === 'function') {
+            playPromise.then(() => {
+                // Guard against async resolution after exiting Structural Battle mode
+                if (!battleBgmActive || token !== battleBgmToken || battleBgmMuted) {
+                    try {
+                        audio.pause();
+                        if (!battleBgmActive) audio.currentTime = 0;
+                    } catch (e) {}
+                    return;
+                }
+                battleBgmAutoplayBlocked = false;
+                updateBattleBgmButtonUI();
+            }).catch(() => {
+                battleBgmAutoplayBlocked = true;
+                updateBattleBgmButtonUI();
+            });
+        } else {
+            battleBgmAutoplayBlocked = false;
+            updateBattleBgmButtonUI();
+        }
+    } catch (e) {
+        battleBgmAutoplayBlocked = true;
+        updateBattleBgmButtonUI();
+    }
+}
+
+/** Starts Structural Battle BGM from second 13 in a continuous loop when entering Battle mode. */
+function startBattleMusic() {
+    if (activeModule !== 'concrete' || currentActiveTab !== 'pertempuran') return;
+
+    const audio = getBattleBgmAudio();
+    audio.loop = true;
+    audio.muted = battleBgmMuted;
+
+    if (battleBgmActive) {
+        if (!battleBgmMuted && !audio.paused) {
+            updateBattleBgmButtonUI();
+            return;
+        }
+        if (!battleBgmMuted && battleBgmAutoplayBlocked) {
+            const retryToken = ++battleBgmToken;
+            attemptPlayBattleAudio(audio, retryToken);
+        }
+        updateBattleBgmButtonUI();
+        return;
+    }
+
+    battleBgmActive = true;
+    battleBgmAutoplayBlocked = false;
+    const myToken = ++battleBgmToken;
+
+    if (audio._pendingMetadataHandler) {
+        audio.removeEventListener('loadedmetadata', audio._pendingMetadataHandler);
+        audio._pendingMetadataHandler = null;
+    }
+
+    const seekAndPlay = () => {
+        if (!battleBgmActive || myToken !== battleBgmToken) return;
+        const targetSec = (Number.isFinite(audio.duration) && audio.duration > 0)
+            ? Math.min(BATTLE_BGM_START_SEC, Math.max(0, audio.duration - 0.1))
+            : BATTLE_BGM_START_SEC;
+        try {
+            audio.currentTime = targetSec;
+        } catch (e) {}
+
+        // If served by a static server lacking HTTP Range support (e.g. python -m http.server),
+        // seekable ends at 0 and currentTime clamps to 0; upgrade to an in-memory Blob URL once.
+        const seekMax = (audio.seekable && audio.seekable.length > 0) ? audio.seekable.end(audio.seekable.length - 1) : 0;
+        if (Math.abs(audio.currentTime - targetSec) > 1 && seekMax < targetSec && !audio._blobFallbackAttempted && typeof fetch === 'function' && window.location && window.location.protocol.startsWith('http')) {
+            audio._blobFallbackAttempted = true;
+            fetch(BATTLE_BGM_SRC)
+                .then((res) => (res.ok ? res.blob() : Promise.reject(new Error('HTTP ' + res.status))))
+                .then((blob) => {
+                    if (!battleBgmActive || myToken !== battleBgmToken) return;
+                    if (audio._blobObjectUrl) {
+                        try { URL.revokeObjectURL(audio._blobObjectUrl); } catch (err) {}
+                    }
+                    audio._blobObjectUrl = URL.createObjectURL(blob);
+                    audio.src = audio._blobObjectUrl;
+                    audio.loop = true;
+                    const onBlobMeta = () => {
+                        audio._pendingMetadataHandler = null;
+                        seekAndPlay();
+                    };
+                    audio._pendingMetadataHandler = onBlobMeta;
+                    audio.addEventListener('loadedmetadata', onBlobMeta, { once: true });
+                    audio.load();
+                })
+                .catch(() => {
+                    if (!battleBgmMuted) attemptPlayBattleAudio(audio, myToken);
+                    else updateBattleBgmButtonUI();
+                });
+            return;
+        }
+
+        if (!battleBgmMuted) {
+            attemptPlayBattleAudio(audio, myToken);
+        } else {
+            updateBattleBgmButtonUI();
+        }
+    };
+
+    if (audio.readyState >= 1) {
+        seekAndPlay();
+    } else {
+        const onMetadataLoaded = () => {
+            audio._pendingMetadataHandler = null;
+            seekAndPlay();
+        };
+        audio._pendingMetadataHandler = onMetadataLoaded;
+        audio.addEventListener('loadedmetadata', onMetadataLoaded, { once: true });
+        try {
+            if (typeof HTMLMediaElement === 'undefined' || audio.networkState === HTMLMediaElement.NETWORK_EMPTY) {
+                audio.load();
+            }
+        } catch (e) {}
+    }
+}
+
+/** Immediately pauses Structural Battle BGM, resets position to 0, and cancels pending loads. */
+function stopBattleMusic() {
+    battleBgmActive = false;
+    battleBgmAutoplayBlocked = false;
+    battleBgmToken += 1;
+
+    if (battleBgmAudio) {
+        if (battleBgmAudio._pendingMetadataHandler) {
+            battleBgmAudio.removeEventListener('loadedmetadata', battleBgmAudio._pendingMetadataHandler);
+            battleBgmAudio._pendingMetadataHandler = null;
+        }
+        try {
+            battleBgmAudio.pause();
+        } catch (e) {}
+        try {
+            battleBgmAudio.currentTime = 0;
+        } catch (e) {}
+    }
+}
+
+/** Toggles mute/play for Structural Battle BGM with single-language feedback. */
+function toggleBattleMusic() {
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+    const audio = getBattleBgmAudio();
+    audio.loop = true;
+
+    if (battleBgmAutoplayBlocked) {
+        battleBgmMuted = false;
+        battleBgmAutoplayBlocked = false;
+        audio.muted = false;
+        const myToken = ++battleBgmToken;
+        if (audio.readyState >= 1 && audio.currentTime < BATTLE_BGM_START_SEC) {
+            try { audio.currentTime = BATTLE_BGM_START_SEC; } catch (e) {}
+        }
+        attemptPlayBattleAudio(audio, myToken);
+        updateBattleBgmButtonUI();
+        showToast(isEn ? 'Battle music started' : 'Musik pertempuran diputar');
+        return;
+    }
+
+    battleBgmMuted = !battleBgmMuted;
+    audio.muted = battleBgmMuted;
+    if (battleBgmMuted) {
+        try { audio.pause(); } catch (e) {}
+    } else if (battleBgmActive) {
+        const myToken = ++battleBgmToken;
+        if (audio.readyState >= 1) {
+            if (audio.currentTime === 0) {
+                try { audio.currentTime = BATTLE_BGM_START_SEC; } catch (e) {}
+            }
+            attemptPlayBattleAudio(audio, myToken);
+        } else {
+            battleBgmActive = false;
+            startBattleMusic();
+        }
+    }
+    updateBattleBgmButtonUI();
+    showToast(
+        battleBgmMuted
+            ? (isEn ? 'Battle music muted' : 'Musik pertempuran dibisukan')
+            : (isEn ? 'Battle music enabled' : 'Musik pertempuran diaktifkan')
+    );
+}
+
+window.addEventListener('pagehide', stopBattleMusic);
+window.addEventListener('beforeunload', stopBattleMusic);
+
+/* ==========================================================================
    LOADING / SPLASH SCREEN ENGINE (KAMEN RIDER BUILD 2017 AUDIO-SYNC)
    ========================================================================== */
 let splashAudio = null;
@@ -1041,6 +1307,7 @@ function mulaiAplikasi() {
     renderCreate();
     renderModuleCardStack();
     initCADCanvasMouseEvents();
+    preloadBattleMusicMetadata();
     showToast('Selamat datang di Workspace CAD Si Babon Der!');
 }
 
@@ -2111,6 +2378,7 @@ function toggleRebarFineTuneDrawer() {
 }
 
 function renderCreate() {
+    stopBattleMusic();
     if (activeModule !== 'concrete') return;
     if (canvasView) canvasView.classList.remove("scroll-mode");
     let selectedTipe = getNormalizedTipe(elementData.tipe);
@@ -2462,6 +2730,7 @@ function cycleCuring(index) {
 }
 
 function renderLossMaterial() {
+    stopBattleMusic();
     if (activeModule !== 'concrete') return;
     if (canvasView) canvasView.classList.remove("scroll-mode");
     if (storedConcreteList.length === 0) {
@@ -2812,6 +3081,7 @@ function getEnemyAvatarHTML(enemyName) {
 
 function renderPertempuran() {
     if (activeModule !== 'concrete') return;
+    startBattleMusic();
     if (canvasView) canvasView.classList.remove("scroll-mode");
     let materialOptionsHtml = '';
     if (storedConcreteList.length === 0) {
@@ -2824,6 +3094,10 @@ function renderPertempuran() {
     }
 
     let stageInfo = TOURNAMENT_STAGES[battleState.currentStage - 1] || TOURNAMENT_STAGES[0];
+    const bgmUi = getBattleBgmUIState();
+    const bgmIconSvg = bgmUi.isMutedOrBlocked
+        ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>'
+        : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>';
 
     canvasView.innerHTML = `
         <div class="battle-arena">
@@ -2842,6 +3116,10 @@ function renderPertempuran() {
                     <div class="tourney-pill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" style="display:inline; margin-right:4px;"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg> SCORE: <strong>${battleState.tournamentScore.toLocaleString()} PTS</strong></div>
                     <div class="tourney-pill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" style="display:inline; margin-right:4px;"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg> STREAK: <strong>${battleState.winStreak} WINS</strong></div>
                     <div class="tourney-pill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" style="display:inline; margin-right:4px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg> STAGE: <strong>${battleState.currentStage} / 3</strong></div>
+                    <button type="button" id="btn-battle-bgm-toggle" class="tourney-pill" onclick="toggleBattleMusic()" title="${bgmUi.title}" aria-label="${bgmUi.title}" style="cursor:pointer; display:inline-flex; align-items:center; gap:5px; color:${bgmUi.isMutedOrBlocked ? 'var(--text-muted)' : 'var(--cyan-neon)'}; border-color:${bgmUi.isMutedOrBlocked ? 'var(--border-dim)' : 'rgba(0, 240, 255, 0.45)'}; background:rgba(13, 24, 48, 0.85);">
+                        <svg class="battle-bgm-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">${bgmIconSvg}</svg>
+                        <strong class="battle-bgm-label">${bgmUi.label}</strong>
+                    </button>
                 </div>
             </div>
 
@@ -3031,6 +3309,7 @@ function spawnFloatingDamage(amount, isCritical, isHeroTarget) {
 
 function triggerSpecialSkill() {
     if (!battleState.isBattling || !battleState.specialSkillReady) return;
+    startBattleMusic();
 
     playSynthSound('special');
     battleState.specialSkillReady = false;
@@ -3126,6 +3405,7 @@ function shootProjectile(isHeroToEnemy) {
 }
 
 function startBattle() {
+    startBattleMusic();
     if (storedConcreteList.length === 0) {
         alert('Please create and save at least 1 concrete specimen in the Create menu first!');
         return;
@@ -3240,6 +3520,7 @@ function updateHpUI() {
    TAB 4: LAB TESTING (SIMULATION OF TEST MARK 2000 kN UTM MACHINE)
    ========================================================================== */
 function renderPengujian() {
+    stopBattleMusic();
     if (activeModule !== 'concrete') return;
     if (canvasView) canvasView.classList.remove("scroll-mode");
 
@@ -4628,6 +4909,7 @@ function renderEmptyAnalisisUI() {
 }
 
 function renderAnalisis() {
+    stopBattleMusic();
     if (activeModule !== 'concrete') return;
     if (canvasView) canvasView.classList.add("scroll-mode");
 
@@ -4922,6 +5204,7 @@ function renderAnalisis() {
 }
 
 function renderRAB() {
+    stopBattleMusic();
     if (activeModule !== 'concrete') return;
     if (storedConcreteList.length === 0) {
         canvasView.innerHTML = `
@@ -5036,6 +5319,7 @@ function renderRAB() {
    TAB 7: JEJAK KARBON (GREEN CONCRETE EMISSIONS)
    ========================================================================== */
 function renderKarbon() {
+    stopBattleMusic();
     if (activeModule !== 'concrete') return;
     if (storedConcreteList.length === 0) {
         canvasView.innerHTML = `
@@ -5323,6 +5607,7 @@ function copyTableToClipboard() {
 }
 
 function renderEkspor() {
+    stopBattleMusic();
     if (activeModule !== 'concrete') return;
     if (canvasView) canvasView.classList.add("scroll-mode");
     canvasView.innerHTML = `
@@ -5396,6 +5681,9 @@ function toggleMobileMenu() {
 }
 
 function switchTab(element, tabName) {
+    if (tabName !== 'pertempuran') {
+        stopBattleMusic();
+    }
     if (activeModule !== 'concrete') {
         activeModule = 'concrete';
         activeChapter = 'concrete';
@@ -5745,6 +6033,10 @@ function bringCardToFront(moduleId) {
 function activateModule(moduleId) {
     if (!TESTING_MODULES.find(m => m.id === moduleId)) return;
 
+    if (moduleId !== 'concrete' || currentActiveTab !== 'pertempuran') {
+        stopBattleMusic();
+    }
+
     activeModule = moduleId;
     activeChapter = moduleId;
     window.activeModule = moduleId;
@@ -5836,6 +6128,7 @@ function switchGuideTopic(topicId) {
 }
 
 function renderTestingGuidesWorkspace(topicId) {
+    stopBattleMusic();
     if (!canvasView || !panelView) return;
     canvasView.classList.add('scroll-mode');
     panelView.style.display = 'block';
@@ -6401,8 +6694,21 @@ function updateSidebarAndWorkspaceForModule() {
                     <img src="static/icons/menu-ekspor.svg" alt="Export Report Logo" class="nav-btn-logo nav-logo-ekspor">
                     <span>${currentLang === 'EN' ? 'Export Report' : 'Ekspor Laporan'}</span>
                 </button>
+                <button class="btn-nav ${currentActiveTab === 'pertempuran' ? 'active' : ''}" onclick="switchTab(this, 'pertempuran')">
+                    <img src="static/logo-favicon.jpg" alt="Battle Logo" class="nav-btn-logo nav-logo-battle" onerror="this.onerror=null; this.src='static/logo-favicon.jpeg.jpeg';">
+                    <span>${currentLang === 'EN' ? 'Structural Battle' : 'Pertempuran Struktural'}</span>
+                    <span class="nav-badge">${currentLang === 'EN' ? 'BATTLE' : 'LAGA'}</span>
+                </button>
             `;
         }
+        if (currentActiveTab === 'create') renderCreate();
+        else if (currentActiveTab === 'loss') renderLossMaterial();
+        else if (currentActiveTab === 'pertempuran') renderPertempuran();
+        else if (currentActiveTab === 'pengujian') renderPengujian();
+        else if (currentActiveTab === 'analisis') renderAnalisis();
+        else if (currentActiveTab === 'rab') renderRAB();
+        else if (currentActiveTab === 'karbon') renderKarbon();
+        else if (currentActiveTab === 'ekspor') renderEkspor();
     } else if (activeModule === 'guides') {
         if (headingEl) headingEl.textContent = currentLang === 'EN' ? 'TESTING GUIDES (SNI & ASTM)' : 'PANDUAN PENGUJIAN (SNI & ASTM)';
         const curTopic = activeGuideTopic || 'concrete';
@@ -6506,6 +6812,7 @@ function updateSidebarAndWorkspaceForModule() {
 }
 
 function switchSubModuleView(moduleId, subViewId, element) {
+    stopBattleMusic();
     playSynthSound('click');
     currentSubModuleView[moduleId] = subViewId;
 
@@ -6523,6 +6830,7 @@ function switchSubModuleView(moduleId, subViewId, element) {
    MODULE 2 WORKSPACE: FINE AGGREGATE TESTING (SNI 1970 / ASTM C128 / C566 / C117)
    ========================================================================== */
 function renderFineAggregateWorkspace(subViewId) {
+    stopBattleMusic();
     if (!canvasView || !panelView) return;
     canvasView.classList.add('scroll-mode');
 
@@ -11510,6 +11818,7 @@ function renderCAUnitWeightWorkspace() {
 }
 
 function renderCoarseAggregateWorkspace(subViewId) {
+    stopBattleMusic();
     if (!canvasView || !panelView) return;
     canvasView.classList.add('scroll-mode');
 
