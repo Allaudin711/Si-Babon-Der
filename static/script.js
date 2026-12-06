@@ -6059,63 +6059,996 @@ function activateModule(moduleId) {
 const PDF_GUIDE_MAP = {
     'concrete': {
         topicId: 'concrete',
-        title: 'MODUL OPERASIONAL & SPESIFIKASI TEKNIS - SI BABON DER!',
-        titleEN: 'OPERATIONAL MANUAL & TECHNICAL SPECIFICATIONS - SI BABON DER!',
+        title: 'Panduan Pengujian Beton',
+        titleEN: 'Concrete Testing Guide',
         subtitle: 'Simulasi Balok Beton Bertulang & Silinder Uji Laboratorium Interaktif Berbasis Standar SNI 2847:2019 & ASTM International',
-        subtitleEN: 'Interactive Reinforced Concrete Beam & Lab Test Cylinder Simulation Based on SNI 2847:2019 & ASTM International',
+        subtitleEN: 'Interactive Reinforced Concrete Beam & Laboratory Cylinder Simulation Based on SNI 2847:2019 & ASTM International',
         badge: 'Rev 2.4 (2026) • SNI / ASTM / ACI',
         fileName: 'Panduan_Pengujian_Beton_SNI_ASTM.pdf',
         pdfPath: 'static/pdf/Panduan_Pengujian_Beton_SNI_ASTM.pdf',
         fileSize: '320 KB',
-        dateUpdated: 'Rev 2.4 (2026)',
-        standards: ['SNI 03-1974-2011 (Kuat Tekan Silinder)', 'SNI 4431:2011 / ASTM C78 (Kuat Lentur Balok)', 'SNI 2491:2014 / ASTM C496 (Tarik Belah)', 'SNI 7656:2012 (Mix Design)', 'SNI 2847:2019 (Beton Struktural)'],
-        summary: 'Panduan input takaran material, landasan perhitungan mekanika f\'c, fr, fsp, W/C ratio, serta aturan validasi komprehensif untuk uji silinder 150x300 mm dan balok standar 150x150x530 mm pada platform SI BABON DER!.',
-        sections: [
-            { title: '1. Ringkasan & Ruang Lingkup Pengujian', desc: 'Panduan takaran material satu benda uji standar untuk uji kuat tekan silinder (SNI 03-1974-2011 / ASTM C39), uji kuat lentur balok 4-titik (SNI 4431:2011 / ASTM C78), uji tarik belah silinder (SNI 2491:2014 / ASTM C496), dan validasi input simulator.' },
-            { title: '2. Landasan Perhitungan Mekanika', desc: 'Persamaan baku: Kuat Tekan f\'c = (P_ult / A) * F_L/D; Kuat Lentur fr = (P * L) / (b * d^2); Kuat Tarik Belah fsp = (2 * P_ult) / (pi * L * D); Rasio Air-Semen W/C = Water / Cement.' },
-            { title: '3. Pengujian 1: Uji Kuat Tekan Beton Silinder', desc: 'Spesifikasi silinder D 150 mm x L 300 mm (vol 0.0053 m3, netto 12.72 kg, cadangan 10% 13.8 kg). Nilai ideal mutu rendah (W/C 0.60), mutu standar (W/C 0.48), dan mutu tinggi (W/C 0.38). Batas aman W/C 0.40 - 0.55.' },
-            { title: '4. Pengujian 2: Uji Kuat Lentur Balok 4-Titik', desc: 'Balok standar 150 x 150 x 530 mm (vol 0.0119 m3, 28.6 kg, cadangan 31.5 kg, 2.25x silinder). Takaran mutu jalan kelas II vs utama. Validasi bentang, berat min 28.6 kg, dan penolakan patah di luar 1/3 bentang tengah selisih > 5% L.' },
-            { title: '5. Pengujian 3: Uji Kuat Tarik Belah Silinder', desc: 'Standar SNI 2491:2014 / ASTM C496 / EN 12390-6 menggunakan silinder 150 x 300 mm dengan pembebanan garis arah diametral.' },
-            { title: '6. Matriks Ringkasan Tiga Metode Pengujian', desc: 'Matriks komparasi dimensi, standar SNI & internasional, berat minimum campuran, dan tips praktis pemilihan mutu beton awal.' }
-        ]
+        dateUpdated: 'Rev 2.4 (2026)'
     },
     'fine-aggregate': {
         topicId: 'fine-aggregate',
-        title: 'Panduan Uji Agregat Halus (Fine Aggregate Guide)',
-        subtitle: 'Berat Jenis, Penyerapan, Kadar Lumpur & Gradasi Ayakan',
-        badge: 'SNI 1970:2008 / ASTM C128 / SNI 03-4142',
+        title: 'Panduan Pengujian Agregat Halus',
+        titleEN: 'Fine Aggregate Testing Guide',
+        subtitle: 'Pemeriksaan Agregat Halus: Enam Uji Laboratorium Agregat Berbasis Standar SNI & ASTM',
+        subtitleEN: 'Fine Aggregate Inspection: Six Laboratory Aggregate Tests Based on SNI & ASTM Standards',
+        badge: 'Rev 2.4 (2026) • SNI / ASTM',
         fileName: 'Panduan_Pengujian_Agregat_Halus_SNI.pdf',
         pdfPath: 'static/pdf/Panduan_Pengujian_Agregat_Halus_SNI.pdf',
         fileSize: '1.8 MB',
-        dateUpdated: '2026-11-20',
-        standards: ['SNI 1970:2008 (Berat Jenis & Absorpsi Pasir)', 'ASTM C128 (Specific Gravity & Absorption)', 'SNI 03-4142-1996 / ASTM C117 (Kadar Lumpur #200)', 'SNI 03-1968-1990 / ASTM C136 (Analisis Saringan)'],
-        summary: 'Tata cara karakterisasi pasir alam dan pasir olahan: penentuan berat jenis curah (bulk), berat jenis kering permukaan jenuh (SSD), kadar air riil, persentase bahan lolos saringan No. 200, penentuan modulus kehalusan butir (Fineness Modulus 2.3 - 3.1), serta uji kualitatif zat organik pelat warna Gardner.',
-        sections: [
-            { title: '1. Penentuan Kondisi SSD (Kerucut Abrams Pasir)', desc: 'Spesimen dipadatkan 25 kali tumbukan dalam kerucut kuningan; runtuh sebagian menandakan kondisi SSD tercapai.' },
-            { title: '2. Pengukuran Piknometer & Berat Jenis', desc: 'Pengukuran massa piknometer + air + pasir SSD untuk formula Bj Bulk, Bj SSD, dan persentase penyerapan air.' },
-            { title: '3. Uji Cuci Saringan No. 200 (Kadar Lumpur)', desc: 'Pencucian sampel di atas ayakan 0.075 mm; batas maksimal lumpur untuk beton struktural adalah 5.0%.' },
-            { title: '4. Gradasi Saringan & Fineness Modulus', desc: 'Ayakan susun ASTM (9.5mm, No.4, 8, 16, 30, 50, 100); hitung persen tertahan kumulatif dibagi 100.' },
-            { title: '5. Uji Kolorimetri Bahan Organik (ASTM C40)', desc: 'Perendaman sampel dalam larutan NaOH 3% selama 24 jam; bandingkan warna cairan dengan standar pelat warna kaca.' }
-        ]
+        dateUpdated: 'Rev 2.4 (2026)'
     },
     'coarse-aggregate': {
         topicId: 'coarse-aggregate',
-        title: 'Panduan Uji Agregat Kasar (Coarse Aggregate Guide)',
-        subtitle: 'Berat Jenis Kerikil, Uji Abrasi Los Angeles & Rongga',
-        badge: 'SNI 1969:2008 / ASTM C127 / SNI 2417:2008',
+        title: 'Panduan Pengujian Agregat Kasar',
+        titleEN: 'Coarse Aggregate Testing Guide',
+        subtitle: 'Pemeriksaan Agregat Kasar: Enam Uji Laboratorium Agregat Berbasis Standar SNI & ASTM',
+        subtitleEN: 'Coarse Aggregate Inspection: Six Laboratory Aggregate Tests Based on SNI & ASTM Standards',
+        badge: 'Rev 2.4 (2026) • SNI / ASTM',
         fileName: 'Panduan_Pengujian_Agregat_Kasar_SNI.pdf',
         pdfPath: 'static/pdf/Panduan_Pengujian_Agregat_Kasar_SNI.pdf',
         fileSize: '2.1 MB',
-        dateUpdated: '2026-11-20',
-        standards: ['SNI 1969:2008 / ASTM C127 (Berat Jenis Kerikil)', 'SNI 2417:2008 / ASTM C131 (Abrasi Los Angeles)', 'SNI 03-4804-1998 / ASTM C29 (Berat Isi & Rongga)', 'ASTM C136 (Analisis Gradasi Kerikil)'],
-        summary: 'Prosedur pengujian fisik kerikil dan batu pecah (split): penimbangan dalam keranjang kawat terendam air untuk berat jenis kering dan SSD, uji ketahanan abrasi mekanik bejana Los Angeles (500 putaran, bola baja & ayakan 1.7 mm), berat isi gembur dan padat rodding 25 tusukan, serta distribusi gradasi butir nominal.',
-        sections: [
-            { title: '1. Penimbangan Hidrostatis (Archimedes)', desc: 'Spesimen direndam 24 jam, dilap SSD, lalu ditimbang di udara dan di dalam air menggunakan neraca hidrostatik.' },
-            { title: '2. Uji Ketahanan Abrasi Mesin Los Angeles', desc: 'Drum berputar 30-33 rpm sebanyak 500 putaran dengan muatan bola baja; fraksi lolos No.12 (< 1.7 mm) ditimbang untuk nilai abrasi (< 40%).' },
-            { title: '3. Berat Isi & Persentase Rongga Udara', desc: 'Pengukuran wadah logam terkalibrasi kondisi lepas vs rodding 3 lapis; kalkulasi densitas dan rongga antar butir agregat.' },
-            { title: '4. Analisis Gradasi & Ukuran Butir Maksimum', desc: 'Pemisahan fraksi ukuran split 10-20 mm atau 20-40 mm memastikan kurva gradasi menerus ideal untuk mix design beton.' }
-        ]
-    }};
+        dateUpdated: 'Rev 2.4 (2026)'
+    }
+};
+
+const GUIDE_TOPIC_THEMES = {
+    'concrete': {
+        accent: '#00f0ff',
+        badgeBg: '#2563eb',
+        borderSoft: 'rgba(0, 240, 255, 0.28)',
+        tintBg: 'rgba(0, 240, 255, 0.08)',
+        eyebrow: '#38bdf8'
+    },
+    'fine-aggregate': {
+        accent: '#f59e0b',
+        badgeBg: '#d97706',
+        borderSoft: 'rgba(245, 158, 11, 0.30)',
+        tintBg: 'rgba(245, 158, 11, 0.09)',
+        eyebrow: '#fbbf24'
+    },
+    'coarse-aggregate': {
+        accent: '#e05638',
+        badgeBg: '#c2410c',
+        borderSoft: 'rgba(224, 86, 56, 0.32)',
+        tintBg: 'rgba(224, 86, 56, 0.09)',
+        eyebrow: '#fb923c'
+    }
+};
+
+function getGuideTheme(topicId) {
+    return GUIDE_TOPIC_THEMES[topicId] || GUIDE_TOPIC_THEMES['concrete'];
+}
+
+function buildGuideSectionTitle(num, title, theme) {
+    return `
+        <div class="guide-section-title" style="color: ${theme.accent};">
+            <span style="background: ${theme.badgeBg}; color: #fff; width: 18px; height: 18px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; margin-right: 6px;">${num}</span>
+            ${title}
+        </div>
+    `;
+}
+
+function buildGuideHeaderHTML(guide, theme, isEn, extraChips = []) {
+    const eyebrow = isEn ? 'OPERATIONAL MANUAL &amp; TECHNICAL SPECIFICATIONS' : 'MODUL OPERASIONAL &amp; SPESIFIKASI TEKNIS';
+    const subtitle = isEn ? (guide.subtitleEN || guide.subtitle) : guide.subtitle;
+    const specChip = isEn ? 'OFFICIAL SPEC' : 'SPESIFIKASI RESMI';
+    const chips = extraChips.length ? extraChips : [
+        { text: isEn ? 'Edition: Rev 2.4 (2026)' : 'Edisi: Rev 2.4 (2026)', bg: theme.tintBg, fg: theme.eyebrow, bd: theme.borderSoft },
+        { text: isEn ? 'Format: SNI / ASTM / ACI' : 'Format: SNI / ASTM / ACI', bg: 'rgba(0, 240, 255, 0.08)', fg: '#38bdf8', bd: 'rgba(0, 240, 255, 0.25)' },
+        { text: isEn ? 'Status: Verified Standards' : 'Status: Terverifikasi Standar', bg: 'rgba(16, 185, 129, 0.12)', fg: 'var(--accent-emerald)', bd: 'rgba(16, 185, 129, 0.35)' },
+        { text: isEn ? 'Web Access: GitHub Pages' : 'Akses Web: GitHub Pages', bg: 'rgba(56, 189, 248, 0.1)', fg: '#38bdf8', bd: 'rgba(56, 189, 248, 0.3)' }
+    ];
+    const chipsHtml = chips.map(c =>
+        `<span class="telemetry-chip" style="background: ${c.bg}; color: ${c.fg}; border: 1px solid ${c.bd}; font-size: 10px; padding: 3px 8px; border-radius: 4px;">${c.text}</span>`
+    ).join('');
+
+    return `
+        <div class="guide-doc-header" style="border-bottom-color: ${theme.borderSoft};">
+            <div>
+                <div style="font-size: 10px; font-weight: 800; color: ${theme.eyebrow}; letter-spacing: 1.2px; text-transform: uppercase; font-family: var(--font-mono); margin-bottom: 4px;">
+                    ${eyebrow}
+                </div>
+                <div class="guide-doc-title">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${theme.accent}" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    <span>SI BABON DER!</span>
+                    <span class="telemetry-chip" style="background: ${theme.tintBg}; color: ${theme.accent}; border: 1px solid ${theme.borderSoft}; font-size: 10px; padding: 2px 8px; border-radius: 4px;">${isEn ? (guide.titleEN || guide.title) : guide.title}</span>
+                </div>
+                <div style="font-size: 12px; color: var(--text-pure); margin-top: 4px; font-weight: 600; line-height: 1.4;">
+                    ${subtitle}
+                </div>
+                <div class="guide-doc-meta" style="margin-top: 8px; display:flex; flex-wrap:wrap; gap:6px;">
+                    ${chipsHtml}
+                </div>
+            </div>
+            <div style="text-align: right;">
+                <span class="telemetry-chip live-chip"><span class="dot-live" style="background: ${theme.accent}; box-shadow: 0 0 6px ${theme.accent};"></span>${specChip}</span>
+                <div style="font-size: 10px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 6px;">${guide.dateUpdated}</div>
+            </div>
+        </div>
+    `;
+}
+
+function buildGuideScopeCardsHTML(cards, accentColor) {
+    return `
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 8px;">
+            ${cards.map(card => `
+                <div style="background: rgba(8, 16, 36, 0.7); border: 1px solid var(--border-dim); border-radius: 8px; padding: 10px 12px;">
+                    <div style="font-weight: 800; color: #fff; font-size: 11.5px; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
+                        <span style="color: ${card.dotColor || accentColor};">&bull;</span> ${card.title}
+                    </div>
+                    <div style="font-size: 11px; color: var(--text-muted); line-height: 1.45;">
+                        ${card.desc}
+                    </div>
+                </div>
+            `).join('')}
+        </div>
+    `;
+}
+
+function buildGuideTestFormulaBlockHTML(block, theme, isEn) {
+    const notationLabel = isEn ? 'NOTATION LEGEND' : 'KETERANGAN NOTASI';
+    const formulasHtml = block.formulas.map(f => `
+        <div style="margin-bottom: 6px;">
+            <div style="font-size: 13px; font-weight: 800; color: #fff;">${f.expr}</div>
+            ${f.label ? `<div style="font-size: 10.5px; color: var(--text-muted); font-family: var(--font-main);">${f.label}</div>` : ''}
+        </div>
+    `).join('');
+
+    const stepsHtml = (block.steps && block.steps.length) ? `
+        <ul class="guide-steps-list" style="margin-top: 4px; margin-bottom: 6px; font-size: 11px;">
+            ${block.steps.map(s => `<li>${s}</li>`).join('')}
+        </ul>
+    ` : '';
+
+    const notationsHtml = (block.notations && block.notations.length) ? `
+        <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border-dim);">
+            <div style="font-size: 9.5px; font-weight: 800; color: var(--text-muted); letter-spacing: 0.7px; margin-bottom: 5px; font-family: var(--font-mono);">${notationLabel}</div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 4px 12px; font-size: 11px; font-family: var(--font-main); color: var(--text-secondary);">
+                ${block.notations.map(n => `<div><strong style="color: #fff; font-family: var(--font-mono);">${n.sym}</strong> : ${n.desc}</div>`).join('')}
+            </div>
+        </div>
+    ` : '';
+
+    const noteHtml = block.note ? `
+        <div style="margin-top: 8px; background: ${theme.tintBg}; border: 1px solid ${theme.borderSoft}; border-radius: 6px; padding: 7px 10px; font-size: 11px; color: #f8fafc; font-family: var(--font-main); line-height: 1.45;">
+            ${block.note}
+        </div>
+    ` : '';
+
+    return `
+        <div class="guide-formula-card" style="border-left: 3.5px solid ${theme.accent}; border-color: ${theme.borderSoft}; border-left-color: ${theme.accent};">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
+                <span style="font-size: 10.5px; font-weight: 800; color: ${theme.eyebrow};">${block.title}</span>
+                ${block.limit ? `<span style="font-size: 10px; font-weight: 700; color: var(--accent-emerald); font-family: var(--font-mono);">${block.limit}</span>` : ''}
+            </div>
+            ${formulasHtml}
+            ${stepsHtml}
+            ${notationsHtml}
+            ${noteHtml}
+        </div>
+    `;
+}
+
+function buildGuideDataTableHTML(headers, rows, accentColor) {
+    return `
+        <div style="overflow-x: auto; margin-bottom: 10px;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 11.5px;">
+                <tr style="background: rgba(18, 33, 66, 0.85); border-bottom: 1px solid var(--border-bright);">
+                    ${headers.map((h, i) => `<th style="padding: 6px 10px; text-align: ${h.align || 'left'}; color: ${i === 0 ? accentColor : (h.color || '#cbd5e1')}; ${h.width ? 'width:' + h.width + ';' : ''}">${h.text}</th>`).join('')}
+                </tr>
+                ${rows.map((r, rIdx) => `
+                    <tr style="border-bottom: 1px solid var(--border-dim); ${rIdx % 2 === 0 ? 'background: rgba(8, 16, 36, 0.5);' : ''}">
+                        ${r.map((cell, cIdx) => `<td style="padding: 6px 10px; text-align: ${headers[cIdx]?.align || 'left'}; color: ${cIdx === 0 ? '#fff' : (headers[cIdx]?.cellColor || 'var(--text-secondary)')}; font-weight: ${cIdx === 0 ? '700' : '500'};">${cell}</td>`).join('')}
+                    </tr>
+                `).join('')}
+            </table>
+        </div>
+    `;
+}
+
+function buildGuideActionButtonsHTML(guide, isEn) {
+    return `
+        <div style="display:flex; gap:10px; justify-content: flex-end; padding-top: 10px; border-top: 1px solid var(--border-dim); flex-wrap: wrap;">
+            <a href="${guide.pdfPath}" target="_blank" class="btn-preview-pdf" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; font-size:11.5px; padding:8px 14px; border-radius:6px;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                ${isEn ? 'Open PDF in New Tab' : 'Buka PDF di Tab Baru'}
+            </a>
+            <a href="${guide.pdfPath}" download="${guide.fileName}" class="btn-download-pdf" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; font-size:11.5px; padding:8px 16px; border-radius:6px; width:auto;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                ${isEn ? `Download PDF (${guide.fileSize})` : `Unduh Dokumen PDF (${guide.fileSize})`}
+            </a>
+        </div>
+    `;
+}
+
+function renderConcreteGuideHTML(guide, theme, isEn) {
+    const scopeCards = isEn ? [
+        { title: 'Cylinder Compressive Strength Test', desc: '150 &times; 300 mm cylinder per <strong>SNI 03-1974-2011 / ASTM C39</strong> and <strong>SNI 7656:2012</strong> mix design.', dotColor: '#00f0ff' },
+        { title: '4-Point Beam Flexural Strength Test', desc: '150 &times; 150 &times; 530 mm standard beam per <strong>SNI 4431:2011 / ASTM C78</strong> (third-point loading).', dotColor: 'var(--accent-gold)' },
+        { title: 'Cylinder Splitting Tensile Test', desc: '150 &times; 300 mm cylinder per <strong>SNI 2491:2014 / ASTM C496 / EN 12390-6</strong>.', dotColor: 'var(--accent-crimson)' },
+        { title: 'Simulator Input Validation', desc: 'W/C ratio boundaries, minimum &amp; maximum batch mass, span geometry, and fracture zone validity.', dotColor: 'var(--accent-emerald)' }
+    ] : [
+        { title: 'Uji Kuat Tekan Silinder', desc: 'Benda uji silinder 150 &times; 300 mm dengan acuan <strong>SNI 03-1974-2011 / ASTM C39</strong> dan mix design <strong>SNI 7656:2012</strong>.', dotColor: '#00f0ff' },
+        { title: 'Uji Kuat Lentur Balok 4-Titik', desc: 'Balok standar 150 &times; 150 &times; 530 mm dengan acuan <strong>SNI 4431:2011 / ASTM C78</strong> (beban sepertiga bentang).', dotColor: 'var(--accent-gold)' },
+        { title: 'Uji Kuat Tarik Belah Silinder', desc: 'Silinder 150 &times; 300 mm dengan acuan <strong>SNI 2491:2014 / ASTM C496 / EN 12390-6</strong>.', dotColor: 'var(--accent-crimson)' },
+        { title: 'Validasi Input Simulator', desc: 'Batas rasio air-semen (FAS), bobot minimum &amp; maksimum campuran, dimensi bentang, dan keabsahan lokasi patah.', dotColor: 'var(--accent-emerald)' }
+    ];
+
+    const matrixHeaders = isEn ? [
+        { text: 'No', align: 'center', width: '36px' },
+        { text: 'Test Method' },
+        { text: 'SNI Standard' },
+        { text: 'International Standard' },
+        { text: 'Specimen' },
+        { text: 'Min. Batch Mass', color: 'var(--accent-gold)', cellColor: 'var(--accent-gold)' }
+    ] : [
+        { text: 'No', align: 'center', width: '36px' },
+        { text: 'Metode Pengujian' },
+        { text: 'Standar SNI' },
+        { text: 'Standar Internasional' },
+        { text: 'Benda Uji' },
+        { text: 'Berat Min. Campuran', color: 'var(--accent-gold)', cellColor: 'var(--accent-gold)' }
+    ];
+
+    const matrixRows = isEn ? [
+        ['1', 'Cylinder Compressive Test', 'SNI 03-1974-2011', 'ASTM C39', 'Cylinder 150&times;300 mm', '12.72 kg (13.8 kg)'],
+        ['2', '4-Point Beam Flexural Test', 'SNI 4431:2011', 'ASTM C78', 'Beam 150&times;150&times;530 mm', '28.6 kg (&plusmn;31 kg)'],
+        ['3', 'Splitting Tensile Test', 'SNI 2491:2014', 'ASTM C496 / EN 12390-6', 'Cylinder 150&times;300 mm', '12.72 kg (13.8 kg)']
+    ] : [
+        ['1', 'Uji Kuat Tekan Silinder', 'SNI 03-1974-2011', 'ASTM C39', 'Silinder 150&times;300 mm', '12,72 kg (13,8 kg)'],
+        ['2', 'Uji Kuat Lentur Balok 4-Titik', 'SNI 4431:2011', 'ASTM C78', 'Balok 150&times;150&times;530 mm', '28,6 kg (&plusmn;31 kg)'],
+        ['3', 'Uji Kuat Tarik Belah Silinder', 'SNI 2491:2014', 'ASTM C496 / EN 12390-6', 'Silinder 150&times;300 mm', '12,72 kg (13,8 kg)']
+    ];
+
+    return `
+        <div class="guides-workspace-container">
+            <div class="guide-viewer-box" style="border-color: ${theme.borderSoft};">
+                ${buildGuideHeaderHTML(guide, theme, isEn)}
+
+                <div class="guide-section">
+                    ${buildGuideSectionTitle(1, isEn ? 'Summary &amp; Testing Scope' : 'Ringkasan &amp; Ruang Lingkup Pengujian', theme)}
+                    <div class="guide-section-body" style="font-size: 12px; line-height: 1.6; color: var(--text-secondary); margin-bottom: 10px;">
+                        ${isEn
+                            ? 'This guide summarizes <strong>material batch inputs</strong>, <strong>mechanics calculation basis</strong>, and <strong>validation rules</strong> for three concrete test methods on <strong>SI BABON DER!</strong>: cylinder compression, 4-point beam flexure, and splitting tensile strength.'
+                            : 'Modul ini merangkum panduan <strong>input takaran material</strong>, <strong>landasan perhitungan</strong>, serta <strong>aturan validasi</strong> untuk tiga metode pengujian beton pada platform <strong>SI BABON DER!</strong>: kuat tekan silinder, kuat lentur balok 4-titik, dan kuat tarik belah silinder.'}
+                    </div>
+                    ${buildGuideScopeCardsHTML(scopeCards, theme.accent)}
+                </div>
+
+                <div class="guide-section">
+                    ${buildGuideSectionTitle(2, isEn ? 'Mechanics Calculation Basis' : 'Landasan Perhitungan Mekanika', theme)}
+                    <div class="guide-formula-card" style="border-left: 3.5px solid var(--cyan-neon);">
+                        <div style="font-size: 10.5px; font-weight: 800; color: var(--cyan-neon); margin-bottom: 3px;">
+                            ${isEn ? 'EQUATION 1: CYLINDER COMPRESSIVE STRENGTH (SNI 03-1974-2011 / ASTM C39)' : 'PERSAMAAN 1: KUAT TEKAN SILINDER (SNI 03-1974-2011 / ASTM C39)'}
+                        </div>
+                        <div style="font-size: 14px; font-weight: 800; color: #fff; margin: 4px 0;">f'c = (P_ult / A) &times; F_L/D</div>
+                        <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-main); line-height: 1.4;">
+                            ${isEn
+                                ? '<strong>P_ult</strong> = Ultimate hydraulic load (N), <strong>A</strong> = &frac14; &pi; D&sup2; (mm&sup2;), <strong>F_L/D</strong> = Height-to-diameter correction factor (1.00 for 150 &times; 300 mm).'
+                                : '<strong>P_ult</strong> = Beban runtuh mesin hidrolik (N), <strong>A</strong> = &frac14; &pi; D&sup2; (mm&sup2;), <strong>F_L/D</strong> = Faktor koreksi rasio tinggi terhadap diameter (1,00 untuk 150 &times; 300 mm).'}
+                        </div>
+                    </div>
+
+                    <div class="guide-formula-card" style="border-left: 3.5px solid var(--accent-gold);">
+                        <div style="font-size: 10.5px; font-weight: 800; color: var(--accent-gold); margin-bottom: 3px;">
+                            ${isEn ? 'EQUATION 2: 4-POINT BEAM FLEXURAL STRENGTH (SNI 4431:2011 / ASTM C78)' : 'PERSAMAAN 2: KUAT LENTUR BALOK 4-TITIK (SNI 4431:2011 / ASTM C78)'}
+                        </div>
+                        <div style="font-size: 14px; font-weight: 800; color: #fff; margin: 4px 0;">fr = (P &times; L) / (b &times; d&sup2;) [MPa]</div>
+                        <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-main); line-height: 1.4;">
+                            ${isEn
+                                ? '<strong>P</strong> = Maximum load (N), <strong>L</strong> = Support span (mm), <strong>b</strong> = Width (mm), <strong>d</strong> = Depth (mm). Valid for fracture inside the middle third.'
+                                : '<strong>P</strong> = Beban maksimum (N), <strong>L</strong> = Bentang tumpuan (mm), <strong>b</strong> = Lebar balok (mm), <strong>d</strong> = Tinggi balok (mm). Berlaku bila patah di sepertiga bentang tengah.'}
+                        </div>
+                    </div>
+
+                    <div class="guide-formula-card" style="border-left: 3.5px solid var(--accent-crimson);">
+                        <div style="font-size: 10.5px; font-weight: 800; color: var(--accent-crimson); margin-bottom: 3px;">
+                            ${isEn ? 'EQUATION 3: SPLITTING TENSILE STRENGTH (SNI 2491:2014 / ASTM C496)' : 'PERSAMAAN 3: KUAT TARIK BELAH SILINDER (SNI 2491:2014 / ASTM C496)'}
+                        </div>
+                        <div style="font-size: 14px; font-weight: 800; color: #fff; margin: 4px 0;">fsp = (2 &times; P_ult) / (&pi; &times; L &times; D) [MPa]</div>
+                        <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-main); line-height: 1.4;">
+                            ${isEn
+                                ? '<strong>P_ult</strong> = Maximum diametral line load (N), <strong>L</strong> = Cylinder length (mm), <strong>D</strong> = Diameter (mm).'
+                                : '<strong>P_ult</strong> = Beban garis diametral maksimum (N), <strong>L</strong> = Panjang silinder (mm), <strong>D</strong> = Diameter silinder (mm).'}
+                        </div>
+                    </div>
+
+                    <div class="guide-formula-card" style="border-left: 3.5px solid #a855f7;">
+                        <div style="font-size: 10.5px; font-weight: 800; color: #a855f7; margin-bottom: 3px;">
+                            ${isEn ? 'EQUATION 4: WATER-CEMENT RATIO (W/C) &amp; SPECIMEN VOLUME' : 'PERSAMAAN 4: RASIO AIR-SEMEN (FAS) &amp; VOLUME BENDA UJI'}
+                        </div>
+                        <div style="font-size: 13.5px; font-weight: 800; color: #fff; margin: 4px 0;">
+                            ${isEn ? 'W/C = Water (kg) / Cement (kg) &nbsp;|&nbsp; V_cyl = 0.0053 m&sup3; (&approx;12.72 kg)' : 'FAS = Air (kg) / Semen (kg) &nbsp;|&nbsp; V_silinder = 0,0053 m&sup3; (&approx;12,72 kg)'}
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-main); line-height: 1.4;">
+                            ${isEn
+                                ? 'Assuming concrete unit weight of &plusmn;2,400 kg/m&sup3;, one cylinder requires &plusmn;12.72 kg net (&plusmn;13.8 kg with 10% allowance) and one beam requires &plusmn;28.6 kg (&plusmn;31.5 kg with allowance).'
+                                : 'Dengan bobot isi beton &plusmn;2.400 kg/m&sup3;, satu silinder membutuhkan &plusmn;12,72 kg bersih (&plusmn;13,8 kg dengan cadangan 10%) dan satu balok standar membutuhkan &plusmn;28,6 kg (&plusmn;31,5 kg dengan cadangan).'}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="guide-section">
+                    ${buildGuideSectionTitle(3, isEn ? 'Cylinder Compressive Test: Ideal Batch Values (150 &times; 300 mm)' : 'Pengujian 1: Takaran Ideal Silinder Kuat Tekan (150 &times; 300 mm)', theme)}
+                    ${buildGuideDataTableHTML(
+                        isEn
+                            ? [{ text: 'Input Parameter' }, { text: 'Low Grade (15–20 MPa)', align: 'center' }, { text: 'Standard Grade (25–30 MPa)', align: 'center', color: 'var(--accent-emerald)' }, { text: 'High Grade (35–40 MPa)', align: 'center', color: 'var(--accent-gold)' }]
+                            : [{ text: 'Parameter Input' }, { text: 'Mutu Rendah (15–20 MPa)', align: 'center' }, { text: 'Mutu Standar (25–30 MPa)', align: 'center', color: 'var(--accent-emerald)' }, { text: 'Mutu Tinggi (35–40 MPa)', align: 'center', color: 'var(--accent-gold)' }],
+                        isEn ? [
+                            ['Portland Cement (kg)', '2.0 kg', '2.5 kg', '3.0 kg'],
+                            ['Fine Aggregate (kg)', '4.5 kg', '4.1 kg', '3.8 kg'],
+                            ['Coarse Aggregate (kg)', '6.0 kg', '6.0 kg', '5.9 kg'],
+                            ['Water (Liters)', '1.2 L', '1.2 L', '1.15 L'],
+                            ['W/C Ratio (Target)', '0.60', '0.48', '0.38']
+                        ] : [
+                            ['Semen Portland (kg)', '2,0 kg', '2,5 kg', '3,0 kg'],
+                            ['Agregat Halus (kg)', '4,5 kg', '4,1 kg', '3,8 kg'],
+                            ['Agregat Kasar (kg)', '6,0 kg', '6,0 kg', '5,9 kg'],
+                            ['Air (Liter)', '1,2 L', '1,2 L', '1,15 L'],
+                            ['Rasio Air-Semen (Target)', '0,60', '0,48', '0,38']
+                        ],
+                        theme.accent
+                    )}
+                    <div style="background: rgba(8, 16, 36, 0.7); border: 1px solid var(--border-dim); border-radius: 8px; padding: 10px 12px;">
+                        <ul class="guide-steps-list" style="margin: 0; font-size: 11.5px;">
+                            ${isEn
+                                ? '<li><strong>Safe W/C Ratio:</strong> Keep between <strong>0.40 – 0.55</strong>. Values &gt; 0.60 reduce strength and cause bleeding; &lt; 0.38 reduce workability without admixtures.</li><li><strong>Volume Validation:</strong> Minimum batch total is <strong>12.72 kg</strong> net (or <strong>13.8 kg</strong> with 10% allowance).</li>'
+                                : '<li><strong>Batas Aman FAS:</strong> Jaga di kisaran <strong>0,40 – 0,55</strong>. Nilai &gt; 0,60 menurunkan kuat tekan; &lt; 0,38 membuat adukan sulit dipadatkan tanpa bahan tambah.</li><li><strong>Validasi Volume:</strong> Total campuran minimal <strong>12,72 kg</strong> bersih (atau <strong>13,8 kg</strong> dengan cadangan 10%).</li>'}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="guide-section">
+                    ${buildGuideSectionTitle(4, isEn ? '4-Point Beam Flexural &amp; Splitting Tensile Rules' : 'Pengujian 2 &amp; 3: Lentur Balok 4-Titik &amp; Tarik Belah', theme)}
+                    ${buildGuideDataTableHTML(
+                        isEn
+                            ? [{ text: 'Beam Input (150&times;150&times;530 mm)' }, { text: 'Class II Road (~25 MPa)', align: 'center', color: 'var(--accent-emerald)' }, { text: 'Primary Road (~35 MPa / Fs 4.5)', align: 'center', color: 'var(--accent-gold)' }]
+                            : [{ text: 'Input Balok (150&times;150&times;530 mm)' }, { text: 'Mutu Jalan Kelas II (~25 MPa)', align: 'center', color: 'var(--accent-emerald)' }, { text: 'Mutu Jalan Utama (~35 MPa / Fs 4,5)', align: 'center', color: 'var(--accent-gold)' }],
+                        isEn ? [
+                            ['Portland Cement (kg)', '5.6 kg', '6.8 kg'],
+                            ['Fine Aggregate (kg)', '9.2 kg', '8.5 kg'],
+                            ['Coarse Aggregate (kg)', '13.5 kg', '13.3 kg'],
+                            ['Water (Liters)', '2.7 L', '2.6 L'],
+                            ['W/C Ratio', '0.48', '0.38']
+                        ] : [
+                            ['Semen Portland (kg)', '5,6 kg', '6,8 kg'],
+                            ['Agregat Halus (kg)', '9,2 kg', '8,5 kg'],
+                            ['Agregat Kasar (kg)', '13,5 kg', '13,3 kg'],
+                            ['Air (Liter)', '2,7 L', '2,6 L'],
+                            ['Rasio Air-Semen', '0,48', '0,38']
+                        ],
+                        theme.accent
+                    )}
+                    <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 8px; padding: 10px 12px; font-size: 11.5px; color: #e0f2fe; line-height: 1.5;">
+                        ${isEn
+                            ? '<strong>Validation Note:</strong> Beam length must exceed support span by at least 50 mm, minimum batch mass is <strong>28.6 kg</strong>, and fractures &gt; 5% of span outside the middle third are rejected per SNI 4431:2011. Splitting tensile uses the same cylinder specimen as Compression.'
+                            : '<strong>Catatan Validasi:</strong> Panjang balok minimal melampaui bentang + 50 mm, berat campuran min. <strong>28,6 kg</strong>, dan bidang patah di luar 1/3 bentang tengah selisih &gt; 5% L dinyatakan tidak sah sesuai SNI 4431:2011. Tarik belah memakai benda uji silinder yang sama dengan Uji Tekan.'}
+                    </div>
+                </div>
+
+                <div class="guide-section">
+                    ${buildGuideSectionTitle(5, isEn ? 'Concrete Test Methods Summary Matrix' : 'Matriks Ringkasan Metode Pengujian Beton', theme)}
+                    ${buildGuideDataTableHTML(matrixHeaders, matrixRows, theme.accent)}
+                    <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 8px; padding: 10px 14px; font-size: 11.5px; color: #a7f3d0; line-height: 1.5;">
+                        <strong><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline; margin-right:4px;"><polyline points="20 6 9 17 4 12"></polyline></svg> ${isEn ? 'Practical Tip:' : 'Tips Praktis:'}</strong>
+                        ${isEn
+                            ? 'Start with standard structural grade (f\'c 25–30 MPa, W/C 0.48), then compare against low and high grades to observe the effect of W/C ratio on ultimate capacity.'
+                            : 'Gunakan mutu struktural standar (f\'c 25–30 MPa, FAS 0,48) sebagai titik awal pengisian form, lalu bandingkan dengan mutu rendah dan tinggi untuk melihat pengaruh FAS terhadap kapasitas beban.'}
+                    </div>
+                </div>
+
+                ${buildGuideActionButtonsHTML(guide, isEn)}
+            </div>
+        </div>
+    `;
+}
+
+function renderFineAggregateGuideHTML(guide, theme, isEn) {
+    const scopeCards = isEn ? [
+        { title: 'Test 1: Specific Gravity &amp; Absorption', desc: 'Bulk dry, bulk SSD, apparent SG, and water absorption using a pycnometer (<strong>SNI 1970:2008 / ASTM C128</strong>).' },
+        { title: 'Test 2: Moisture Content', desc: 'Free water percentage in sand for mix-water adjustment (<strong>SNI 03-1971-1990 / ASTM C566</strong>).' },
+        { title: 'Test 3: Silt Content (#200)', desc: 'Silt fraction via washing or shaking settlement method (<strong>SNI S-04-1989-F / ASTM C117</strong>).' },
+        { title: 'Test 4: Bulk Density &amp; Voids', desc: 'Rodded, loose, and SSD unit weight plus inter-particle void ratio (<strong>SNI 03-4804-1998 / ASTM C29</strong>).' },
+        { title: 'Test 5: Gradation &amp; Fineness Modulus', desc: 'Particle size distribution and fineness modulus across zones 1–4 (<strong>SNI 03-1968-1990 / ASTM C136</strong>).' },
+        { title: 'Test 6: Organic Impurities', desc: 'Qualitative 3% NaOH colorimetric check against Gardner No. 3 plate (<strong>SNI 2816:2014 / ASTM C40</strong>).' }
+    ] : [
+        { title: 'Pengujian 1: Berat Jenis &amp; Penyerapan Air', desc: 'Menentukan berat jenis curah kering, SSD, semu, dan penyerapan air dengan piknometer (<strong>SNI 1970:2008 / ASTM C128</strong>).' },
+        { title: 'Pengujian 2: Kadar Air Asli', desc: 'Menentukan persentase air dalam agregat halus sebagai koreksi air pencampur (<strong>SNI 03-1971-1990 / ASTM C566</strong>).' },
+        { title: 'Pengujian 3: Kandungan Lumpur (#200)', desc: 'Menentukan persentase lumpur dengan cara cucian dan cara kocokan (<strong>SNI S-04-1989-F / ASTM C117</strong>).' },
+        { title: 'Pengujian 4: Bobot Isi &amp; Rongga Udara', desc: 'Menentukan berat isi padat, gembur, SSD, serta kadar rongga udara antar butir (<strong>SNI 03-4804-1998 / ASTM C29</strong>).' },
+        { title: 'Pengujian 5: Gradasi &amp; MHB', desc: 'Menentukan distribusi butiran, zona gradasi 1–4, dan modulus halus butir (<strong>SNI 03-1968-1990 / ASTM C136</strong>).' },
+        { title: 'Pengujian 6: Bahan Organik', desc: 'Mendeteksi bahan organik dengan larutan NaOH 3% dan pelat warna standar No. 3 (<strong>SNI 2816:2014 / ASTM C40</strong>).' }
+    ];
+
+    const formulaBlocks = isEn ? [
+        {
+            title: 'TEST 1: SPECIFIC GRAVITY &amp; ABSORPTION (SNI 1970:2008 / ASTM C128)',
+            limit: 'Target: SG 2.4–2.9 | Abs &lt; 3%',
+            formulas: [
+                { expr: 'SdAH = AAH / (BAH + SAH - CAH)', label: 'Bulk dry specific gravity' },
+                { expr: 'SsAH = SAH / (BAH + SAH - CAH) &nbsp;|&nbsp; SaAH = AAH / (BAH + AAH - CAH)', label: 'Bulk SSD &amp; apparent specific gravity' },
+                { expr: 'SWAH = ((SAH - AAH) / AAH) &times; 100%', label: 'Water absorption (%)' }
+            ],
+            notations: [
+                { sym: 'SAH', desc: 'SSD specimen mass (g)' },
+                { sym: 'AAH', desc: 'Oven-dry specimen mass (g)' },
+                { sym: 'BAH', desc: 'Pycnometer filled with water (g)' },
+                { sym: 'CAH', desc: 'Pycnometer + specimen + water to mark (g)' }
+            ]
+        },
+        {
+            title: 'TEST 2: MOISTURE CONTENT (SNI 03-1971-1990 / ASTM C566)',
+            limit: 'Lab ref: 2.0–7.0%',
+            formulas: [
+                { expr: 'W3AH = W2AH - W1AH &nbsp;|&nbsp; W5AH = W4AH - W1AH', label: 'Net wet mass and net oven-dry mass (dried at 110 &plusmn; 5 &deg;C)' },
+                { expr: 'KAAH = ((W3AH - W5AH) / W5AH) &times; 100%', label: 'Moisture content (%)' }
+            ],
+            notations: [
+                { sym: 'W1AH', desc: 'Pan mass (g)' },
+                { sym: 'W2AH', desc: 'Pan + wet specimen mass (g)' },
+                { sym: 'W3AH', desc: 'Net wet specimen mass (g)' },
+                { sym: 'W4AH', desc: 'Pan + oven-dry specimen mass (g)' },
+                { sym: 'W5AH', desc: 'Net oven-dry specimen mass (g)' },
+                { sym: 'KAAH', desc: 'Moisture content (%)' }
+            ]
+        },
+        {
+            title: 'TEST 3: SILT CONTENT (SNI S-04-1989-F / ASTM C117)',
+            limit: 'Max allowable: 5.0%',
+            formulas: [
+                { expr: 'KLAH (Washing) = ((AAH - BAH) / AAH) &times; 100%', label: 'Loss by washing over #200 (0.075 mm) sieve' },
+                { expr: 'KLAH (Shaking) = (VLAH / VPAH) &times; 100%', label: 'Settled silt volume vs initial sand volume (130 cc)' }
+            ],
+            notations: [
+                { sym: 'AAH', desc: 'Initial oven-dry mass, g (washing)' },
+                { sym: 'BAH', desc: 'Washed oven-dry mass, g (washing)' },
+                { sym: 'VPAH', desc: 'Initial sample volume, 130 cc (shaking)' },
+                { sym: 'VLAH', desc: 'Settled silt volume, cc (shaking)' },
+                { sym: 'KLAH', desc: 'Fine aggregate silt content (%)' }
+            ]
+        },
+        {
+            title: 'TEST 4: BULK DENSITY &amp; VOID CONTENT (SNI 03-4804-1998 / ASTM C29)',
+            limit: 'Density: 1,200–1,800 kg/m&sup3; | Voids: 30–45%',
+            formulas: [
+                { expr: 'MAH = (BAH - AAH) / VAH &nbsp;|&nbsp; MgAH = (CAH - AAH) / VAH', label: 'Rodded bulk density &amp; loose bulk density (kg/m&sup3;)' },
+                { expr: 'MSSDAH = MAH &times; (1 + SWAH / 100)', label: 'SSD bulk density using SWAH from Test 1' },
+                { expr: 'KRAH = ((SdAH &times; WAH - MAH) / (SdAH &times; WAH)) &times; 100%', label: 'Air void content (%) using SdAH from Test 1 and WAH = 998 kg/m&sup3;' }
+            ],
+            notations: [
+                { sym: 'VAH', desc: 'Cylinder volume (m&sup3;)' },
+                { sym: 'AAH', desc: 'Empty cylinder mass (kg)' },
+                { sym: 'BAH', desc: 'Rodded dry aggregate + cylinder (kg)' },
+                { sym: 'CAH', desc: 'Loose dry aggregate + cylinder (kg)' },
+                { sym: 'SWAH / SdAH', desc: 'Absorption (%) &amp; Bulk dry SG from Test 1' },
+                { sym: 'WAH', desc: 'Water density (998 kg/m&sup3;)' },
+                { sym: 'MAH / MgAH / KRAH', desc: 'Rodded density, loose density (kg/m&sup3;), voids (%)' }
+            ]
+        },
+        {
+            title: 'TEST 5: SIEVE ANALYSIS &amp; FINENESS MODULUS (SNI 03-1968-1990 / ASTM C136)',
+            limit: 'FM: 2.3–3.1 (ASTM C33) | Zone 1–4',
+            formulas: [
+                { expr: 'TiAH = (RiAH / RtotAH) &times; 100% &nbsp;|&nbsp; KiAH = &Sigma; TjAH &nbsp;|&nbsp; LiAH = 100% - KiAH', label: 'Retained %, cumulative % retained, and cumulative % passing (Pan passing = 0%)' },
+                { expr: 'MHBAH = &Sigma; KiAH / 100', label: 'Fineness Modulus summed from 9.5 mm to 0.15 mm sieves (excl. Pan)' }
+            ],
+            notations: [
+                { sym: 'RiAH', desc: 'Mass retained on sieve i (g)' },
+                { sym: 'RtotAH', desc: 'Total specimen mass (g)' },
+                { sym: 'TiAH / KiAH / LiAH', desc: 'Retained %, cum. retained %, cum. passing %' },
+                { sym: 'MHBAH', desc: 'Fineness modulus (dimensionless)' }
+            ]
+        },
+        {
+            title: 'TEST 6: ORGANIC IMPURITIES (SNI 2816:2014 / ASTM C40)',
+            limit: 'Pass: Not darker than Standard No. 3',
+            formulas: [],
+            steps: [
+                'Fill a 250 cc graduated bottle with dry sand to ~130 cc.',
+                'Add 3% NaOH solution until total volume reaches ~200 cc.',
+                'Seal tightly, shake vigorously for ~30 minutes, and let stand for 24 hours.',
+                'Compare supernatant color against the Gardner glass color standard.'
+            ],
+            note: '<strong>Evaluation Rule:</strong> If solution color is darker than Standard Plate No. 3, organic impurities exceed allowable structural concrete limits.'
+        }
+    ] : [
+        {
+            title: 'PENGUJIAN 1: BERAT JENIS &amp; PENYERAPAN AIR (SNI 1970:2008 / ASTM C128)',
+            limit: 'Acuan: BJ 2,4–2,9 | Serapan &lt; 3%',
+            formulas: [
+                { expr: 'SdAH = AAH / (BAH + SAH - CAH)', label: 'Berat jenis curah kering' },
+                { expr: 'SsAH = SAH / (BAH + SAH - CAH) &nbsp;|&nbsp; SaAH = AAH / (BAH + AAH - CAH)', label: 'Berat jenis curah SSD &amp; berat jenis semu' },
+                { expr: 'SWAH = ((SAH - AAH) / AAH) &times; 100%', label: 'Persentase penyerapan air (%)' }
+            ],
+            notations: [
+                { sym: 'SAH', desc: 'Berat benda uji kondisi SSD (gram)' },
+                { sym: 'AAH', desc: 'Berat benda uji kering oven (gram)' },
+                { sym: 'BAH', desc: 'Berat piknometer berisi air (gram)' },
+                { sym: 'CAH', desc: 'Berat piknometer + benda uji + air s.d. batas (gram)' }
+            ]
+        },
+        {
+            title: 'PENGUJIAN 2: KADAR AIR AGREGAT HALUS (SNI 03-1971-1990 / ASTM C566)',
+            limit: 'Acuan lab: 2,0–7,0%',
+            formulas: [
+                { expr: 'W3AH = W2AH - W1AH &nbsp;|&nbsp; W5AH = W4AH - W1AH', label: 'Berat benda uji basah dan kering oven (110 &plusmn; 5 &deg;C)' },
+                { expr: 'KAAH = ((W3AH - W5AH) / W5AH) &times; 100%', label: 'Kadar air agregat halus (%)' }
+            ],
+            notations: [
+                { sym: 'W1AH', desc: 'Berat talam (gram)' },
+                { sym: 'W2AH', desc: 'Berat talam dan benda uji (gram)' },
+                { sym: 'W3AH', desc: 'Berat benda uji basah (gram)' },
+                { sym: 'W4AH', desc: 'Berat talam dan benda uji kering oven (gram)' },
+                { sym: 'W5AH', desc: 'Berat benda uji kering oven (gram)' },
+                { sym: 'KAAH', desc: 'Kadar air agregat halus (%)' }
+            ]
+        },
+        {
+            title: 'PENGUJIAN 3: KANDUNGAN LUMPUR (SNI S-04-1989-F / ASTM C117)',
+            limit: 'Batas maks.: 5,0%',
+            formulas: [
+                { expr: 'KLAH (Cara Cucian) = ((AAH - BAH) / AAH) &times; 100%', label: 'Selisih berat kering oven sebelum &amp; sesudah dicuci saringan #200' },
+                { expr: 'KLAH (Cara Kocokan) = (VLAH / VPAH) &times; 100%', label: 'Perbandingan volume endapan lumpur terhadap volume pasir awal (130 cc)' }
+            ],
+            notations: [
+                { sym: 'AAH', desc: 'Berat kering oven awal, gram (cara cucian)' },
+                { sym: 'BAH', desc: 'Berat kering oven setelah dicuci, gram (cara cucian)' },
+                { sym: 'VPAH', desc: 'Volume pasir awal, 130 cc (cara kocokan)' },
+                { sym: 'VLAH', desc: 'Volume endapan lumpur, cc (cara kocokan)' },
+                { sym: 'KLAH', desc: 'Kadar lumpur agregat halus (%)' }
+            ]
+        },
+        {
+            title: 'PENGUJIAN 4: BOBOT ISI &amp; RONGGA UDARA (SNI 03-4804-1998 / ASTM C29)',
+            limit: 'Bobot isi: 1.200–1.800 kg/m&sup3; | Rongga: 30–45%',
+            formulas: [
+                { expr: 'MAH = (BAH - AAH) / VAH &nbsp;|&nbsp; MgAH = (CAH - AAH) / VAH', label: 'Berat isi padat dan berat isi gembur (kg/m&sup3;)' },
+                { expr: 'MSSDAH = MAH &times; (1 + SWAH / 100)', label: 'Berat isi SSD menggunakan SWAH dari Pengujian 1' },
+                { expr: 'KRAH = ((SdAH &times; WAH - MAH) / (SdAH &times; WAH)) &times; 100%', label: 'Kadar rongga udara (%) dengan SdAH Pengujian 1 dan WAH = 998 kg/m&sup3;' }
+            ],
+            notations: [
+                { sym: 'VAH', desc: 'Volume lubang silinder (m&sup3;)' },
+                { sym: 'AAH', desc: 'Berat silinder kosong (kg)' },
+                { sym: 'BAH', desc: 'Berat pasir padat kering + silinder (kg)' },
+                { sym: 'CAH', desc: 'Berat pasir gembur kering + silinder (kg)' },
+                { sym: 'SWAH / SdAH', desc: 'Serapan air (%) &amp; BJ curah kering dari Pengujian 1' },
+                { sym: 'WAH', desc: 'Kerapatan air (998 kg/m&sup3;)' },
+                { sym: 'MAH / MgAH / KRAH', desc: 'Berat isi padat, gembur (kg/m&sup3;), rongga udara (%)' }
+            ]
+        },
+        {
+            title: 'PENGUJIAN 5: GRADASI &amp; MODULUS HALUS BUTIR (SNI 03-1968-1990 / ASTM C136)',
+            limit: 'MHB: 2,3–3,1 (ASTM C33) | Zona 1–4',
+            formulas: [
+                { expr: 'TiAH = (RiAH / RtotAH) &times; 100% &nbsp;|&nbsp; KiAH = &Sigma; TjAH &nbsp;|&nbsp; LiAH = 100% - KiAH', label: 'Persentase tertahan, tertahan kumulatif, dan lolos kumulatif (Pan = 0%)' },
+                { expr: 'MHBAH = &Sigma; KiAH / 100', label: 'Modulus halus butir dari saringan 9,5 mm s.d. 0,15 mm (tanpa Pan)' }
+            ],
+            notations: [
+                { sym: 'RiAH', desc: 'Berat tertahan pada saringan ke-i (gram)' },
+                { sym: 'RtotAH', desc: 'Berat total benda uji (gram)' },
+                { sym: 'TiAH / KiAH / LiAH', desc: 'Persen tertahan, tertahan kumulatif, lolos kumulatif (%)' },
+                { sym: 'MHBAH', desc: 'Modulus halus butir (tanpa satuan)' }
+            ]
+        },
+        {
+            title: 'PENGUJIAN 6: BAHAN ORGANIK (SNI 2816:2014 / ASTM C40)',
+            limit: 'Syarat: Tidak lebih gelap dari Standar No. 3',
+            formulas: [],
+            steps: [
+                'Masukkan pasir kering ke dalam bejana 250 cc setinggi &plusmn; 130 cc.',
+                'Tambahkan larutan NaOH 3% hingga tinggi total mencapai &plusmn; 200 cc.',
+                'Tutup rapat, kocok &plusmn; 30 menit, lalu diamkan selama &plusmn; 24 jam.',
+                'Amati dan bandingkan warna cairan dengan pelat warna standar.'
+            ],
+            note: '<strong>Kriteria Evaluasi:</strong> Bila warna larutan lebih gelap dari warna standar No. 3, kandungan bahan organik melebihi ambang batas yang diizinkan.'
+        }
+    ];
+
+    const specHeaders = isEn ? [
+        { text: 'Test' },
+        { text: 'Specimen' },
+        { text: 'Apparatus &amp; Accuracy' },
+        { text: 'Acceptance Criterion', color: 'var(--accent-emerald)' }
+    ] : [
+        { text: 'Pengujian' },
+        { text: 'Benda Uji' },
+        { text: 'Alat Ukur &amp; Ketelitian' },
+        { text: 'Syarat / Acuan Mutu', color: 'var(--accent-emerald)' }
+    ];
+
+    const specRows = isEn ? [
+        ['1. Specific Gravity &amp; Absorption', 'Passing No. 4 (4.75 mm), SSD condition, 500 &plusmn; 10 g', '0.1 g scale, pycnometer, oven (110 &plusmn; 5) &deg;C', 'SG 2.4–2.9; absorption &lt; 3%'],
+        ['2. Moisture Content', 'As-received moist condition; min mass per max grain size', '0.01 g scale, tray, oven (110 &plusmn; 5) &deg;C', 'Mix-water correction; lab ref 2.0–7.0%'],
+        ['3. Silt Content', 'Shaking: 130 cc up to 200 cc; Washing: &plusmn;600 g dry', '0.1 g scale, 500 cc cylinder, 500 ml bottle', 'Max. 5.0%'],
+        ['4. Bulk Density &amp; Voids', '&plusmn;5,000 g oven-dry; 3 layers &times; 25 tamps', '0.1 g scale, calibrated measure, &Oslash;16 mm tamping rod', '1,200–1,800 kg/m&sup3;; voids 30–45%'],
+        ['5. Gradation &amp; FM', '&plusmn;1.0–1.5 kg oven-dry specimen', '1 g scale, 9.5 mm to 0.15 mm sieves + pan, shaker', 'FM 2.3–3.1 (ASTM C33); Zone 1–4'],
+        ['6. Organic Impurities', '&plusmn;130 cc dry + 3% NaOH to 200 cc (24 h)', '250 ml glass bottle, color standard plate', 'Not darker than Standard No. 3']
+    ] : [
+        ['1. Berat Jenis &amp; Penyerapan Air', 'Lolos saringan 4,75 mm (No. 4) kondisi SSD, 500 &plusmn; 10 g', 'Timbangan 0,1 g, piknometer, oven (110 &plusmn; 5) &deg;C', 'Berat jenis 2,4–2,9; serapan &lt; 3%'],
+        ['2. Kadar Air Asli', 'Kondisi asli (basah); berat min. sesuai ukuran butir maks.', 'Timbangan 0,01 g, talam, oven (110 &plusmn; 5) &deg;C', 'Koreksi air pencampur; acuan 2,0–7,0%'],
+        ['3. Kandungan Lumpur', 'Kocokan: 130 cc s.d. 200 cc; Cucian: &plusmn;600 g kering', 'Timbangan 0,1 g, gelas ukur 500 cc, bejana 500 ml', 'Maks. 5%'],
+        ['4. Bobot Isi &amp; Rongga Udara', '&plusmn;5.000 g kering oven; 3 lapis &times; 25 tumbukan', 'Timbangan 0,1 g, silinder takar, batang besi &Oslash;16 mm', '1.200–1.800 kg/m&sup3;; rongga 30–45%'],
+        ['5. Gradasi &amp; MHB', '&plusmn;1,0–1,5 kg agregat halus kering oven', 'Timbangan 1 g, saringan 9,5–0,15 mm + pan, mesin ayakan', 'MHB 2,3–3,1 (ASTM C33); Zona 1–4'],
+        ['6. Bahan Organik', 'Kering &plusmn;130 cc + NaOH 3% s.d. 200 cc (24 jam)', 'Bejana gelas 250 ml, pelat warna standar', 'Tidak lebih gelap dari Standar No. 3']
+    ];
+
+    const matrixHeaders = isEn ? [
+        { text: 'No', align: 'center', width: '36px' },
+        { text: 'Test Method' },
+        { text: 'SNI Standard' },
+        { text: 'International Standard' },
+        { text: 'Quality Criterion', color: theme.accent }
+    ] : [
+        { text: 'No', align: 'center', width: '36px' },
+        { text: 'Metode Pengujian' },
+        { text: 'Standar SNI' },
+        { text: 'Standar Internasional' },
+        { text: 'Acuan Mutu', color: theme.accent }
+    ];
+
+    const matrixRows = isEn ? [
+        ['1', 'Specific Gravity &amp; Absorption', 'SNI 1970:2008', 'ASTM C128', 'SG 2.4–2.9; Abs &lt; 3%'],
+        ['2', 'Moisture Content', 'SNI 03-1971-1990', 'ASTM C566', '2.0–7.0% (mix adjustment)'],
+        ['3', 'Silt Content', 'SNI S-04-1989-F', 'ASTM C117', 'Max. 5.0%'],
+        ['4', 'Bulk Density &amp; Voids', 'SNI 03-4804-1998', 'ASTM C29', '1,200–1,800 kg/m&sup3;; 30–45%'],
+        ['5', 'Gradation &amp; FM', 'SNI 03-1968-1990', 'ASTM C136 / C33', 'FM 2.3–3.1; Zone 1–4'],
+        ['6', 'Organic Impurities', 'SNI 2816:2014', 'ASTM C40', 'Not darker than No. 3']
+    ] : [
+        ['1', 'Berat Jenis &amp; Penyerapan Air', 'SNI 1970:2008', 'ASTM C128', 'BJ 2,4–2,9; Serapan &lt; 3%'],
+        ['2', 'Kadar Air Asli', 'SNI 03-1971-1990', 'ASTM C566', '2,0–7,0% (koreksi air)'],
+        ['3', 'Kandungan Lumpur', 'SNI S-04-1989-F', 'ASTM C117', 'Maks. 5%'],
+        ['4', 'Bobot Isi &amp; Rongga Udara', 'SNI 03-4804-1998', 'ASTM C29', '1.200–1.800 kg/m&sup3;; 30–45%'],
+        ['5', 'Gradasi &amp; MHB', 'SNI 03-1968-1990', 'ASTM C136 / C33', 'MHB 2,3–3,1; Zona 1–4'],
+        ['6', 'Bahan Organik', 'SNI 2816:2014', 'ASTM C40', 'Maks. Standar No. 3']
+    ];
+
+    return `
+        <div class="guides-workspace-container">
+            <div class="guide-viewer-box" style="border-color: ${theme.borderSoft};">
+                ${buildGuideHeaderHTML(guide, theme, isEn)}
+
+                <div class="guide-section">
+                    ${buildGuideSectionTitle(1, isEn ? 'Summary &amp; Testing Scope' : 'Ringkasan &amp; Ruang Lingkup Pengujian', theme)}
+                    <div class="guide-section-body" style="font-size: 12px; line-height: 1.6; color: var(--text-secondary); margin-bottom: 10px;">
+                        ${isEn
+                            ? 'Fine aggregate fills voids between coarse particles and directly governs workability, strength, and durability. This module summarizes the <strong>six laboratory tests</strong> used for mix design and water correction.'
+                            : 'Agregat halus mengisi rongga di antara butiran agregat kasar serta memengaruhi kelecakan, kekuatan, dan durabilitas beton. Bagian ini merangkum <strong>enam pemeriksaan laboratorium</strong> sebagai dasar mix design dan koreksi air pencampur.'}
+                    </div>
+                    ${buildGuideScopeCardsHTML(scopeCards, theme.accent)}
+                </div>
+
+                <div class="guide-section">
+                    ${buildGuideSectionTitle(2, isEn ? 'Calculation Basis &amp; Notations' : 'Landasan Perhitungan &amp; Keterangan Notasi', theme)}
+                    <div style="background: ${theme.tintBg}; border: 1px solid ${theme.borderSoft}; border-radius: 8px; padding: 9px 12px; font-size: 11.5px; color: #fef3c7; line-height: 1.5; margin-bottom: 4px;">
+                        ${isEn
+                            ? '<strong>Standard Notation Note:</strong> Symbols carry the upright suffix <strong>AH</strong> to match the calculation grid (e.g., <strong>AAH, BAH</strong>) and apply strictly per test table below.'
+                            : '<strong>Catatan Penerapan Standar:</strong> Notasi ditulis tegak dengan akhiran <strong>AH</strong> agar selaras dengan tabel kalkulator (misalnya <strong>AAH, BAH</strong>) dan berlaku khusus pada tiap pengujian.'}
+                    </div>
+                    ${formulaBlocks.map(b => buildGuideTestFormulaBlockHTML(b, theme, isEn)).join('')}
+                </div>
+
+                <div class="guide-section">
+                    ${buildGuideSectionTitle(3, isEn ? 'Specimen Specifications &amp; Acceptance Criteria' : 'Spesifikasi Benda Uji &amp; Syarat Acuan Mutu', theme)}
+                    ${buildGuideDataTableHTML(specHeaders, specRows, theme.accent)}
+                </div>
+
+                <div class="guide-section">
+                    ${buildGuideSectionTitle(4, isEn ? 'Fine Aggregate Testing Summary Matrix' : 'Matriks Ringkasan Pengujian Agregat Halus', theme)}
+                    ${buildGuideDataTableHTML(matrixHeaders, matrixRows, theme.accent)}
+                    <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 8px; padding: 10px 14px; font-size: 11.5px; color: #a7f3d0; line-height: 1.5;">
+                        <strong><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline; margin-right:4px;"><polyline points="20 6 9 17 4 12"></polyline></svg> ${isEn ? 'Practical Tip:' : 'Tips Praktis:'}</strong>
+                        ${isEn
+                            ? 'Complete Test 1 (Specific Gravity &amp; Absorption) first, because bulk dry SG (SdAH) and absorption (SWAH) are required inputs for SSD density and air voids in Test 4.'
+                            : 'Lakukan Pengujian 1 (Berat Jenis &amp; Penyerapan Air) lebih dahulu, karena SdAH dan SWAH diperlukan untuk menghitung berat isi SSD serta kadar rongga udara pada Pengujian 4.'}
+                    </div>
+                </div>
+
+                ${buildGuideActionButtonsHTML(guide, isEn)}
+            </div>
+        </div>
+    `;
+}
+
+function renderCoarseAggregateGuideHTML(guide, theme, isEn) {
+    const scopeCards = isEn ? [
+        { title: 'Test 1: Specific Gravity &amp; Absorption', desc: 'Bulk dry, bulk SSD, apparent SG, and absorption via hydrostatic weighing (<strong>SNI 1969:2008 / ASTM C127</strong>).' },
+        { title: 'Test 2: Moisture Content', desc: 'Actual moisture percentage for batch water correction (<strong>SNI 03-1971-1990 / ASTM C566</strong>).' },
+        { title: 'Test 3: Silt Content (#200)', desc: 'Clay and dust fraction removed by washing over #200 sieve (<strong>SNI S-04-1989-F / ASTM C117</strong>).' },
+        { title: 'Test 4: Bulk Density &amp; Voids', desc: 'Rodded, loose, and SSD unit weight plus void percentage (<strong>SNI 03-4804-1998 / ASTM C29</strong>).' },
+        { title: 'Test 5: Sieve Analysis &amp; Gradation', desc: 'Nominal max size envelopes (40, 20, 12.5 mm) and FM evaluation (<strong>SNI 03-1968-1990 / ASTM C136</strong>).' },
+        { title: 'Test 6: Los Angeles Abrasion', desc: '500-revolution steel-sphere mechanical wear resistance test (<strong>SNI 2417:2008 / ASTM C131</strong>).' }
+    ] : [
+        { title: 'Pengujian 1: Berat Jenis &amp; Penyerapan Air', desc: 'Menentukan berat jenis curah kering, SSD, semu, dan penyerapan air di udara &amp; air (<strong>SNI 1969:2008 / ASTM C127</strong>).' },
+        { title: 'Pengujian 2: Kadar Air Asli', desc: 'Menentukan persentase air dalam agregat kasar sebagai dasar koreksi air pencampur (<strong>SNI 03-1971-1990 / ASTM C566</strong>).' },
+        { title: 'Pengujian 3: Kandungan Lumpur (#200)', desc: 'Menentukan persentase lumpur yang menempel pada butiran melalui pencucian (<strong>SNI S-04-1989-F / ASTM C117</strong>).' },
+        { title: 'Pengujian 4: Bobot Isi &amp; Rongga Udara', desc: 'Menentukan berat isi padat, gembur, SSD, serta rongga udara antar butiran (<strong>SNI 03-4804-1998 / ASTM C29</strong>).' },
+        { title: 'Pengujian 5: Gradasi &amp; Ayakan', desc: 'Evaluasi ukuran butir maksimum (40; 20; 12,5 mm) dan modulus halus butir (<strong>SNI 03-1968-1990 / ASTM C136</strong>).' },
+        { title: 'Pengujian 6: Keausan Los Angeles', desc: 'Uji ketahanan aus mekanis 500 putaran dengan bola baja (<strong>SNI 2417:2008 / ASTM C131</strong>).' }
+    ];
+
+    const formulaBlocks = isEn ? [
+        {
+            title: 'TEST 1: SPECIFIC GRAVITY &amp; ABSORPTION (SNI 1969:2008 / ASTM C127)',
+            limit: 'Target: SG 2.4–2.9 | Abs &le; 2%',
+            formulas: [
+                { expr: 'SdAK = AAK / (BAK - CAK)', label: 'Bulk dry specific gravity' },
+                { expr: 'SsAK = BAK / (BAK - CAK) &nbsp;|&nbsp; SaAK = AAK / (AAK - CAK)', label: 'Bulk SSD &amp; apparent specific gravity' },
+                { expr: 'SWAK = ((BAK - AAK) / AAK) &times; 100%', label: 'Water absorption (%)' }
+            ],
+            notations: [
+                { sym: 'AAK', desc: 'Oven-dry aggregate mass (g)' },
+                { sym: 'BAK', desc: 'SSD aggregate mass in air (g)' },
+                { sym: 'CAK', desc: 'Submerged mass in water (g)' }
+            ]
+        },
+        {
+            title: 'TEST 2: MOISTURE CONTENT (SNI 03-1971-1990 / ASTM C566)',
+            limit: 'Lab ref: 0.5–4.0%',
+            formulas: [
+                { expr: 'W3AK = W2AK - W1AK &nbsp;|&nbsp; W5AK = W4AK - W1AK', label: 'Net moist mass and oven-dry mass (110 &plusmn; 5 &deg;C)' },
+                { expr: 'KAAK = ((W3AK - W5AK) / W5AK) &times; 100%', label: 'Moisture content (%)' }
+            ],
+            notations: [
+                { sym: 'W1AK', desc: 'Tray mass (g)' },
+                { sym: 'W2AK', desc: 'Tray + moist specimen (g)' },
+                { sym: 'W3AK', desc: 'Net moist specimen (g)' },
+                { sym: 'W4AK', desc: 'Tray + oven-dry specimen (g)' },
+                { sym: 'W5AK', desc: 'Net oven-dry specimen (g)' },
+                { sym: 'KAAK', desc: 'Moisture content (%)' }
+            ]
+        },
+        {
+            title: 'TEST 3: SILT CONTENT (SNI S-04-1989-F / ASTM C117)',
+            limit: 'Max allowable: 1.0%',
+            formulas: [
+                { expr: 'KLAK = ((AAK - BAK) / AAK) &times; 100%', label: 'Washing loss percentage over #200 (0.075 mm) sieve' }
+            ],
+            notations: [
+                { sym: 'AAK', desc: 'Initial oven-dry mass before washing (g)' },
+                { sym: 'BAK', desc: 'Oven-dry mass after washing (g)' },
+                { sym: 'KLAK', desc: 'Coarse aggregate silt content (%)' }
+            ]
+        },
+        {
+            title: 'TEST 4: BULK DENSITY &amp; VOID CONTENT (SNI 03-4804-1998 / ASTM C29)',
+            limit: 'Density: 1,300–1,700 kg/m&sup3; | Voids: 30–45%',
+            formulas: [
+                { expr: 'MAK = (BAK - AAK) / VAK &nbsp;|&nbsp; MgAK = (CAK - AAK) / VAK', label: 'Rodded bulk density &amp; loose bulk density (kg/m&sup3;)' },
+                { expr: 'MSSDAK = MAK &times; (1 + SWAK / 100)', label: 'SSD bulk density using SWAK from Test 1' },
+                { expr: 'KRAK = ((SdAK &times; WAK - MAK) / (SdAK &times; WAK)) &times; 100%', label: 'Air void content (%) using SdAK from Test 1 and WAK = 998 kg/m&sup3;' }
+            ],
+            notations: [
+                { sym: 'VAK', desc: 'Cylinder volume (m&sup3;)' },
+                { sym: 'AAK', desc: 'Empty cylinder mass (kg)' },
+                { sym: 'BAK', desc: 'Rodded dry aggregate + cylinder (kg)' },
+                { sym: 'CAK', desc: 'Loose dry aggregate + cylinder (kg)' },
+                { sym: 'SWAK / SdAK', desc: 'Absorption (%) &amp; Bulk dry SG from Test 1' },
+                { sym: 'WAK', desc: 'Water density (998 kg/m&sup3;)' },
+                { sym: 'MAK / MgAK / KRAK', desc: 'Rodded density, loose density (kg/m&sup3;), voids (%)' }
+            ]
+        },
+        {
+            title: 'TEST 5: SIEVE ANALYSIS &amp; GRADATION (SNI 03-1968-1990 / ASTM C136)',
+            limit: 'FM: 5.0–8.0 | Max Size: 40 / 20 / 12.5 mm',
+            formulas: [
+                { expr: 'TiAK = (RiAK / RtotAK) &times; 100% &nbsp;|&nbsp; KiAK = &Sigma; TjAK &nbsp;|&nbsp; LiAK = 100% - KiAK', label: 'Percentage retained, cumulative % retained, and cumulative % passing' },
+                { expr: 'MHBAK = &Sigma; KiAK / 100', label: 'Coarse aggregate Fineness Modulus (summed excluding Pan)' }
+            ],
+            notations: [
+                { sym: 'RiAK / RtotAK', desc: 'Retained mass on sieve i &amp; total mass (g)' },
+                { sym: 'TiAK / KiAK / LiAK', desc: 'Retained %, cum. retained %, cum. passing %' },
+                { sym: 'MHBAK', desc: 'Fineness modulus (ideal 5.00–8.00)' }
+            ]
+        },
+        {
+            title: 'TEST 6: LOS ANGELES ABRASION (SNI 2417:2008 / ASTM C131)',
+            limit: 'Max wear loss: 40.0%',
+            formulas: [
+                { expr: 'KALA = ((AAK - BAK) / AAK) &times; 100%', label: 'Abrasion wear loss after 500 drum revolutions (30–33 rpm) and sieving on No. 12 (1.70 mm)' }
+            ],
+            notations: [
+                { sym: 'AAK', desc: 'Initial dry specimen mass before drum test (g)' },
+                { sym: 'BAK', desc: 'Washed dry mass retained on No. 12 / 1.70 mm sieve (g)' },
+                { sym: 'KALA', desc: 'Los Angeles abrasion wear loss (%)' }
+            ]
+        }
+    ] : [
+        {
+            title: 'PENGUJIAN 1: BERAT JENIS &amp; PENYERAPAN AIR (SNI 1969:2008 / ASTM C127)',
+            limit: 'Acuan: BJ 2,4–2,9 | Serapan &le; 2%',
+            formulas: [
+                { expr: 'SdAK = AAK / (BAK - CAK)', label: 'Berat jenis curah kering' },
+                { expr: 'SsAK = BAK / (BAK - CAK) &nbsp;|&nbsp; SaAK = AAK / (AAK - CAK)', label: 'Berat jenis curah SSD &amp; berat jenis semu' },
+                { expr: 'SWAK = ((BAK - AAK) / AAK) &times; 100%', label: 'Persentase penyerapan air (%)' }
+            ],
+            notations: [
+                { sym: 'AAK', desc: 'Berat agregat kering oven (gram)' },
+                { sym: 'BAK', desc: 'Berat agregat kondisi SSD di udara (gram)' },
+                { sym: 'CAK', desc: 'Berat benda uji di dalam air (gram)' }
+            ]
+        },
+        {
+            title: 'PENGUJIAN 2: KADAR AIR AGREGAT KASAR (SNI 03-1971-1990 / ASTM C566)',
+            limit: 'Acuan lab: 0,5–4,0%',
+            formulas: [
+                { expr: 'W3AK = W2AK - W1AK &nbsp;|&nbsp; W5AK = W4AK - W1AK', label: 'Berat benda uji basah dan kering oven (110 &plusmn; 5 &deg;C)' },
+                { expr: 'KAAK = ((W3AK - W5AK) / W5AK) &times; 100%', label: 'Kadar air agregat kasar (%)' }
+            ],
+            notations: [
+                { sym: 'W1AK', desc: 'Berat talam (gram)' },
+                { sym: 'W2AK', desc: 'Berat talam dan benda uji (gram)' },
+                { sym: 'W3AK', desc: 'Berat benda uji basah (gram)' },
+                { sym: 'W4AK', desc: 'Berat talam dan benda uji kering oven (gram)' },
+                { sym: 'W5AK', desc: 'Berat benda uji kering (gram)' },
+                { sym: 'KAAK', desc: 'Kadar air agregat kasar (%)' }
+            ]
+        },
+        {
+            title: 'PENGUJIAN 3: KANDUNGAN LUMPUR (SNI S-04-1989-F / ASTM C117)',
+            limit: 'Batas maks.: 1,0%',
+            formulas: [
+                { expr: 'KLAK = ((AAK - BAK) / AAK) &times; 100%', label: 'Persentase lumpur lolos saringan #200 (0,075 mm) setelah dicuci' }
+            ],
+            notations: [
+                { sym: 'AAK', desc: 'Berat kering oven awal (gram)' },
+                { sym: 'BAK', desc: 'Berat kering oven setelah dicuci (gram)' },
+                { sym: 'KLAK', desc: 'Kadar lumpur agregat kasar (%)' }
+            ]
+        },
+        {
+            title: 'PENGUJIAN 4: BOBOT ISI &amp; RONGGA UDARA (SNI 03-4804-1998 / ASTM C29)',
+            limit: 'Bobot isi: 1.300–1.700 kg/m&sup3; | Rongga: 30–45%',
+            formulas: [
+                { expr: 'MAK = (BAK - AAK) / VAK &nbsp;|&nbsp; MgAK = (CAK - AAK) / VAK', label: 'Berat isi padat dan berat isi gembur (kg/m&sup3;)' },
+                { expr: 'MSSDAK = MAK &times; (1 + SWAK / 100)', label: 'Berat isi SSD menggunakan SWAK dari Pengujian 1' },
+                { expr: 'KRAK = ((SdAK &times; WAK - MAK) / (SdAK &times; WAK)) &times; 100%', label: 'Kadar rongga udara (%) dengan SdAK Pengujian 1 dan WAK = 998 kg/m&sup3;' }
+            ],
+            notations: [
+                { sym: 'VAK', desc: 'Volume lubang silinder (m&sup3;)' },
+                { sym: 'AAK', desc: 'Berat silinder kosong (kg)' },
+                { sym: 'BAK', desc: 'Berat agregat padat kering + silinder (kg)' },
+                { sym: 'CAK', desc: 'Berat agregat gembur kering + silinder (kg)' },
+                { sym: 'SWAK / SdAK', desc: 'Serapan air (%) &amp; BJ curah kering dari Pengujian 1' },
+                { sym: 'WAK', desc: 'Kerapatan air (998 kg/m&sup3;)' },
+                { sym: 'MAK / MgAK / KRAK', desc: 'Berat isi padat, gembur (kg/m&sup3;), rongga udara (%)' }
+            ]
+        },
+        {
+            title: 'PENGUJIAN 5: GRADASI &amp; AYAKAN (SNI 03-1968-1990 / ASTM C136)',
+            limit: 'MHB: 5,0–8,0 | Maks.: 40 / 20 / 12,5 mm',
+            formulas: [
+                { expr: 'TiAK = (RiAK / RtotAK) &times; 100% &nbsp;|&nbsp; KiAK = &Sigma; TjAK &nbsp;|&nbsp; LiAK = 100% - KiAK', label: 'Persentase tertahan, tertahan kumulatif, dan lolos kumulatif' },
+                { expr: 'MHBAK = &Sigma; KiAK / 100', label: 'Modulus halus butir agregat kasar (dijumlahkan tanpa Pan)' }
+            ],
+            notations: [
+                { sym: 'RiAK / RtotAK', desc: 'Berat tertahan saringan ke-i &amp; berat total (gram)' },
+                { sym: 'TiAK / KiAK / LiAK', desc: 'Persen tertahan, tertahan kumulatif, lolos kumulatif (%)' },
+                { sym: 'MHBAK', desc: 'Modulus halus butir (target 5,00–8,00)' }
+            ]
+        },
+        {
+            title: 'PENGUJIAN 6: UJI KEAUSAN LOS ANGELES (SNI 2417:2008 / ASTM C131)',
+            limit: 'Batas keausan maks.: 40,0%',
+            formulas: [
+                { expr: 'KALA = ((AAK - BAK) / AAK) &times; 100%', label: 'Persentase keausan setelah 500 putaran drum (30–33 rpm) &amp; saringan No. 12 (1,70 mm)' }
+            ],
+            notations: [
+                { sym: 'AAK', desc: 'Berat benda uji semula sebelum pengujian (gram)' },
+                { sym: 'BAK', desc: 'Berat kering tertahan saringan No. 12 / 1,70 mm (gram)' },
+                { sym: 'KALA', desc: 'Persentase keausan Los Angeles (%)' }
+            ]
+        }
+    ];
+
+    const specHeaders = isEn ? [
+        { text: 'Test' },
+        { text: 'Specimen' },
+        { text: 'Apparatus &amp; Accuracy' },
+        { text: 'Acceptance Criterion', color: 'var(--accent-emerald)' }
+    ] : [
+        { text: 'Pengujian' },
+        { text: 'Benda Uji' },
+        { text: 'Alat Ukur &amp; Ketelitian' },
+        { text: 'Syarat / Acuan Mutu', color: 'var(--accent-emerald)' }
+    ];
+
+    const specRows = isEn ? [
+        ['1. Specific Gravity &amp; Absorption', '&plusmn;500 g soaked 24 &plusmn; 4 h, wiped to SSD', '0.01 g scale, wire basket in water, oven (110 &plusmn; 5) &deg;C', 'SG 2.4–2.9; max. &plusmn;2%'],
+        ['2. Moisture Content', 'As-received condition; min mass per nominal size', '0.01 g scale, tray, oven (110 &plusmn; 5) &deg;C', 'Mix correction; lab ref 0.5–4.0%'],
+        ['3. Silt Content', '&plusmn;500 g oven-dry (24 h)', '0.1 g scale, pan, oven 110 &deg;C', 'Max. 1.0%'],
+        ['4. Bulk Density &amp; Voids', '&plusmn;5,000 g dry; max 37.5 mm; 3 layers &times; 25 tamps', '1 g scale, calibrated measure, &Oslash;16 mm tamping rod', '1,300–1,700 kg/m&sup3;; voids 30–45%'],
+        ['5. Gradation &amp; Sieve', '&plusmn;2,500–5,000 g oven-dry crushed stone', '1 g scale, 38.1–0.15 mm sieves + pan', 'FM 5.0–8.0; fits 40 / 20 / 12.5 mm'],
+        ['6. Los Angeles Abrasion', '&plusmn;5,000 g graded charge + steel spheres (500 rev)', '1 g scale, Los Angeles drum, No. 12 sieve (1.70 mm)', 'Max. wear loss 40%']
+    ] : [
+        ['1. Berat Jenis &amp; Penyerapan Air', '&plusmn;500 g direndam (24 &plusmn; 4) jam, dilap SSD', 'Timbangan 0,01 g, keranjang air, oven (110 &plusmn; 5) &deg;C', 'BJ 2,4–2,9; serapan maks. &plusmn;2%'],
+        ['2. Kadar Air Asli', 'Kondisi asli; berat min. sesuai ukuran butir maks.', 'Timbangan 0,01 g, talam, oven (110 &plusmn; 5) &deg;C', 'Koreksi air; acuan 0,5–4,0%'],
+        ['3. Kandungan Lumpur', '&plusmn;500 g agregat kasar kering oven (24 jam)', 'Timbangan 0,1 g, cawan, oven 110 &deg;C', 'Maks. 1%'],
+        ['4. Bobot Isi &amp; Rongga Udara', '&plusmn;5.000 g kering; maks. 37,5 mm; 3 lapis &times; 25 tumbukan', 'Timbangan 1 g, silinder takar, batang besi &Oslash;16 mm', '1.300–1.700 kg/m&sup3;; rongga 30–45%'],
+        ['5. Gradasi &amp; Ayakan', '&plusmn;2.500–5.000 g batu pecah / kerikil kering', 'Timbangan 1 g, saringan 38,1–0,15 mm + pan', 'MHB 5,0–8,0; kategori 40 / 20 / 12,5 mm'],
+        ['6. Keausan Los Angeles', '&plusmn;5.000 g benda uji tergradasi + bola baja (500 putaran)', 'Timbangan 1 g, mesin Los Angeles, saringan No. 12', 'Keausan maks. 40%']
+    ];
+
+    const matrixHeaders = isEn ? [
+        { text: 'No', align: 'center', width: '36px' },
+        { text: 'Test Method' },
+        { text: 'SNI Standard' },
+        { text: 'International Standard' },
+        { text: 'Quality Criterion', color: theme.accent }
+    ] : [
+        { text: 'No', align: 'center', width: '36px' },
+        { text: 'Metode Pengujian' },
+        { text: 'Standar SNI' },
+        { text: 'Standar Internasional' },
+        { text: 'Acuan Mutu', color: theme.accent }
+    ];
+
+    const matrixRows = isEn ? [
+        ['1', 'Specific Gravity &amp; Absorption', 'SNI 1969:2008', 'ASTM C127', 'SG 2.4–2.9; Abs &le; 2%'],
+        ['2', 'Moisture Content', 'SNI 03-1971-1990', 'ASTM C566', '0.5–4.0% (mix adjustment)'],
+        ['3', 'Silt Content', 'SNI S-04-1989-F', 'ASTM C117', 'Max. 1.0%'],
+        ['4', 'Bulk Density &amp; Voids', 'SNI 03-4804-1998', 'ASTM C29', '1,300–1,700 kg/m&sup3;; 30–45%'],
+        ['5', 'Gradation &amp; Sieve', 'SNI 03-1968-1990', 'ASTM C136', 'FM 5.0–8.0; 40 / 20 / 12.5 mm'],
+        ['6', 'Los Angeles Abrasion', 'SNI 2417:2008', 'ASTM C131', 'Max. 40%']
+    ] : [
+        ['1', 'Berat Jenis &amp; Penyerapan Air', 'SNI 1969:2008', 'ASTM C127', 'BJ 2,4–2,9; Serapan &le; 2%'],
+        ['2', 'Kadar Air Asli', 'SNI 03-1971-1990', 'ASTM C566', '0,5–4,0% (koreksi air)'],
+        ['3', 'Kandungan Lumpur', 'SNI S-04-1989-F', 'ASTM C117', 'Maks. 1%'],
+        ['4', 'Bobot Isi &amp; Rongga Udara', 'SNI 03-4804-1998', 'ASTM C29', '1.300–1.700 kg/m&sup3;; 30–45%'],
+        ['5', 'Gradasi &amp; Ayakan', 'SNI 03-1968-1990', 'ASTM C136', 'MHB 5,0–8,0; 40 / 20 / 12,5 mm'],
+        ['6', 'Keausan Los Angeles', 'SNI 2417:2008', 'ASTM C131', 'Maks. 40%']
+    ];
+
+    return `
+        <div class="guides-workspace-container">
+            <div class="guide-viewer-box" style="border-color: ${theme.borderSoft};">
+                ${buildGuideHeaderHTML(guide, theme, isEn)}
+
+                <div class="guide-section">
+                    ${buildGuideSectionTitle(1, isEn ? 'Summary &amp; Testing Scope' : 'Ringkasan &amp; Ruang Lingkup Pengujian', theme)}
+                    <div class="guide-section-body" style="font-size: 12px; line-height: 1.6; color: var(--text-secondary); margin-bottom: 10px;">
+                        ${isEn
+                            ? 'Coarse aggregate (gravel or crushed stone) forms the structural skeleton of concrete and controls strength and volume stability. This module covers all <strong>six laboratory tests</strong> for physical properties, gradation, and mechanical abrasion resistance.'
+                            : 'Agregat kasar (kerikil atau batu pecah) membentuk kerangka utama beton dan menentukan kekuatan serta stabilitas volume. Bagian ini merangkum <strong>enam pemeriksaan laboratorium</strong> meliputi sifat fisik, kebersihan, volumetrik, gradasi, dan keausan mekanis.'}
+                    </div>
+                    ${buildGuideScopeCardsHTML(scopeCards, theme.accent)}
+                </div>
+
+                <div class="guide-section">
+                    ${buildGuideSectionTitle(2, isEn ? 'Calculation Basis &amp; Notations' : 'Landasan Perhitungan &amp; Keterangan Notasi', theme)}
+                    <div style="background: ${theme.tintBg}; border: 1px solid ${theme.borderSoft}; border-radius: 8px; padding: 9px 12px; font-size: 11.5px; color: #ffedd5; line-height: 1.5; margin-bottom: 4px;">
+                        ${isEn
+                            ? '<strong>Standard Notation Note:</strong> Symbols carry the upright suffix <strong>AK</strong> matching the calculation grid. Test 1 outputs (<strong>SWAK</strong> and <strong>SdAK</strong>) feed directly into Test 4.'
+                            : '<strong>Catatan Penerapan Standar:</strong> Seluruh notasi memakai akhiran <strong>AK</strong> dan ditulis tegak sesuai kalkulator. Hasil Pengujian 1 (<strong>SWAK</strong> dan <strong>SdAK</strong>) dipakai langsung pada Pengujian 4.'}
+                    </div>
+                    ${formulaBlocks.map(b => buildGuideTestFormulaBlockHTML(b, theme, isEn)).join('')}
+                </div>
+
+                <div class="guide-section">
+                    ${buildGuideSectionTitle(3, isEn ? 'Specimen Specifications &amp; Acceptance Criteria' : 'Spesifikasi Benda Uji &amp; Syarat Acuan Mutu', theme)}
+                    ${buildGuideDataTableHTML(specHeaders, specRows, theme.accent)}
+                </div>
+
+                <div class="guide-section">
+                    ${buildGuideSectionTitle(4, isEn ? 'Coarse Aggregate Testing Summary Matrix' : 'Matriks Ringkasan Pengujian Agregat Kasar', theme)}
+                    ${buildGuideDataTableHTML(matrixHeaders, matrixRows, theme.accent)}
+                    <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 8px; padding: 10px 14px; font-size: 11.5px; color: #a7f3d0; line-height: 1.5;">
+                        <strong><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline; margin-right:4px;"><polyline points="20 6 9 17 4 12"></polyline></svg> ${isEn ? 'Practical Tip:' : 'Tips Praktis:'}</strong>
+                        ${isEn
+                            ? 'Perform Test 1 (Specific Gravity &amp; Absorption) before Test 4 so SdAK and SWAK are available, and verify Los Angeles abrasion remains &le; 40% for structural concrete.'
+                            : 'Lakukan Pengujian 1 (Berat Jenis &amp; Penyerapan Air) lebih dahulu agar SdAK dan SWAK tersedia untuk Pengujian 4, serta pastikan nilai keausan Los Angeles &le; 40% untuk beton struktural.'}
+                    </div>
+                </div>
+
+                ${buildGuideActionButtonsHTML(guide, isEn)}
+            </div>
+        </div>
+    `;
+}
+
 function switchGuideTopic(topicId) {
     if (!PDF_GUIDE_MAP[topicId]) return;
     activeGuideTopic = topicId;
@@ -6133,478 +7066,32 @@ function renderTestingGuidesWorkspace(topicId) {
     canvasView.classList.add('scroll-mode');
     panelView.style.display = 'block';
 
-    const guide = PDF_GUIDE_MAP[topicId] || PDF_GUIDE_MAP['concrete'];
+    const resolvedTopic = PDF_GUIDE_MAP[topicId] ? topicId : 'concrete';
+    const guide = PDF_GUIDE_MAP[resolvedTopic];
+    const theme = getGuideTheme(resolvedTopic);
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
 
-    if (topicId === 'concrete') {
-        canvasView.innerHTML = `
-            <div class="guides-workspace-container">
-                <div class="guide-viewer-box">
-                    <!-- HEADER BLOCK -->
-                    <div class="guide-doc-header">
-                        <div>
-                            <div style="font-size: 10px; font-weight: 800; color: #a855f7; letter-spacing: 1.2px; text-transform: uppercase; font-family: var(--font-mono); margin-bottom: 4px;">
-                                MODUL OPERASIONAL &amp; SPESIFIKASI TEKNIS
-                            </div>
-                            <div class="guide-doc-title">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                                <span>SI BABON DER!</span>
-                            </div>
-                            <div style="font-size: 12px; color: var(--text-pure); margin-top: 4px; font-weight: 600; line-height: 1.4;">
-                                Simulasi Balok Beton Bertulang &amp; Silinder Uji Laboratorium Interaktif Berbasis Standar SNI 2847:2019 &amp; ASTM International
-                            </div>
-                            <div class="guide-doc-meta" style="margin-top: 8px; display:flex; flex-wrap:wrap; gap:6px;">
-                                <span class="telemetry-chip" style="background: rgba(168, 85, 247, 0.12); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35); font-size: 10px; padding: 3px 8px; border-radius: 4px;">Edisi: Rev 2.4 (2026)</span>
-                                <span class="telemetry-chip" style="background: rgba(0, 240, 255, 0.1); color: var(--cyan-neon); border: 1px solid rgba(0, 240, 255, 0.3); font-size: 10px; padding: 3px 8px; border-radius: 4px;">Format: SNI / ASTM / ACI</span>
-                                <span class="telemetry-chip" style="background: rgba(16, 185, 129, 0.12); color: var(--accent-emerald); border: 1px solid rgba(16, 185, 129, 0.35); font-size: 10px; padding: 3px 8px; border-radius: 4px;">Status: Terverifikasi Akreditasi</span>
-                                <span class="telemetry-chip" style="background: rgba(56, 189, 248, 0.1); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); font-size: 10px; padding: 3px 8px; border-radius: 4px;">Akses Web: GitHub Pages Live</span>
-                            </div>
-                        </div>
-                        <div style="text-align: right;">
-                            <span class="telemetry-chip live-chip"><span class="dot-live"></span>OFFICIAL SPEC</span>
-                            <div style="font-size: 10px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 6px;">Rev 2.4 (2026)</div>
-                        </div>
-                    </div>
-
-                    <!-- SECTION 1: RINGKASAN & RUANG LINGKUP PENGUJIAN -->
-                    <div class="guide-section">
-                        <div class="guide-section-title" style="color: var(--cyan-neon);">
-                            <span style="background: var(--blue-primary); color: #fff; width: 18px; height: 18px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; margin-right: 6px;">1</span>
-                            Ringkasan &amp; Ruang Lingkup Pengujian
-                        </div>
-                        <div class="guide-section-body" style="font-size: 12px; line-height: 1.6; color: var(--text-secondary); margin-bottom: 10px;">
-                            Modul ini merangkum panduan <strong>input takaran material</strong>, <strong>landasan perhitungan</strong>, serta <strong>aturan validasi</strong> untuk tiga metode pengujian beton pada platform <strong>SI BABON DER!</strong>: uji kuat tekan beton silinder, uji kuat lentur balok 4-titik, dan uji kuat tarik belah silinder.<br>
-                            Seluruh angka acuan disesuaikan dengan ukuran benda uji standar (skala satu benda uji) sehingga pengguna dapat memasukkan takaran campuran yang realistis, dan sistem dapat memberi peringatan apabila input menyimpang dari batas yang disyaratkan standar.
-                        </div>
-
-                        <!-- 4 Cards Grid (Matching Section 1) -->
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px;">
-                            <div style="background: rgba(8, 16, 36, 0.7); border: 1px solid var(--border-dim); border-radius: 8px; padding: 10px 12px;">
-                                <div style="font-weight: 800; color: #fff; font-size: 11.5px; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
-                                    <span style="color: var(--cyan-neon);">&bull;</span> Uji Kuat Tekan Silinder
-                                </div>
-                                <div style="font-size: 11px; color: var(--text-muted); line-height: 1.45;">
-                                    Benda uji silinder 150 &times; 300 mm dengan acuan <strong>SNI 03-1974-2011 / ASTM C39</strong> dan mix design <strong>SNI 7656:2012</strong>.
-                                </div>
-                            </div>
-                            <div style="background: rgba(8, 16, 36, 0.7); border: 1px solid var(--border-dim); border-radius: 8px; padding: 10px 12px;">
-                                <div style="font-weight: 800; color: #fff; font-size: 11.5px; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
-                                    <span style="color: var(--accent-gold);">&bull;</span> Uji Kuat Lentur Balok 4-Titik
-                                </div>
-                                <div style="font-size: 11px; color: var(--text-muted); line-height: 1.45;">
-                                    Balok standar 150 &times; 150 &times; 530 mm dengan acuan <strong>SNI 4431:2011 / ASTM C78</strong> (third-point loading).
-                                </div>
-                            </div>
-                            <div style="background: rgba(8, 16, 36, 0.7); border: 1px solid var(--border-dim); border-radius: 8px; padding: 10px 12px;">
-                                <div style="font-weight: 800; color: #fff; font-size: 11.5px; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
-                                    <span style="color: var(--accent-crimson);">&bull;</span> Uji Kuat Tarik Belah Silinder
-                                </div>
-                                <div style="font-size: 11px; color: var(--text-muted); line-height: 1.45;">
-                                    Silinder 150 &times; 300 mm dengan acuan <strong>SNI 2491:2014 / ASTM C496 / EN 12390-6</strong>.
-                                </div>
-                            </div>
-                            <div style="background: rgba(8, 16, 36, 0.7); border: 1px solid var(--border-dim); border-radius: 8px; padding: 10px 12px;">
-                                <div style="font-weight: 800; color: #fff; font-size: 11.5px; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
-                                    <span style="color: var(--accent-emerald);">&bull;</span> Validasi Input Simulator
-                                </div>
-                                <div style="font-size: 11px; color: var(--text-muted); line-height: 1.45;">
-                                    Batas W/C ratio, berat minimum &amp; maksimum campuran, dimensi bentang, dan keabsahan lokasi patah.
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- SECTION 2: LANDASAN PERHITUNGAN MEKANIKA -->
-                    <div class="guide-section">
-                        <div class="guide-section-title" style="color: var(--cyan-neon);">
-                            <span style="background: var(--blue-primary); color: #fff; width: 18px; height: 18px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; margin-right: 6px;">2</span>
-                            Landasan Perhitungan Mekanika
-                        </div>
-                        <div class="guide-section-body" style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 8px;">
-                            Sistem menghitung kapasitas beban ultimit dan mutu beton menggunakan persamaan baku berikut sesuai metode pengujian masing-masing benda uji:
-                        </div>
-
-                        <!-- Formula 1 -->
-                        <div class="guide-formula-card" style="border-left: 3.5px solid var(--cyan-neon);">
-                            <div style="font-size: 10.5px; font-weight: 800; color: var(--cyan-neon); margin-bottom: 3px;">
-                                PERSAMAAN 1: KUAT TEKAN BENDA UJI SILINDER (SNI 03-1974-2011 / ASTM C39)
-                            </div>
-                            <div style="font-size: 14px; font-weight: 800; color: #fff; margin: 4px 0;">
-                                f'c = (P_ult / A) &times; F_L/D
-                            </div>
-                            <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-main); line-height: 1.4;">
-                                Dimana: <strong>P_ult</strong> = Beban runtuh mesin hidrolik (N), <strong>A</strong> = Luas penampang silinder = &frac14; &pi; D&sup2; (mm&sup2;), <strong>F_L/D</strong> = Faktor koreksi rasio tinggi terhadap diameter (= 1,00 untuk 150 &times; 300 mm).
-                            </div>
-                        </div>
-
-                        <!-- Formula 2 -->
-                        <div class="guide-formula-card" style="border-left: 3.5px solid var(--accent-gold);">
-                            <div style="font-size: 10.5px; font-weight: 800; color: var(--accent-gold); margin-bottom: 3px;">
-                                PERSAMAAN 2: KUAT LENTUR BALOK 4-TITIK (SNI 4431:2011 / ASTM C78)
-                            </div>
-                            <div style="font-size: 14px; font-weight: 800; color: #fff; margin: 4px 0;">
-                                fr = (P &times; L) / (b &times; d&sup2;) [MPa]
-                            </div>
-                            <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-main); line-height: 1.4;">
-                                Dimana: <strong>P</strong> = Beban maksimum (N), <strong>L</strong> = Bentang tumpuan (mm), <strong>b</strong> = Lebar balok (mm), <strong>d</strong> = Tinggi balok (mm). Berlaku bila bidang patah berada di sepertiga bentang tengah.
-                            </div>
-                        </div>
-
-                        <!-- Formula 3 -->
-                        <div class="guide-formula-card" style="border-left: 3.5px solid var(--accent-crimson);">
-                            <div style="font-size: 10.5px; font-weight: 800; color: var(--accent-crimson); margin-bottom: 3px;">
-                                PERSAMAAN 3: KUAT TARIK BELAH SILINDER (SNI 2491:2014 / ASTM C496)
-                            </div>
-                            <div style="font-size: 14px; font-weight: 800; color: #fff; margin: 4px 0;">
-                                fsp = (2 &times; P_ult) / (&pi; &times; L &times; D) [MPa]
-                            </div>
-                            <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-main); line-height: 1.4;">
-                                Dimana: <strong>P_ult</strong> = Beban maksimum (N), <strong>L</strong> = Panjang silinder (mm), <strong>D</strong> = Diameter silinder (mm).
-                            </div>
-                        </div>
-
-                        <!-- Formula 4 -->
-                        <div class="guide-formula-card" style="border-left: 3.5px solid #a855f7;">
-                            <div style="font-size: 10.5px; font-weight: 800; color: #a855f7; margin-bottom: 3px;">
-                                PERSAMAAN 4: RASIO AIR-SEMEN (W/C) &amp; BERAT CAMPURAN
-                            </div>
-                            <div style="font-size: 13.5px; font-weight: 800; color: #fff; margin: 4px 0;">
-                                W/C = Water (kg) / Cement (kg) &nbsp;|&nbsp; V_silinder = &frac14; &times; &pi; &times; D&sup2; &times; L &approx; 0,0053 m&sup3;
-                            </div>
-                            <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-main); line-height: 1.4;">
-                                Dengan berat isi beton &plusmn; 2.400 kg/m&sup3;, volume bersih 1 silinder setara &plusmn; 12,72 kg beton dan volume 1 balok standar (0,0119 m&sup3;) setara &plusmn; 28,6 kg.
-                            </div>
-                        </div>
-
-                        <!-- Catatan Penerapan Standar Box -->
-                        <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 8px; padding: 10px 12px; font-size: 11.5px; color: #e0f2fe; line-height: 1.5; margin-top: 4px;">
-                            <strong><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:4px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg> Catatan Penerapan Standar:</strong> SNI 7656:2012 digunakan sebagai pedoman mix design, sedangkan SNI 2847:2019 berperan sebagai aturan syarat batas dan evaluasi mutu beton.
-                        </div>
-                    </div>
-
-                    <!-- SECTION 3: PENGUJIAN 1: UJI KUAT TEKAN BETON SILINDER -->
-                    <div class="guide-section">
-                        <div class="guide-section-title" style="color: var(--cyan-neon);">
-                            <span style="background: var(--blue-primary); color: #fff; width: 18px; height: 18px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; margin-right: 6px;">3</span>
-                            Pengujian 1: Uji Kuat Tekan Beton Silinder
-                        </div>
-
-                        <!-- 3.1 Spesifikasi Benda Uji Table -->
-                        <div style="margin-bottom: 12px;">
-                            <div style="font-size: 11.5px; font-weight: 800; color: #fff; margin-bottom: 6px;">3.1 Spesifikasi Benda Uji</div>
-                            <div style="overflow-x: auto;">
-                                <table style="width: 100%; border-collapse: collapse; font-size: 11.5px;">
-                                    <tr style="background: rgba(18, 33, 66, 0.8); border-bottom: 1px solid var(--border-bright);">
-                                        <th style="padding: 6px 10px; text-align: left; color: var(--cyan-neon); width: 35%;">Parameter</th>
-                                        <th style="padding: 6px 10px; text-align: left; color: #fff;">Ketentuan</th>
-                                    </tr>
-                                    <tr style="border-bottom: 1px solid var(--border-dim); background: rgba(8, 16, 36, 0.5);">
-                                        <td style="padding: 5px 10px; color: var(--text-muted);">Standar pengujian</td>
-                                        <td style="padding: 5px 10px; color: #fff; font-weight: 600;">SNI 03-1974-2011 / ASTM C39</td>
-                                    </tr>
-                                    <tr style="border-bottom: 1px solid var(--border-dim);">
-                                        <td style="padding: 5px 10px; color: var(--text-muted);">Dimensi silinder</td>
-                                        <td style="padding: 5px 10px; color: #fff; font-weight: 600;">Diameter (D) = 150 mm; Panjang (L) = 300 mm</td>
-                                    </tr>
-                                    <tr style="border-bottom: 1px solid var(--border-dim); background: rgba(8, 16, 36, 0.5);">
-                                        <td style="padding: 5px 10px; color: var(--text-muted);">Faktor koreksi (Fkoreksi)</td>
-                                        <td style="padding: 5px 10px; color: #fff; font-weight: 600;">1,00</td>
-                                    </tr>
-                                    <tr style="border-bottom: 1px solid var(--border-dim);">
-                                        <td style="padding: 5px 10px; color: var(--text-muted);">Mix design</td>
-                                        <td style="padding: 5px 10px; color: #fff; font-weight: 600;">SNI 7656:2012</td>
-                                    </tr>
-                                    <tr style="background: rgba(8, 16, 36, 0.5);">
-                                        <td style="padding: 5px 10px; color: var(--text-muted);">Syarat batas &amp; evaluasi mutu</td>
-                                        <td style="padding: 5px 10px; color: #fff; font-weight: 600;">SNI 2847:2019</td>
-                                    </tr>
-                                </table>
-                            </div>
-                        </div>
-
-                        <!-- 3.2 Panduan Nilai Input Ideal Table -->
-                        <div style="margin-bottom: 12px;">
-                            <div style="font-size: 11.5px; font-weight: 800; color: #fff; margin-bottom: 6px;">3.2 Panduan Nilai Input Ideal (Skala 1 Silinder SNI: D 150 mm &times; L 300 mm)</div>
-                            <div style="overflow-x: auto;">
-                                <table style="width: 100%; border-collapse: collapse; font-size: 11.5px;">
-                                    <tr style="background: rgba(18, 33, 66, 0.8); border-bottom: 1px solid var(--border-bright);">
-                                        <th style="padding: 6px 10px; text-align: left; color: var(--cyan-neon);">Parameter Input</th>
-                                        <th style="padding: 6px 10px; text-align: center; color: #cbd5e1;">Mutu Rendah<br><span style="font-size: 9.5px; font-weight: normal; color: var(--text-muted);">(f'c 15–20 MPa)</span></th>
-                                        <th style="padding: 6px 10px; text-align: center; color: var(--accent-emerald);">Mutu Struktural Standar<br><span style="font-size: 9.5px; font-weight: normal; color: var(--text-muted);">(f'c 25–30 MPa)</span></th>
-                                        <th style="padding: 6px 10px; text-align: center; color: var(--accent-gold);">Mutu Tinggi<br><span style="font-size: 9.5px; font-weight: normal; color: var(--text-muted);">(f'c 35–40 MPa)</span></th>
-                                    </tr>
-                                    <tr style="border-bottom: 1px solid var(--border-dim); background: rgba(8, 16, 36, 0.5);">
-                                        <td style="padding: 5px 10px; color: var(--text-muted);">Portland Cement (kg)</td>
-                                        <td style="padding: 5px 10px; text-align: center; color: #fff;">2,0 kg</td>
-                                        <td style="padding: 5px 10px; text-align: center; color: #fff; font-weight: 700;">2,5 kg</td>
-                                        <td style="padding: 5px 10px; text-align: center; color: #fff;">3,0 kg</td>
-                                    </tr>
-                                    <tr style="border-bottom: 1px solid var(--border-dim);">
-                                        <td style="padding: 5px 10px; color: var(--text-muted);">Fine Aggregate / Sand (kg)</td>
-                                        <td style="padding: 5px 10px; text-align: center; color: #fff;">4,5 kg</td>
-                                        <td style="padding: 5px 10px; text-align: center; color: #fff; font-weight: 700;">4,1 kg</td>
-                                        <td style="padding: 5px 10px; text-align: center; color: #fff;">3,8 kg</td>
-                                    </tr>
-                                    <tr style="border-bottom: 1px solid var(--border-dim); background: rgba(8, 16, 36, 0.5);">
-                                        <td style="padding: 5px 10px; color: var(--text-muted);">Coarse Aggregate / Gravel (kg)</td>
-                                        <td style="padding: 5px 10px; text-align: center; color: #fff;">6,0 kg</td>
-                                        <td style="padding: 5px 10px; text-align: center; color: #fff; font-weight: 700;">6,0 kg</td>
-                                        <td style="padding: 5px 10px; text-align: center; color: #fff;">5,9 kg</td>
-                                    </tr>
-                                    <tr style="border-bottom: 1px solid var(--border-dim);">
-                                        <td style="padding: 5px 10px; color: var(--text-muted);">Water (Liters)</td>
-                                        <td style="padding: 5px 10px; text-align: center; color: #fff;">1,2 L</td>
-                                        <td style="padding: 5px 10px; text-align: center; color: #fff; font-weight: 700;">1,2 L</td>
-                                        <td style="padding: 5px 10px; text-align: center; color: #fff;">1,15 L</td>
-                                    </tr>
-                                    <tr style="background: rgba(18, 33, 66, 0.9); font-weight: 800;">
-                                        <td style="padding: 6px 10px; color: var(--cyan-neon);">W/C Ratio (Otomatis)</td>
-                                        <td style="padding: 6px 10px; text-align: center; color: #cbd5e1;">0,60</td>
-                                        <td style="padding: 6px 10px; text-align: center; color: var(--accent-emerald); font-size: 12.5px;">0,48</td>
-                                        <td style="padding: 6px 10px; text-align: center; color: var(--accent-gold);">0,38</td>
-                                    </tr>
-                                </table>
-                            </div>
-                            <div style="font-size: 10.5px; color: var(--text-muted); font-style: italic; margin-top: 5px;">
-                                Catatan: Total berat campuran pada tabel di atas adalah sekitar <strong>13,7 – 13,85 kg</strong>, sudah termasuk faktor keamanan susut &plusmn;10% agar cetakan 150&times;300 mm terisi penuh tanpa kekurangan adukan.
-                            </div>
-                        </div>
-
-                        <!-- 3.3 & 3.4 Batas Aman & Aturan Validasi -->
-                        <div style="background: rgba(8, 16, 36, 0.7); border: 1px solid var(--border-dim); border-radius: 8px; padding: 12px; margin-bottom: 8px;">
-                            <div style="font-size: 11.5px; font-weight: 800; color: #fff; margin-bottom: 6px;">3.3 Batas Aman W/C Ratio (FAS)</div>
-                            <ul class="guide-steps-list" style="margin-bottom: 10px;">
-                                <li>Untuk beton struktural normal sesuai SNI, jaga nilai W/C Ratio di kisaran <strong>0,40 – 0,55</strong>.</li>
-                                <li>Jika <strong>W/C Ratio &gt; 0,60</strong>: <span style="color: #fca5a5;">&ldquo;Air terlalu banyak; kuat tekan akan turun drastis dan rentan keropos (bleeding).&rdquo;</span></li>
-                                <li>Jika <strong>W/C Ratio &lt; 0,38</strong>: <span style="color: #fde047;">&ldquo;Adukan terlalu kental (slump rendah); sulit dipadatkan tanpa bahan tambah (superplasticizer).&rdquo;</span></li>
-                            </ul>
-
-                            <div style="font-size: 11.5px; font-weight: 800; color: #fff; margin-bottom: 6px;">3.4 Aturan Validasi Berbasis Volume (Skala 1 Silinder D 150 mm &times; L 300 mm)</div>
-                            <ul class="guide-steps-list">
-                                <li><strong>Batas Berat Minimum Campuran:</strong> Total input (Semen + Pasir + Kerikil + Air) minimal <strong>12,72 kg</strong> (volume bersih 1 silinder) atau <strong>13,8 kg</strong> bila sistem mewajibkan faktor cadangan/susut 10%. Jika di bawah angka tersebut: <span style="color: #fca5a5;">&ldquo;Total berat campuran kurang untuk mengisi penuh 1 silinder ukuran 150&times;300 mm.&rdquo;</span></li>
-                                <li><strong>Batas Berat Maksimum (Opsional):</strong> Bila input untuk 1 silinder melebihi <strong>16 kg</strong>: <span style="color: #fdba74;">&ldquo;Campuran berlebih untuk 1 silinder (sisa adukan akan terbuang).&rdquo;</span></li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <!-- SECTION 4: PENGUJIAN 2: UJI KUAT LENTUR BALOK 4-TITIK -->
-                    <div class="guide-section">
-                        <div class="guide-section-title" style="color: var(--cyan-neon);">
-                            <span style="background: var(--blue-primary); color: #fff; width: 18px; height: 18px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; margin-right: 6px;">4</span>
-                            Pengujian 2: Uji Kuat Lentur Balok 4-Titik (SNI 4431:2011)
-                        </div>
-
-                        <div style="font-size: 11.5px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 8px;">
-                            <strong>4.1 Rekomendasi Ukuran Benda Uji:</strong> Dimensi Balok Standar: Lebar (b) = 150 mm, Tinggi (h) = 150 mm, dan Panjang total (L_total) = 500 mm – 550 mm (umumnya dibuat 530 mm atau 600 mm).<br>
-                            <strong>4.2 Perbandingan Kebutuhan Mix Design (Skala 1 Balok 150&times;150&times;530 mm):</strong> Volume 1 balok standar (0,0119 m&sup3; atau sekitar 28,6 kg beton, ditambah cadangan &plusmn;10% menjadi &plusmn;31,5 kg) sekitar <strong>2,25 kali lebih besar</strong> daripada 1 silinder (150&times;300 mm).
-                        </div>
-
-                        <!-- Table Mix Design Balok -->
-                        <div style="overflow-x: auto; margin-bottom: 10px;">
-                            <table style="width: 100%; border-collapse: collapse; font-size: 11.5px;">
-                                <tr style="background: rgba(18, 33, 66, 0.8); border-bottom: 1px solid var(--border-bright);">
-                                    <th style="padding: 6px 10px; text-align: left; color: var(--cyan-neon);">Parameter Input</th>
-                                    <th style="padding: 6px 10px; text-align: center; color: var(--accent-emerald);">Mutu Jalan Kelas II<br><span style="font-size: 9.5px; font-weight: normal; color: var(--text-muted);">(f'c &plusmn;25 MPa)</span></th>
-                                    <th style="padding: 6px 10px; text-align: center; color: var(--accent-gold);">Mutu Jalan Raya / Utama<br><span style="font-size: 9.5px; font-weight: normal; color: var(--text-muted);">(f'c &plusmn;35 MPa / Fs 4,5 MPa)</span></th>
-                                </tr>
-                                <tr style="border-bottom: 1px solid var(--border-dim); background: rgba(8, 16, 36, 0.5);">
-                                    <td style="padding: 5px 10px; color: var(--text-muted);">Portland Cement (kg)</td>
-                                    <td style="padding: 5px 10px; text-align: center; color: #fff; font-weight: 700;">5,6 kg</td>
-                                    <td style="padding: 5px 10px; text-align: center; color: #fff; font-weight: 700;">6,8 kg</td>
-                                </tr>
-                                <tr style="border-bottom: 1px solid var(--border-dim);">
-                                    <td style="padding: 5px 10px; color: var(--text-muted);">Fine Aggregate / Sand (kg)</td>
-                                    <td style="padding: 5px 10px; text-align: center; color: #fff;">9,2 kg</td>
-                                    <td style="padding: 5px 10px; text-align: center; color: #fff;">8,5 kg</td>
-                                </tr>
-                                <tr style="border-bottom: 1px solid var(--border-dim); background: rgba(8, 16, 36, 0.5);">
-                                    <td style="padding: 5px 10px; color: var(--text-muted);">Coarse Aggregate / Gravel (kg)</td>
-                                    <td style="padding: 5px 10px; text-align: center; color: #fff;">13,5 kg</td>
-                                    <td style="padding: 5px 10px; text-align: center; color: #fff;">13,3 kg</td>
-                                </tr>
-                                <tr style="border-bottom: 1px solid var(--border-dim);">
-                                    <td style="padding: 5px 10px; color: var(--text-muted);">Water (Liters)</td>
-                                    <td style="padding: 5px 10px; text-align: center; color: #fff;">2,7 L</td>
-                                    <td style="padding: 5px 10px; text-align: center; color: #fff;">2,6 L</td>
-                                </tr>
-                                <tr style="background: rgba(18, 33, 66, 0.9); font-weight: 800;">
-                                    <td style="padding: 6px 10px; color: var(--cyan-neon);">W/C Ratio (Otomatis)</td>
-                                    <td style="padding: 6px 10px; text-align: center; color: var(--accent-emerald); font-size: 12.5px;">0,48</td>
-                                    <td style="padding: 6px 10px; text-align: center; color: var(--accent-gold); font-size: 12.5px;">0,38</td>
-                                </tr>
-                            </table>
-                        </div>
-
-                        <!-- 4.3 Aturan Validasi Tambahan -->
-                        <div style="background: rgba(8, 16, 36, 0.7); border: 1px solid var(--border-dim); border-radius: 8px; padding: 12px; margin-bottom: 8px;">
-                            <div style="font-size: 11.5px; font-weight: 800; color: #fff; margin-bottom: 6px;">4.3 Aturan Validasi Tambahan (Uji Kuat Lentur)</div>
-                            <ul class="guide-steps-list">
-                                <li><strong>Validasi Dimensi:</strong> Pastikan input panjang total balok lebih besar dari bentang tumpuan (minimal L_bentang + 50 mm) agar ujung balok tidak tergelincir dari tumpuan.</li>
-                                <li><strong>Validasi Berat Minimum:</strong> Total berat campuran minimal <strong>28,6 kg</strong> (atau &plusmn;31 kg dengan cadangan susut) untuk mencetak 1 buah balok standar 150&times;150&times;530 mm.</li>
-                                <li><strong>Validasi Lokasi Patah (Simulasi):</strong> Jika bidang patah terjadi di luar 1/3 bentang tengah dengan jarak selisih melebihi <strong>5% dari bentang L</strong>, sesuai SNI 4431:2011 hasil pengujian harus dinyatakan <strong style="color: #ef4444;">TIDAK SAH / DITOLAK</strong>.</li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <!-- SECTION 5: PENGUJIAN 3: UJI KUAT TARIK BELAH SILINDER -->
-                    <div class="guide-section">
-                        <div class="guide-section-title" style="color: var(--cyan-neon);">
-                            <span style="background: var(--blue-primary); color: #fff; width: 18px; height: 18px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; margin-right: 6px;">5</span>
-                            Pengujian 3: Uji Kuat Tarik Belah Silinder
-                        </div>
-                        <div class="guide-section-body" style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 6px;">
-                            Standar acuan: <strong>SNI 2491:2014 / ASTM C496 / EN 12390-6</strong>.
-                        </div>
-                        <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 8px; padding: 10px 12px; font-size: 11.5px; color: #e0f2fe; line-height: 1.5;">
-                            <strong>(i) Ketentuan Input:</strong> Benda uji, panduan nilai input ideal, batas aman W/C ratio, dan aturan validasi berat sama dengan <strong>Pengujian 1</strong> (silinder 150 &times; 300 mm, lihat Bagian 3.1 – 3.4). Perbedaan hanya pada metode pembebanan (garis, arah diametral) dan persamaan hasil (Persamaan 3).
-                        </div>
-                    </div>
-
-                    <!-- SECTION 6: MATRIKS RINGKASAN TIGA METODE PENGUJIAN -->
-                    <div class="guide-section">
-                        <div class="guide-section-title" style="color: var(--cyan-neon);">
-                            <span style="background: var(--blue-primary); color: #fff; width: 18px; height: 18px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; margin-right: 6px;">6</span>
-                            Matriks Ringkasan Tiga Metode Pengujian
-                        </div>
-
-                        <div style="overflow-x: auto; margin-bottom: 10px;">
-                            <table style="width: 100%; border-collapse: collapse; font-size: 11.5px;">
-                                <tr style="background: rgba(18, 33, 66, 0.8); border-bottom: 1px solid var(--border-bright);">
-                                    <th style="padding: 6px 8px; text-align: center; color: var(--cyan-neon); width: 30px;">No</th>
-                                    <th style="padding: 6px 10px; text-align: left; color: #fff;">Metode Pengujian</th>
-                                    <th style="padding: 6px 10px; text-align: left; color: #cbd5e1;">Standar SNI</th>
-                                    <th style="padding: 6px 10px; text-align: left; color: #cbd5e1;">Standar Internasional</th>
-                                    <th style="padding: 6px 10px; text-align: left; color: #cbd5e1;">Benda Uji</th>
-                                    <th style="padding: 6px 10px; text-align: left; color: var(--accent-gold);">Berat Min. Campuran</th>
-                                </tr>
-                                <tr style="border-bottom: 1px solid var(--border-dim); background: rgba(8, 16, 36, 0.5);">
-                                    <td style="padding: 6px 8px; text-align: center; color: var(--text-muted);">1</td>
-                                    <td style="padding: 6px 10px; font-weight: 700; color: #fff;">Uji Kuat Tekan Silinder</td>
-                                    <td style="padding: 6px 10px; color: var(--text-secondary);">SNI 03-1974-2011</td>
-                                    <td style="padding: 6px 10px; color: var(--text-secondary);">ASTM C39</td>
-                                    <td style="padding: 6px 10px; color: var(--text-secondary);">Silinder 150&times;300 mm</td>
-                                    <td style="padding: 6px 10px; color: var(--accent-gold); font-weight: 700;">12,72 kg (13,8 kg)</td>
-                                </tr>
-                                <tr style="border-bottom: 1px solid var(--border-dim);">
-                                    <td style="padding: 6px 8px; text-align: center; color: var(--text-muted);">2</td>
-                                    <td style="padding: 6px 10px; font-weight: 700; color: #fff;">Uji Kuat Lentur Balok 4-Titik</td>
-                                    <td style="padding: 6px 10px; color: var(--text-secondary);">SNI 4431:2011</td>
-                                    <td style="padding: 6px 10px; color: var(--text-secondary);">ASTM C78</td>
-                                    <td style="padding: 6px 10px; color: var(--text-secondary);">Balok 150&times;150&times;530 mm</td>
-                                    <td style="padding: 6px 10px; color: var(--accent-gold); font-weight: 700;">28,6 kg (&plusmn;31 kg)</td>
-                                </tr>
-                                <tr style="background: rgba(8, 16, 36, 0.5);">
-                                    <td style="padding: 6px 8px; text-align: center; color: var(--text-muted);">3</td>
-                                    <td style="padding: 6px 10px; font-weight: 700; color: #fff;">Uji Kuat Tarik Belah Silinder</td>
-                                    <td style="padding: 6px 10px; color: var(--text-secondary);">SNI 2491:2014</td>
-                                    <td style="padding: 6px 10px; color: var(--text-secondary);">ASTM C496 / EN 12390-6</td>
-                                    <td style="padding: 6px 10px; color: var(--text-secondary);">Silinder 150&times;300 mm</td>
-                                    <td style="padding: 6px 10px; color: var(--accent-gold); font-weight: 700;">12,72 kg (13,8 kg)</td>
-                                </tr>
-                            </table>
-                        </div>
-
-                        <!-- Tips Praktis Box -->
-                        <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 8px; padding: 10px 14px; font-size: 11.5px; color: #a7f3d0; line-height: 1.5; margin-bottom: 6px;">
-                            <strong><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline; margin-right:4px;"><polyline points="20 6 9 17 4 12"></polyline></svg> Tips Praktis:</strong> Gunakan mutu struktural standar (f′c 25–30 MPa, W/C 0,48) sebagai titik awal pengisian form, lalu bandingkan hasilnya dengan mutu rendah dan mutu tinggi untuk melihat pengaruh W/C ratio terhadap kapasitas beban.
-                        </div>
-                    </div>
-
-                    <!-- ACTION BUTTONS -->
-                    <div style="display:flex; gap:10px; justify-content: flex-end; padding-top: 10px; border-top: 1px solid var(--border-dim); flex-wrap: wrap;">
-                        <a href="${guide.pdfPath}" target="_blank" class="btn-preview-pdf" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; font-size:11.5px; padding:8px 14px; border-radius:6px;">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                            Buka PDF di Tab Baru
-                        </a>
-                        <a href="${guide.pdfPath}" download="${guide.fileName}" class="btn-download-pdf" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; font-size:11.5px; padding:8px 16px; border-radius:6px; width:auto;">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                            Unduh Dokumen PDF (${guide.fileSize})
-                        </a>
-                    </div>
-                </div>
-            </div>
-        `;
+    if (resolvedTopic === 'fine-aggregate') {
+        canvasView.innerHTML = renderFineAggregateGuideHTML(guide, theme, isEn);
+    } else if (resolvedTopic === 'coarse-aggregate') {
+        canvasView.innerHTML = renderCoarseAggregateGuideHTML(guide, theme, isEn);
     } else {
-        let sectionsHtml = '';
-        guide.sections.forEach((sec, idx) => {
-            sectionsHtml += `
-                <div class="guide-section" style="background: rgba(10, 20, 42, 0.6); border: 1px solid var(--border-dim); border-radius: 8px; padding: 12px 14px; margin-bottom: 8px;">
-                    <div class="guide-section-title" style="color: #a855f7; font-size: 12px; margin-bottom: 4px;">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline; margin-right:4px;"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
-                        ${sec.title}
-                    </div>
-                    <div class="guide-section-body" style="font-size: 11.5px; color: var(--text-secondary); line-height: 1.55;">
-                        ${sec.desc}
-                    </div>
-                </div>
-            `;
-        });
-
-        let standardsBadgesHtml = '';
-        guide.standards.forEach(std => {
-            standardsBadgesHtml += `<span class="telemetry-chip" style="background: rgba(168, 85, 247, 0.12); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35); font-size: 10px; padding: 3px 8px; border-radius: 4px;">${std}</span>`;
-        });
-
-        canvasView.innerHTML = `
-            <div class="guides-workspace-container">
-                <div class="guide-viewer-box">
-                    <div class="guide-doc-header">
-                        <div>
-                            <div class="guide-doc-title">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                                <span>${guide.title}</span>
-                            </div>
-                            <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
-                                ${guide.subtitle} &bull; Standar Terverifikasi SNI &amp; ASTM Internasional
-                            </div>
-                            <div class="guide-doc-meta" style="margin-top: 8px; display:flex; flex-wrap:wrap; gap:6px;">
-                                ${standardsBadgesHtml}
-                            </div>
-                        </div>
-                        <div style="text-align: right;">
-                            <span class="telemetry-chip live-chip"><span class="dot-live"></span>VERIFIED SOP</span>
-                            <div style="font-size: 10px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 6px;">Rev: ${guide.dateUpdated}</div>
-                        </div>
-                    </div>
-
-                    <div style="background: rgba(168, 85, 247, 0.08); border-left: 3px solid #a855f7; border-radius: 0 8px 8px 0; padding: 12px 14px; font-size: 12px; color: var(--text-pure); line-height: 1.6;">
-                        <strong style="color: #c084fc;">Ringkasan Eksekutif &amp; Tujuan SOP:</strong><br>
-                        ${guide.summary}
-                    </div>
-
-                    <div>
-                        <h4 style="color: var(--cyan-neon); font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
-                            TAHAPAN &amp; PROSEDUR STANDAR OPERASIONAL (SOP)
-                        </h4>
-                        ${sectionsHtml}
-                    </div>
-
-                    <div style="display:flex; gap:10px; justify-content: flex-end; padding-top: 10px; border-top: 1px solid var(--border-dim); flex-wrap: wrap;">
-                        <a href="${guide.pdfPath}" target="_blank" class="btn-preview-pdf" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; font-size:11.5px; padding:8px 14px; border-radius:6px;">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                            Buka PDF di Tab Baru
-                        </a>
-                        <a href="${guide.pdfPath}" download="${guide.fileName}" class="btn-download-pdf" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; font-size:11.5px; padding:8px 16px; border-radius:6px; width:auto;">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                            Unduh Dokumen PDF (${guide.fileSize})
-                        </a>
-                    </div>
-                </div>
-            </div>
-        `;
+        canvasView.innerHTML = renderConcreteGuideHTML(guide, theme, isEn);
     }
 
-    // Right Sidebar / Panel View: Download Card and File Info
+    // Right Sidebar / Panel View: Download Card and Topic Jump
     let otherTopicsHtml = '';
     Object.keys(PDF_GUIDE_MAP).forEach(k => {
         const item = PDF_GUIDE_MAP[k];
-        const isCurrent = (k === topicId);
+        const itemTheme = getGuideTheme(k);
+        const isCurrent = (k === resolvedTopic);
+        const label = isEn ? (item.titleEN || item.title) : item.title;
         otherTopicsHtml += `
-            <div onclick="switchGuideTopic('${k}')" style="background: ${isCurrent ? 'rgba(168, 85, 247, 0.18)' : 'rgba(10, 20, 42, 0.7)'}; border: 1px solid ${isCurrent ? '#a855f7' : 'var(--border-dim)'}; border-radius: 8px; padding: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: all var(--transition-fast);">
+            <div onclick="switchGuideTopic('${k}')" style="background: ${isCurrent ? itemTheme.tintBg : 'rgba(10, 20, 42, 0.7)'}; border: 1px solid ${isCurrent ? itemTheme.accent : 'var(--border-dim)'}; border-radius: 8px; padding: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: all var(--transition-fast);">
                 <div style="font-size: 11px; font-weight: ${isCurrent ? '800' : '600'}; color: ${isCurrent ? '#fff' : 'var(--text-secondary)'};">
-                    ${item.title.split('(')[0].trim()}
+                    ${label}
                 </div>
-                <span class="telemetry-chip" style="font-size: 9px; padding: 2px 6px;">PDF</span>
+                <span class="telemetry-chip" style="font-size: 9px; padding: 2px 6px; ${isCurrent ? `color:${itemTheme.accent}; border-color:${itemTheme.borderSoft};` : ''}">PDF</span>
             </div>
         `;
     });
@@ -6614,37 +7101,37 @@ function renderTestingGuidesWorkspace(topicId) {
             <!-- Main PDF Download Box -->
             <div class="pdf-download-card">
                 <div style="display: flex; gap: 12px; align-items: center;">
-                    <div class="pdf-icon-badge">
+                    <div class="pdf-icon-badge" style="color: ${theme.accent}; border-color: ${theme.borderSoft}; background: ${theme.tintBg};">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
                     </div>
                     <div>
-                        <div style="font-size: 13px; font-weight: 800; color: #fff;">${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'DOWNLOAD PDF DOCUMENT' : 'UNDUH DOKUMEN PDF'}</div>
-                        <div style="font-size: 10px; color: #a855f7; font-family: var(--font-mono);">${guide.fileName}</div>
+                        <div style="font-size: 13px; font-weight: 800; color: #fff;">${isEn ? 'DOWNLOAD PDF DOCUMENT' : 'UNDUH DOKUMEN PDF'}</div>
+                        <div style="font-size: 10px; color: ${theme.accent}; font-family: var(--font-mono);">${guide.fileName}</div>
                     </div>
                 </div>
 
                 <div class="pdf-file-info" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 11px; color: var(--text-secondary); background: rgba(8, 16, 36, 0.7); padding: 10px; border-radius: 6px; border: 1px solid var(--border-dim);">
-                    <div>${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Size:' : 'Ukuran:'} <strong style="color: #fff;">${guide.fileSize}</strong></div>
-                    <div>Format: <strong style="color: #ef4444;">Portable Doc (PDF)</strong></div>
-                    <div>${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Version:' : 'Versi:'} <strong style="color: var(--cyan-neon);">2026.1</strong></div>
-                    <div>${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Access:' : 'Akses:'} <strong style="color: var(--accent-emerald);">${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Public / Lab Ready' : 'Publik / Lab Ready'}</strong></div>
+                    <div>${isEn ? 'Size:' : 'Ukuran:'} <strong style="color: #fff;">${guide.fileSize}</strong></div>
+                    <div>${isEn ? 'Format:' : 'Format:'} <strong style="color: #ef4444;">${isEn ? 'Portable Doc (PDF)' : 'Dokumen Portabel (PDF)'}</strong></div>
+                    <div>${isEn ? 'Version:' : 'Versi:'} <strong style="color: ${theme.accent};">2026.1</strong></div>
+                    <div>${isEn ? 'Access:' : 'Akses:'} <strong style="color: var(--accent-emerald);">${isEn ? 'Public / Lab Ready' : 'Publik / Siap Lab'}</strong></div>
                 </div>
 
                 <a href="${guide.pdfPath}" download="${guide.fileName}" class="btn-download-pdf">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                    ${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'DOWNLOAD PDF FILE NOW' : 'UNDUH FILE PDF SEKARANG'}
+                    ${isEn ? 'DOWNLOAD PDF FILE NOW' : 'UNDUH FILE PDF SEKARANG'}
                 </a>
 
                 <a href="${guide.pdfPath}" target="_blank" class="btn-preview-pdf" style="text-decoration: none; text-align: center; display: block; padding: 8px; border-radius: 6px; font-size: 11px; font-weight: 700;">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:4px;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                    ${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Preview in Browser Tab' : 'Pratinjau di Tab Browser'}
+                    ${isEn ? 'Preview in Browser Tab' : 'Pratinjau di Tab Browser'}
                 </a>
             </div>
 
             <!-- Quick Jump to Other Testing Guides -->
             <div class="panel-card" style="padding: 12px; display: flex; flex-direction: column; gap: 8px;">
                 <div class="card-title" style="font-size: 11.5px; margin-bottom: 2px;">
-                    ${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Select Other Guide Topics' : 'Pilih Topik Panduan Lainnya'}
+                    ${isEn ? 'Select Other Guide Topics' : 'Pilih Topik Panduan Lainnya'}
                 </div>
                 ${otherTopicsHtml}
             </div>
@@ -6720,16 +7207,16 @@ function updateSidebarAndWorkspaceForModule() {
                     ${currentLang === 'EN' ? 'Back to Concrete' : 'Kembali ke Beton'}
                 </button>
                 <button class="btn-nav ${curTopic === 'concrete' ? 'active' : ''}" onclick="switchGuideTopic('concrete')">
-                    <span style="color:#a855f7; font-weight:800;">1.</span> <span>${currentLang === 'EN' ? 'Concrete Guide' : 'Panduan Beton'}</span>
-                    <span class="nav-badge">C39</span>
+                    <span style="color:#00f0ff; font-weight:800;">1.</span> <span>${currentLang === 'EN' ? 'Concrete Guide' : 'Panduan Beton'}</span>
+                    <span class="nav-badge" style="color:#00f0ff; border-color:rgba(0, 240, 255, 0.35);">C39</span>
                 </button>
                 <button class="btn-nav ${curTopic === 'fine-aggregate' ? 'active' : ''}" onclick="switchGuideTopic('fine-aggregate')">
-                    <span style="color:#a855f7; font-weight:800;">2.</span> <span>${currentLang === 'EN' ? 'Fine Aggregate Guide' : 'Panduan Agregat Halus'}</span>
-                    <span class="nav-badge">C128</span>
+                    <span style="color:#f59e0b; font-weight:800;">2.</span> <span>${currentLang === 'EN' ? 'Fine Aggregate Guide' : 'Panduan Agregat Halus'}</span>
+                    <span class="nav-badge" style="color:#f59e0b; border-color:rgba(245, 158, 11, 0.35);">C128</span>
                 </button>
                 <button class="btn-nav ${curTopic === 'coarse-aggregate' ? 'active' : ''}" onclick="switchGuideTopic('coarse-aggregate')">
-                    <span style="color:#a855f7; font-weight:800;">3.</span> <span>${currentLang === 'EN' ? 'Coarse Aggregate Guide' : 'Panduan Agregat Kasar'}</span>
-                    <span class="nav-badge">C127</span>
+                    <span style="color:#e05638; font-weight:800;">3.</span> <span>${currentLang === 'EN' ? 'Coarse Aggregate Guide' : 'Panduan Agregat Kasar'}</span>
+                    <span class="nav-badge" style="color:#e05638; border-color:rgba(224, 86, 56, 0.35);">C127</span>
                 </button>
             `;
         }
