@@ -1461,7 +1461,9 @@ function applyCADTransform() {
    CIVIL ENGINEERING & STRUCTURAL CALCULATIONS
    ========================================================================== */
 function calculateAdvancedStrength(item) {
-    let w_c = item.semen > 0 ? (item.air / item.semen) : 0.5;
+    const safeSemen = Math.max(0, parseFloat(item.semen) || 0);
+    const safeAir = Math.max(0, parseFloat(item.air) || 0);
+    let w_c = safeSemen > 0 ? (safeAir / safeSemen) : 0.5;
     let f_c_abrams = 38 / Math.pow(3.2, w_c);
 
     let beta_innov = 1.0;
@@ -1479,7 +1481,8 @@ function calculateAdvancedStrength(item) {
     let beta_aci = 0.85;
     let curingFactor = t / (alpha + beta_aci * t);
     let normFactor = 28 / (alpha + beta_aci * 28);
-    let f_c_t = f_c_mod * (curingFactor / normFactor);
+    let curingRatio = normFactor > 0 ? (curingFactor / normFactor) : 1.0;
+    let f_c_t = f_c_mod * curingRatio;
 
     let normTipe = getNormalizedTipe(item.tipe);
     let b = item.lebar || 20;
@@ -1539,6 +1542,8 @@ function calculateAdvancedStrength(item) {
     return {
         wc: w_c.toFixed(2),
         fcAbrams: f_c_abrams.toFixed(1),
+        curingMultiplier: curingRatio.toFixed(2),
+        curingPct: Math.round(curingRatio * 100),
         fcFinal: f_c_t.toFixed(1),
         As: As.toFixed(2),
         Mn: Mn.toFixed(1),
@@ -1850,8 +1855,8 @@ function updateCylinderDimensions() {
 function updateLiveWCRatio() {
     let semenInput = document.getElementById('input-mix-semen');
     let airInput = document.getElementById('input-mix-air');
-    let semen = semenInput ? parseFloat(semenInput.value) : elementData.semen;
-    let air = airInput ? parseFloat(airInput.value) : elementData.air;
+    let semen = Math.max(0, semenInput ? (parseFloat(semenInput.value) || 0) : (parseFloat(elementData.semen) || 0));
+    let air = Math.max(0, airInput ? (parseFloat(airInput.value) || 0) : (parseFloat(elementData.air) || 0));
 
     let wcText = 'N/A';
     if (!isNaN(semen) && semen > 0 && !isNaN(air) && air >= 0) {
@@ -1862,6 +1867,44 @@ function updateLiveWCRatio() {
         wcLabel.textContent = wcText;
     }
     return wcText;
+}
+
+/** Rejects or clamps negative water, cement, or aggregate inputs to 0 and shows an inline warning. */
+function handleMixMassInput(inputEl, fieldKey) {
+    if (!inputEl) return;
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+    const rawStr = String(inputEl.value).trim();
+    const parsed = parseFloat(rawStr);
+    const warnEl = document.getElementById('mix-input-warning');
+    const warnTextEl = warnEl ? warnEl.querySelector('.mix-warn-text') : null;
+
+    if (rawStr.startsWith('-') || (!isNaN(parsed) && parsed < 0)) {
+        inputEl.value = 0;
+        elementData[fieldKey] = 0;
+        if (warnEl) {
+            warnEl.style.display = 'flex';
+            if (warnTextEl) {
+                warnTextEl.textContent = isEn
+                    ? 'Negative water or material mass is not allowed and was clamped to 0.'
+                    : 'Massa material atau air tidak boleh negatif dan telah diatur ke 0.';
+            }
+        }
+        if (typeof showToast === 'function') {
+            showToast(isEn ? 'Negative mass or water clamped to 0' : 'Nilai negatif ditolak dan diatur ke 0');
+        }
+    } else {
+        elementData[fieldKey] = (!isNaN(parsed) && parsed >= 0) ? parsed : 0;
+        const mixIds = ['input-mix-semen', 'input-mix-pasir', 'input-mix-kerikil', 'input-mix-air'];
+        const hasNegative = mixIds.some(id => {
+            const el = document.getElementById(id);
+            const v = el ? parseFloat(el.value) : 0;
+            return !isNaN(v) && v < 0;
+        });
+        if (warnEl && !hasNegative) {
+            warnEl.style.display = 'none';
+        }
+    }
+    updateLiveWCRatio();
 }
 
 function handleTipeChange(selectObj) {
@@ -1952,11 +1995,44 @@ function createConcreteElement() {
     const sDiam = document.getElementById('input-sengkang-diameter') ? parseFloat(document.getElementById('input-sengkang-diameter').value) : elementData.sengkangDiameter;
     const sJarak = document.getElementById('input-sengkang-jarak') ? parseFloat(document.getElementById('input-sengkang-jarak').value) : elementData.sengkangJarak;
 
-    elementData.panjang = isNaN(pVal) ? 10 : pVal;
-    elementData.lebar = isNaN(lVal) ? 10 : lVal;
-    elementData.tinggi = isNaN(tVal) ? 10 : tVal;
-    elementData.diameter = isNaN(dVal) ? 10 : dVal;
-    elementData.tinggiSilinder = isNaN(tsVal) ? 10 : tsVal;
+    const rawSemen = document.getElementById('input-mix-semen') ? parseFloat(document.getElementById('input-mix-semen').value) : elementData.semen;
+    const rawPasir = document.getElementById('input-mix-pasir') ? parseFloat(document.getElementById('input-mix-pasir').value) : elementData.pasir;
+    const rawKerikil = document.getElementById('input-mix-kerikil') ? parseFloat(document.getElementById('input-mix-kerikil').value) : elementData.kerikil;
+    const rawAir = document.getElementById('input-mix-air') ? parseFloat(document.getElementById('input-mix-air').value) : elementData.air;
+
+    const hadNegativeMix = [rawSemen, rawPasir, rawKerikil, rawAir].some(v => !isNaN(v) && v < 0);
+    elementData.semen = Math.max(0, isNaN(rawSemen) ? 0 : rawSemen);
+    elementData.pasir = Math.max(0, isNaN(rawPasir) ? 0 : rawPasir);
+    elementData.kerikil = Math.max(0, isNaN(rawKerikil) ? 0 : rawKerikil);
+    elementData.air = Math.max(0, isNaN(rawAir) ? 0 : rawAir);
+
+    const totalBatchWeight = elementData.semen + elementData.pasir + elementData.kerikil + elementData.air;
+    if (hadNegativeMix || totalBatchWeight <= 0) {
+        const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+        const warnEl = document.getElementById('mix-input-warning');
+        if (warnEl) {
+            warnEl.style.display = 'flex';
+            const wt = warnEl.querySelector('.mix-warn-text');
+            if (wt) {
+                wt.textContent = isEn
+                    ? 'Total concrete batch weight must be greater than 0 and negative values are not allowed.'
+                    : 'Berat total campuran beton harus lebih dari 0 dan tidak boleh bernilai negatif.';
+            }
+        }
+        if (document.getElementById('input-mix-semen')) document.getElementById('input-mix-semen').value = elementData.semen;
+        if (document.getElementById('input-mix-pasir')) document.getElementById('input-mix-pasir').value = elementData.pasir;
+        if (document.getElementById('input-mix-kerikil')) document.getElementById('input-mix-kerikil').value = elementData.kerikil;
+        if (document.getElementById('input-mix-air')) document.getElementById('input-mix-air').value = elementData.air;
+        updateLiveWCRatio();
+        showToast(isEn ? 'Invalid negative or zero mix batch weight!' : 'Berat campuran tidak valid (negatif atau nol)!');
+        return;
+    }
+
+    elementData.panjang = isNaN(pVal) ? 10 : Math.max(1, pVal);
+    elementData.lebar = isNaN(lVal) ? 10 : Math.max(1, lVal);
+    elementData.tinggi = isNaN(tVal) ? 10 : Math.max(1, tVal);
+    elementData.diameter = isNaN(dVal) ? 10 : Math.max(1, dVal);
+    elementData.tinggiSilinder = isNaN(tsVal) ? 10 : Math.max(1, tsVal);
     elementData.tulanganTipe = tTipe;
     elementData.tulanganDiameter = isNaN(tDiam) ? 12 : tDiam;
     elementData.jumlahTulangan = isNaN(tJml) || tJml < 0 ? 0 : tJml;
@@ -2591,24 +2667,28 @@ function renderCreate() {
 
         <div class="panel-card">
             <div class="card-title">
-                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><path d="M3 10h18v2a9 9 0 0 1-18 0v-2z"></path><path d="M14 4l-4 8"></path></svg> Proporsi Rancangan Campuran (Mix Design)</span>
-                <span class="label-hint">w/c Ratio: <strong id="label-live-wc" style="color:var(--cyan-neon); font-family:var(--font-mono); font-weight:800;">${(elementData.semen > 0 ? (elementData.air / elementData.semen).toFixed(2) : 'N/A')}</strong></span>
+                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><path d="M3 10h18v2a9 9 0 0 1-18 0v-2z"></path><path d="M14 4l-4 8"></path></svg> ${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Concrete Mix Proportions' : 'Proporsi Rancangan Campuran'}</span>
+                <span class="label-hint">${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'w/c Ratio:' : 'Rasio Air-Semen:'} <strong id="label-live-wc" style="color:var(--cyan-neon); font-family:var(--font-mono); font-weight:800;">${(Math.max(0, elementData.semen) > 0 ? (Math.max(0, elementData.air) / Math.max(0, elementData.semen)).toFixed(2) : 'N/A')}</strong></span>
             </div>
             <div class="input-group">
-                <label>Portland Cement (kg)</label>
-                <input type="number" id="input-mix-semen" class="custom-input" value="${elementData.semen}" oninput="elementData.semen = parseFloat(this.value) || 0; updateLiveWCRatio();">
+                <label>${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Portland Cement (kg)' : 'Semen Portland (kg)'}</label>
+                <input type="number" id="input-mix-semen" class="custom-input" min="0" step="0.1" value="${Math.max(0, Number(elementData.semen) || 0)}" oninput="handleMixMassInput(this, 'semen')">
             </div>
             <div class="input-group">
-                <label>Fine Aggregate / Sand (kg)</label>
-                <input type="number" id="input-mix-pasir" class="custom-input" value="${elementData.pasir}" oninput="elementData.pasir = parseFloat(this.value) || 0; updateLiveWCRatio();">
+                <label>${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Fine Aggregate / Sand (kg)' : 'Agregat Halus / Pasir (kg)'}</label>
+                <input type="number" id="input-mix-pasir" class="custom-input" min="0" step="0.1" value="${Math.max(0, Number(elementData.pasir) || 0)}" oninput="handleMixMassInput(this, 'pasir')">
             </div>
             <div class="input-group">
-                <label>Coarse Aggregate / Gravel (kg)</label>
-                <input type="number" id="input-mix-kerikil" class="custom-input" value="${elementData.kerikil}" oninput="elementData.kerikil = parseFloat(this.value) || 0; updateLiveWCRatio();">
+                <label>${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Coarse Aggregate / Gravel (kg)' : 'Agregat Kasar / Kerikil (kg)'}</label>
+                <input type="number" id="input-mix-kerikil" class="custom-input" min="0" step="0.1" value="${Math.max(0, Number(elementData.kerikil) || 0)}" oninput="handleMixMassInput(this, 'kerikil')">
             </div>
             <div class="input-group">
-                <label>Water (Liters)</label>
-                <input type="number" id="input-mix-air" class="custom-input" value="${elementData.air}" oninput="elementData.air = parseFloat(this.value) || 0; updateLiveWCRatio();">
+                <label>${(typeof currentLang !== 'undefined' && currentLang === 'EN') ? 'Water (Liters)' : 'Air (Liter)'}</label>
+                <input type="number" id="input-mix-air" class="custom-input" min="0" step="0.1" value="${Math.max(0, Number(elementData.air) || 0)}" oninput="handleMixMassInput(this, 'air')">
+            </div>
+            <div id="mix-input-warning" style="display: none; align-items: flex-start; gap: 7px; margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5; font-size: 11px; line-height: 1.4;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink: 0; margin-top: 1px;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                <span class="mix-warn-text"></span>
             </div>
         </div>
 
@@ -2715,6 +2795,7 @@ function selectStoredItem(index) {
 
 function cycleCuring(index) {
     playSynthSound('hydraulic');
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
     let item = storedConcreteList[index];
     if (!item.umurCuring || item.umurCuring === 7) {
         item.umurCuring = 14;
@@ -2725,7 +2806,12 @@ function cycleCuring(index) {
     } else {
         item.umurCuring = 7;
     }
-    showToast(`Status Curing Item #${index+1} ditingkatkan ke ${item.umurCuring} Hari!`, 'fa-solid fa-droplet');
+    showToast(
+        isEn
+            ? `Specimen #${index + 1} curing age set to ${item.umurCuring} days!`
+            : `Umur perawatan Benda Uji #${index + 1} diatur ke ${item.umurCuring} hari!`,
+        'fa-solid fa-droplet'
+    );
     renderLossMaterial();
 }
 
@@ -2733,22 +2819,26 @@ function renderLossMaterial() {
     stopBattleMusic();
     if (activeModule !== 'concrete') return;
     if (canvasView) canvasView.classList.remove("scroll-mode");
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+
     if (storedConcreteList.length === 0) {
         canvasView.innerHTML = `
             <div style="text-align: center; color: var(--blue-neon); padding: 40px; background: rgba(18, 33, 66, 0.7); border: 1px solid var(--border-bright); border-radius: 16px;">
                 <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="var(--accent-amber)" stroke-width="2" style="margin-bottom: 16px;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-                <h3 style="color: var(--text-pure); margin-bottom: 8px; font-weight: 800;">No Concrete Elements Saved Yet</h3>
+                <h3 style="color: var(--text-pure); margin-bottom: 8px; font-weight: 800;">${isEn ? 'No Concrete Elements Saved Yet' : 'Belum Ada Elemen Beton Tersimpan'}</h3>
                 <p style="font-size: 12px; color: var(--text-secondary); max-width: 400px; margin: 0 auto 20px;">
-                    Please design and save a concrete beam or cylinder element via the <strong>Create Element</strong> menu.
+                    ${isEn
+                        ? 'Please design and save a concrete beam or cylinder element via the <strong>Create Element</strong> menu.'
+                        : 'Silakan rancang dan simpan elemen balok atau silinder beton melalui menu <strong>Buat Elemen</strong>.'}
                 </p>
-                <button class="btn-action" style="max-width: 200px; margin: 0 auto;" onclick="switchTab(document.querySelectorAll('.btn-nav')[0], 'create')">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline; margin-right:6px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg> Open Create Element Menu
+                <button class="btn-action" style="max-width: 220px; margin: 0 auto;" onclick="switchTab(document.querySelectorAll('.btn-nav')[0], 'create')">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline; margin-right:6px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg> ${isEn ? 'Open Create Element Menu' : 'Buka Menu Buat Elemen'}
                 </button>
             </div>
         `;
         panelView.innerHTML = `
             <div class="panel-card" style="text-align: center; padding: 30px;">
-                <p style="font-size: 12px; color: var(--text-muted);">Inventory list is empty.</p>
+                <p style="font-size: 12px; color: var(--text-muted);">${isEn ? 'Inventory list is empty.' : 'Daftar benda uji masih kosong.'}</p>
             </div>
         `;
         return;
@@ -2808,7 +2898,9 @@ function renderLossMaterial() {
         <div class="viewport-hud-bottom">
             <div class="live-render-tag">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><path d="m21.12 6.4-6.05-4.06a2 2 0 0 0-2.17-.05L2.95 6.27a2 2 0 0 0-.95 1.7v7.57a2 2 0 0 0 .94 1.7l6.1 4.09a2 2 0 0 0 2.18 0l6.09-4.09a2 2 0 0 0 .94-1.7V7.97a2 2 0 0 0-.95-1.7Z"></path></svg>
-                <span>ITEM INSPECTION [${activeSelectedIndex+1}] | QTY: <strong>${selected.jumlah}</strong> | REBAR: <strong>${isPlainConcrete ? '0 Bars / Plain Concrete (No Rebar)' : `${rebarCount}D${rebarDiam}`}</strong> | STRENGTH f'c: <strong>${calc.fcFinal} MPa</strong></span>
+                <span>${isEn
+                    ? `ITEM INSPECTION [${activeSelectedIndex+1}] | QTY: <strong>${selected.jumlah}</strong> | REBAR: <strong>${isPlainConcrete ? '0 Bars / Plain Concrete (No Rebar)' : `${rebarCount}D${rebarDiam}`}</strong> | STRENGTH f'c: <strong>${calc.fcFinal} MPa</strong>`
+                    : `INSPEKSI BENDA UJI [${activeSelectedIndex+1}] | JML: <strong>${selected.jumlah}</strong> | TULANGAN: <strong>${isPlainConcrete ? '0 Batang / Beton Polos' : `${rebarCount}D${rebarDiam}`}</strong> | KUAT TEKAN f'c: <strong>${calc.fcFinal} MPa</strong>`}</span>
             </div>
 
             <div class="viewport-controls-group">
@@ -2846,9 +2938,10 @@ function renderLossMaterial() {
     `;
 
     let steelMass = isPlainConcrete ? 0 : (calc.totalBajaKg || 0);
-    let totalBeratSatuan = selected.semen + selected.pasir + selected.kerikil + selected.air + steelMass;
+    let totalBeratSatuan = Math.max(0, Number(selected.semen) || 0) + Math.max(0, Number(selected.pasir) || 0) + Math.max(0, Number(selected.kerikil) || 0) + Math.max(0, Number(selected.air) || 0) + Math.max(0, Number(steelMass) || 0);
     let totalBeratSemua = totalBeratSatuan * selected.jumlah;
     let beratHilang = (totalBeratSemua * 0.05).toFixed(1);
+    const curingDays = selected.umurCuring || 7;
 
     let listHtml = '';
     storedConcreteList.forEach((item, idx) => {
@@ -2857,16 +2950,18 @@ function renderLossMaterial() {
         let itemRebarCount = (item.jumlahTulangan !== undefined && !isNaN(parseInt(item.jumlahTulangan, 10))) ? parseInt(item.jumlahTulangan, 10) : 4;
         let itemRebarDiam = parseFloat(item.tulanganDiameter) || 0;
         let itemIsPlain = (itemRebarCount === 0 || itemRebarDiam <= 0);
-        let itemRebarLabel = itemIsPlain ? '0 Bars / Plain Concrete (No Rebar)' : `${itemRebarCount}D${itemRebarDiam}`;
+        let itemRebarLabel = itemIsPlain
+            ? (isEn ? '0 Bars / Plain Concrete (No Rebar)' : '0 Batang / Beton Polos')
+            : `${itemRebarCount}D${itemRebarDiam}`;
         listHtml += `
             <div class="stored-item-card" style="${activeClass}" onclick="selectStoredItem(${idx})">
                 <div style="display: flex; justify-content: space-between; font-weight: 800; font-size: 12px; color: var(--cyan-neon); margin-bottom: 4px;">
                     <span>[#${idx+1}] ${item.tipe} (${itemRebarLabel})</span>
-                    <span style="background: var(--blue-primary); color: #fff; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-family: var(--font-mono);">Qty: ${item.jumlah}</span>
+                    <span style="background: var(--blue-primary); color: #fff; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-family: var(--font-mono);">${isEn ? 'Qty:' : 'Jml:'} ${item.jumlah}</span>
                 </div>
                 <div style="font-size: 11px; color: var(--text-secondary); display:flex; justify-content:space-between;">
-                    <span>Strength f'c: <strong style="color:var(--accent-emerald);">${itemCalc.fcFinal} MPa</strong></span>
-                    <span>Curing: <strong>${item.umurCuring || 7} Days</strong></span>
+                    <span>${isEn ? "Strength f'c:" : "Kuat Tekan f'c:"} <strong style="color:var(--accent-emerald);">${itemCalc.fcFinal} MPa</strong></span>
+                    <span>${isEn ? 'Curing:' : 'Perawatan:'} <strong>${item.umurCuring || 7} ${isEn ? 'Days' : 'Hari'}</strong></span>
                 </div>
             </div>
         `;
@@ -2875,7 +2970,7 @@ function renderLossMaterial() {
     panelView.innerHTML = `
         <div class="panel-card">
             <div class="card-title">
-                <span><img src="static/icons/menu-loss.svg" class="panel-title-logo" alt="Logo"> Stored Concrete Specimens (${storedConcreteList.length})</span>
+                <span><img src="static/icons/menu-loss.svg" class="panel-title-logo" alt="Logo"> ${isEn ? `Stored Concrete Specimens (${storedConcreteList.length})` : `Benda Uji Beton Tersimpan (${storedConcreteList.length})`}</span>
             </div>
             <div style="max-height: 180px; overflow-y: auto; padding-right: 4px;">
                 ${listHtml}
@@ -2884,44 +2979,44 @@ function renderLossMaterial() {
 
         <div class="panel-card">
             <div class="card-title">
-                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16" y2="18"></line><path d="M16 10h.01"></path><path d="M12 10h.01"></path><path d="M8 10h.01"></path><path d="M12 14h.01"></path><path d="M8 14h.01"></path><path d="M12 18h.01"></path><path d="M8 18h.01"></path></svg> Multi-variable Strength Formula K = f(M,D,P,I,C)</span>
+                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16" y2="18"></line><path d="M16 10h.01"></path><path d="M12 10h.01"></path><path d="M8 10h.01"></path><path d="M12 14h.01"></path><path d="M8 14h.01"></path><path d="M12 18h.01"></path><path d="M8 18h.01"></path></svg> ${isEn ? 'Multi-Variable Strength Formula K = f(M,D,P,I,C)' : 'Formula Kuat Tekan Multi-Variabel K = f(M,D,P,I,C)'}</span>
             </div>
-            <div class="spec-item"><span class="spec-label">Water-Cement Ratio (w/c - M):</span> <span class="spec-value">${calc.wc}</span></div>
-            <div class="spec-item"><span class="spec-label">Abrams Compressive Strength (f'c):</span> <span class="spec-value">${calc.fcAbrams} MPa</span></div>
-            <div class="spec-item"><span class="spec-label">ACI Curing Factor (${selected.umurCuring || 7} Days):</span> <span class="spec-value" style="color:var(--accent-emerald);">Active</span></div>
-            <div class="spec-item"><span class="spec-label">Main Longitudinal Rebars:</span> <span class="spec-value" style="color:var(--accent-gold); font-weight:800;">${isPlainConcrete ? '0 Bars / Plain Concrete (No Rebar)' : `${rebarCount} Bars (D${rebarDiam} mm)`}</span></div>
-            <div class="spec-item"><span class="spec-label">Main Rebar Steel Area (As - P):</span> <span class="spec-value">${isPlainConcrete ? '0.00 cm² (Plain Concrete)' : `${calc.As} cm²`}</span></div>
-            <div class="spec-item"><span class="spec-label">Estimasi Steel Rebar Mass:</span> <span class="spec-value">${isPlainConcrete ? '0 kg (No Rebar)' : `${calc.totalBajaKg} kg`}</span></div>
-            <div class="spec-item"><span class="spec-label">Nominal Moment Capacity (Mn):</span> <span class="spec-value">${isPlainConcrete ? '0.0 kNm (Unreinforced)' : `${calc.Mn} kNm`}</span></div>
+            <div class="spec-item"><span class="spec-label">${isEn ? 'Water-Cement Ratio (w/c - M):' : 'Rasio Air-Semen (FAS - M):'}</span> <span class="spec-value">${calc.wc}</span></div>
+            <div class="spec-item"><span class="spec-label">${isEn ? "Abrams Compressive Strength (f'c):" : "Kuat Tekan Abrams (f'c):"}</span> <span class="spec-value">${calc.fcAbrams} MPa</span></div>
+            <div class="spec-item"><span class="spec-label">${isEn ? `ACI Curing Factor (${curingDays} Days):` : `Faktor Perawatan ACI (${curingDays} Hari):`}</span> <span class="spec-value" id="loss-curing-factor-val" style="color:var(--accent-emerald);">${calc.curingMultiplier}x (${calc.curingPct}%)</span></div>
+            <div class="spec-item"><span class="spec-label">${isEn ? 'Main Longitudinal Rebars:' : 'Tulangan Utama Memanjang:'}</span> <span class="spec-value" style="color:var(--accent-gold); font-weight:800;">${isPlainConcrete ? (isEn ? '0 Bars / Plain Concrete (No Rebar)' : '0 Batang / Beton Polos (Tanpa Tulangan)') : (isEn ? `${rebarCount} Bars (D${rebarDiam} mm)` : `${rebarCount} Batang (D${rebarDiam} mm)`)}</span></div>
+            <div class="spec-item"><span class="spec-label">${isEn ? 'Main Rebar Steel Area (As - P):' : 'Luas Baja Tulangan (As - P):'}</span> <span class="spec-value">${isPlainConcrete ? (isEn ? '0.00 cm² (Plain Concrete)' : '0,00 cm² (Beton Polos)') : `${calc.As} cm²`}</span></div>
+            <div class="spec-item"><span class="spec-label">${isEn ? 'Estimated Steel Rebar Mass:' : 'Estimasi Massa Baja Tulangan:'}</span> <span class="spec-value">${isPlainConcrete ? (isEn ? '0 kg (No Rebar)' : '0 kg (Tanpa Tulangan)') : `${calc.totalBajaKg} kg`}</span></div>
+            <div class="spec-item"><span class="spec-label">${isEn ? 'Nominal Moment Capacity (Mn):' : 'Kapasitas Momen Nominal (Mn):'}</span> <span class="spec-value">${isPlainConcrete ? (isEn ? '0.0 kNm (Unreinforced)' : '0,0 kNm (Tanpa Tulangan)') : `${calc.Mn} kNm`}</span></div>
             <div class="spec-item" style="border-top: 1px solid var(--border-dim); margin-top: 8px; padding-top: 8px;">
-                <span class="spec-label">Final Structural Strength (f'c):</span> <span class="spec-value" style="color: var(--accent-emerald); font-size: 13.5px; font-weight: 800;">${calc.fcFinal} MPa</span>
+                <span class="spec-label">${isEn ? "Final Structural Strength (f'c):" : "Kuat Tekan Struktural Akhir (f'c):"}</span> <span class="spec-value" id="loss-final-fc-val" style="color: var(--accent-emerald); font-size: 13.5px; font-weight: 800;">${calc.fcFinal} MPa</span>
             </div>
 
             <button class="btn-curing" onclick="cycleCuring(${activeSelectedIndex})">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg> Atur Siklus Curing (${selected.umurCuring || 7} Hari)
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg> ${isEn ? `Set Curing Cycle (${curingDays} Days)` : `Atur Siklus Perawatan (${curingDays} Hari)`}
             </button>
         </div>
 
         <div class="panel-card">
             <div class="card-title">
-                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><path d="M12 3v18"></path><rect x="6" y="8" width="12" height="12" rx="2"></rect></svg> Analisis Loss &amp; Berat Total</span>
+                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><path d="M12 3v18"></path><rect x="6" y="8" width="12" height="12" rx="2"></rect></svg> ${isEn ? 'Material Loss &amp; Total Batch Mass' : 'Analisis Kehilangan &amp; Berat Total'}</span>
             </div>
             <div class="input-group">
-                <label>Total Batch Mass (Gross):</label>
+                <label>${isEn ? 'Total Batch Mass (Gross):' : 'Berat Total Campuran (Kotor):'}</label>
                 <input type="text" class="custom-input" value="${totalBeratSemua} kg" disabled style="color: var(--blue-neon); font-weight: 800;">
             </div>
             <div class="input-group">
-                <label>Estimated Material Loss (5% Waste):</label>
+                <label>${isEn ? 'Estimated Material Loss (5% Waste):' : 'Estimasi Kehilangan Material (5%):'}</label>
                 <input type="text" class="custom-input" value="${beratHilang} kg" disabled style="color: var(--accent-crimson); font-weight: 800;">
             </div>
             <div class="input-group">
-                <label>Ultimate Linear Load Capacity (Pu):</label>
+                <label>${isEn ? 'Ultimate Load Capacity (Pu):' : 'Kapasitas Beban Ultimit (Pu):'}</label>
                 <input type="text" class="custom-input" value="${calc.Load_kN} kN" disabled style="color: var(--accent-emerald); font-weight: 800;">
             </div>
         </div>
 
         <div class="panel-card" style="margin-top: 6px;">
-            <div class="card-title">Link Referensi Standar</div>
+            <div class="card-title">${isEn ? 'Standard Reference Links' : 'Tautan Referensi Standar'}</div>
             <a href="https://maspetruk.dpubinmarcipka.jatengprov.go.id/harga_satuan/hspk#" target="_blank" class="btn-link-bsn" style="border-color: rgba(16, 185, 129, 0.4); color: #34d399;">
                 <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><rect x="2" y="4" width="20" height="16" rx="2"></rect><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg> HSPK Mas Petruk Jateng</span>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
