@@ -6030,8 +6030,13 @@ function bringCardToFront(moduleId) {
     }
 }
 
-function activateModule(moduleId) {
+function activateModule(moduleId, preserveGuideTopic = false) {
     if (!TESTING_MODULES.find(m => m.id === moduleId)) return;
+
+    const prevModule = activeModule;
+    if (moduleId === 'guides' && !preserveGuideTopic && PDF_GUIDE_MAP[prevModule]) {
+        activeGuideTopic = prevModule;
+    }
 
     if (moduleId !== 'concrete' || currentActiveTab !== 'pertempuran') {
         stopBattleMusic();
@@ -6066,7 +6071,7 @@ const PDF_GUIDE_MAP = {
         badge: 'Rev 2.4 (2026) • SNI / ASTM / ACI',
         fileName: 'Panduan_Pengujian_Beton_SNI_ASTM.pdf',
         pdfPath: 'static/pdf/Panduan_Pengujian_Beton_SNI_ASTM.pdf',
-        fileSize: '320 KB',
+        fileSize: '109 KB',
         dateUpdated: 'Rev 2.4 (2026)'
     },
     'fine-aggregate': {
@@ -6078,7 +6083,7 @@ const PDF_GUIDE_MAP = {
         badge: 'Rev 2.4 (2026) • SNI / ASTM',
         fileName: 'Panduan_Pengujian_Agregat_Halus_SNI.pdf',
         pdfPath: 'static/pdf/Panduan_Pengujian_Agregat_Halus_SNI.pdf',
-        fileSize: '1.8 MB',
+        fileSize: '177 KB',
         dateUpdated: 'Rev 2.4 (2026)'
     },
     'coarse-aggregate': {
@@ -6090,10 +6095,41 @@ const PDF_GUIDE_MAP = {
         badge: 'Rev 2.4 (2026) • SNI / ASTM',
         fileName: 'Panduan_Pengujian_Agregat_Kasar_SNI.pdf',
         pdfPath: 'static/pdf/Panduan_Pengujian_Agregat_Kasar_SNI.pdf',
-        fileSize: '2.1 MB',
+        fileSize: '177 KB',
         dateUpdated: 'Rev 2.4 (2026)'
     }
 };
+
+function getActiveGuideConfig(topicId) {
+    const resolved = PDF_GUIDE_MAP[topicId] ? topicId : (PDF_GUIDE_MAP[activeGuideTopic] ? activeGuideTopic : 'concrete');
+    return PDF_GUIDE_MAP[resolved];
+}
+
+function previewGuidePdf(topicId, ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    const guide = getActiveGuideConfig(topicId);
+    playSynthSound('click');
+    const opened = window.open(guide.pdfPath, '_blank', 'noopener,noreferrer');
+    if (!opened) {
+        const a = document.createElement('a');
+        a.href = guide.pdfPath;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    }
+    return false;
+}
+
+function handleGuidePdfDownloadToast(topicId) {
+    const guide = getActiveGuideConfig(topicId);
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+    playSynthSound('click');
+    if (typeof showToast === 'function') {
+        showToast(isEn ? `Downloading PDF: ${guide.fileName}` : `Mengunduh PDF: ${guide.fileName}`);
+    }
+}
 
 const GUIDE_TOPIC_THEMES = {
     'concrete': {
@@ -6251,13 +6287,24 @@ function buildGuideDataTableHTML(headers, rows, accentColor) {
 }
 
 function buildGuideActionButtonsHTML(guide, isEn) {
+    const theme = getGuideTheme(guide.topicId);
+    const embedTitle = isEn ? 'Original PDF Document Preview' : 'Pratinjau Dokumen PDF Asli';
     return `
+        <div class="guide-section" style="margin-top: 4px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                <span style="font-size: 11px; font-weight: 800; color: ${theme.eyebrow}; letter-spacing: 0.6px; text-transform: uppercase; font-family: var(--font-mono);">${embedTitle}</span>
+                <span class="telemetry-chip" style="font-size: 10px; color: ${theme.accent}; border-color: ${theme.borderSoft}; background: ${theme.tintBg}; font-family: var(--font-mono);">${guide.fileName} (${guide.fileSize})</span>
+            </div>
+            <div style="background: rgba(8, 16, 36, 0.85); border: 1px solid ${theme.borderSoft}; border-radius: 8px; overflow: hidden;">
+                <iframe id="guide-inline-pdf-frame" src="${guide.pdfPath}#view=FitH" title="${guide.fileName}" style="width: 100%; height: 480px; border: none; display: block; background: #0f172a;"></iframe>
+            </div>
+        </div>
         <div style="display:flex; gap:10px; justify-content: flex-end; padding-top: 10px; border-top: 1px solid var(--border-dim); flex-wrap: wrap;">
-            <a href="${guide.pdfPath}" target="_blank" class="btn-preview-pdf" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; font-size:11.5px; padding:8px 14px; border-radius:6px;">
+            <a id="btn-main-preview-pdf" href="${guide.pdfPath}" target="_blank" rel="noopener noreferrer" onclick="return previewGuidePdf('${guide.topicId}', event);" class="btn-preview-pdf" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; font-size:11.5px; padding:8px 14px; border-radius:6px;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                ${isEn ? 'Open PDF in New Tab' : 'Buka PDF di Tab Baru'}
+                ${isEn ? 'Preview in Browser Tab' : 'Pratinjau di Tab Browser'}
             </a>
-            <a href="${guide.pdfPath}" download="${guide.fileName}" class="btn-download-pdf" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; font-size:11.5px; padding:8px 16px; border-radius:6px; width:auto;">
+            <a id="btn-main-download-pdf" href="${guide.pdfPath}" download="${guide.fileName}" onclick="handleGuidePdfDownloadToast('${guide.topicId}')" class="btn-download-pdf" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px; font-size:11.5px; padding:8px 16px; border-radius:6px; width:auto;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                 ${isEn ? `Download PDF (${guide.fileSize})` : `Unduh Dokumen PDF (${guide.fileSize})`}
             </a>
@@ -7054,7 +7101,7 @@ function switchGuideTopic(topicId) {
     activeGuideTopic = topicId;
     playSynthSound('click');
     if (activeModule !== 'guides') {
-        activateModule('guides');
+        activateModule('guides', true);
     } else {
         updateSidebarAndWorkspaceForModule();
     }
@@ -7106,23 +7153,23 @@ function renderTestingGuidesWorkspace(topicId) {
                     </div>
                     <div>
                         <div style="font-size: 13px; font-weight: 800; color: #fff;">${isEn ? 'DOWNLOAD PDF DOCUMENT' : 'UNDUH DOKUMEN PDF'}</div>
-                        <div style="font-size: 10px; color: ${theme.accent}; font-family: var(--font-mono);">${guide.fileName}</div>
+                        <div id="pdf-card-filename" style="font-size: 10px; color: ${theme.accent}; font-family: var(--font-mono);">${guide.fileName}</div>
                     </div>
                 </div>
 
                 <div class="pdf-file-info" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 11px; color: var(--text-secondary); background: rgba(8, 16, 36, 0.7); padding: 10px; border-radius: 6px; border: 1px solid var(--border-dim);">
-                    <div>${isEn ? 'Size:' : 'Ukuran:'} <strong style="color: #fff;">${guide.fileSize}</strong></div>
-                    <div>${isEn ? 'Format:' : 'Format:'} <strong style="color: #ef4444;">${isEn ? 'Portable Doc (PDF)' : 'Dokumen Portabel (PDF)'}</strong></div>
-                    <div>${isEn ? 'Version:' : 'Versi:'} <strong style="color: ${theme.accent};">2026.1</strong></div>
-                    <div>${isEn ? 'Access:' : 'Akses:'} <strong style="color: var(--accent-emerald);">${isEn ? 'Public / Lab Ready' : 'Publik / Siap Lab'}</strong></div>
+                    <div>${isEn ? 'Size:' : 'Ukuran:'} <strong id="pdf-card-size" style="color: #fff;">${guide.fileSize}</strong></div>
+                    <div>${isEn ? 'Format:' : 'Format:'} <strong id="pdf-card-format" style="color: #ef4444;">${isEn ? 'Portable Doc (PDF)' : 'Dokumen Portabel (PDF)'}</strong></div>
+                    <div>${isEn ? 'Version:' : 'Versi:'} <strong id="pdf-card-version" style="color: ${theme.accent};">${guide.dateUpdated}</strong></div>
+                    <div>${isEn ? 'Access:' : 'Akses:'} <strong id="pdf-card-access" style="color: var(--accent-emerald);">${isEn ? 'Public / Lab Ready' : 'Publik / Siap Lab'}</strong></div>
                 </div>
 
-                <a href="${guide.pdfPath}" download="${guide.fileName}" class="btn-download-pdf">
+                <a id="btn-right-download-pdf" href="${guide.pdfPath}" download="${guide.fileName}" onclick="handleGuidePdfDownloadToast('${resolvedTopic}')" class="btn-download-pdf">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                     ${isEn ? 'DOWNLOAD PDF FILE NOW' : 'UNDUH FILE PDF SEKARANG'}
                 </a>
 
-                <a href="${guide.pdfPath}" target="_blank" class="btn-preview-pdf" style="text-decoration: none; text-align: center; display: block; padding: 8px; border-radius: 6px; font-size: 11px; font-weight: 700;">
+                <a id="btn-right-preview-pdf" href="${guide.pdfPath}" target="_blank" rel="noopener noreferrer" onclick="return previewGuidePdf('${resolvedTopic}', event);" class="btn-preview-pdf" style="text-decoration: none; text-align: center; display: block; padding: 8px; border-radius: 6px; font-size: 11px; font-weight: 700;">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:4px;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                     ${isEn ? 'Preview in Browser Tab' : 'Pratinjau di Tab Browser'}
                 </a>
