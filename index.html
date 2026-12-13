@@ -229,6 +229,13 @@
     <div id="hud-toast-container"></div>
 
     <!-- Core Simulation Logic -->
+    <!-- Three.js WebGL 3D Arena Engine -->
+    <script src="static/vendor/three.min.js"></script>
+    <script>
+        if (typeof THREE === 'undefined') {
+            document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"><\/script>');
+        }
+    </script>
     <!-- ExcelJS Client-Side Spreadsheet Engine -->
     <script src="static/vendor/exceljs.min.js"></script>
     <script>

@@ -930,11 +930,20 @@ function startBattleMusic() {
     }
 }
 
-/** Immediately pauses Structural Battle BGM, resets position to 0, and cancels pending loads. */
+/** Immediately pauses Structural Battle BGM, resets position to 0, cancels pending loads, and disposes the 3D scene. */
 function stopBattleMusic() {
     battleBgmActive = false;
     battleBgmAutoplayBlocked = false;
     battleBgmToken += 1;
+
+    if (typeof battleIntervalHandle !== 'undefined' && battleIntervalHandle) {
+        clearInterval(battleIntervalHandle);
+        battleIntervalHandle = null;
+    }
+
+    if (typeof disposeBattle3D === 'function') {
+        disposeBattle3D();
+    }
 
     if (battleBgmAudio) {
         if (battleBgmAudio._pendingMetadataHandler) {
@@ -3035,8 +3044,1138 @@ function renderLossMaterial() {
 }
 
 /* ==========================================================================
-   TAB 3: PERTEMPURAN (KONSEP KOMPETISI TURNAMEN, LOGO & 4 ENEMY ARCHETYPES)
+   TAB 3: PERTEMPURAN (3D WEBGL ARENA, TOURNAMENT & 4 ENEMY ARCHETYPES)
    ========================================================================== */
+let battleRenderMode = '3d'; // '3d' | '2d'
+let battleWebGLUnavailable = false;
+let battleIntervalHandle = null;
+
+/** Returns 100% single-language localized UI dictionary for Structural Battle. */
+function getBattleLocalizedTexts() {
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+    return {
+        isEn,
+        arenaBrandPrefix: isEn ? 'LAB CONCRETE' : 'LAB BETON',
+        arenaBrandAccent: 'ARENA',
+        leagueTag: isEn ? 'NATIONAL CONCRETE LAB TOURNAMENT' : 'TURNAMEN NASIONAL LAB BETON',
+        exhibitionStage: isEn ? 'OPEN EXHIBITION MATCH' : 'PERTANDINGAN EKSIBISI BEBAS',
+        stages: [
+            { name: isEn ? 'STAGE 1: NON-DESTRUCTIVE QUALIFIER' : 'BABAK 1: KUALIFIKASI NON-DESTRUKTIF', short: isEn ? '1. Non-Destructive Preliminary' : '1. Penyisihan Non-Destruktif' },
+            { name: isEn ? 'STAGE 2: FLEXURAL SEMIFINAL' : 'BABAK 2: SEMIFINAL KUAT LENTUR', short: isEn ? '2. Flexural Strength Semifinal' : '2. Semifinal Kuat Lentur' },
+            { name: isEn ? 'STAGE 3: NATIONAL GRAND FINAL' : 'BABAK 3: FINAL BESAR NASIONAL', short: isEn ? '3. Grand Final 2000 kN Crush' : '3. Final Besar Tekan 2000 kN' }
+        ],
+        scoreLabel: isEn ? 'SCORE' : 'SKOR',
+        ptsUnit: isEn ? 'PTS' : 'POIN',
+        streakLabel: isEn ? 'STREAK' : 'BERUNTUN',
+        winsUnit: isEn ? 'WINS' : 'MENANG',
+        stageLabel: isEn ? 'STAGE' : 'BABAK',
+        viewLabel: battleRenderMode === '3d' ? (isEn ? 'VIEW: 3D' : 'TAMPILAN: 3D') : (isEn ? 'VIEW: 2D' : 'TAMPILAN: 2D'),
+        viewTitle: isEn ? 'Switch between 3D WebGL Arena and 2D Classic View' : 'Ganti antara Arena WebGL 3D dan Tampilan Klasik 2D',
+        webglFallbackMsg: isEn ? 'WebGL unavailable; switched to 2D Arena view' : 'WebGL tidak tersedia; beralih ke tampilan Arena 2D',
+        cameraHint: isEn ? 'Drag to orbit camera • Scroll to zoom • Hover fighter to inspect' : 'Seret untuk memutar kamera • Gulir untuk perbesar • Arahkan kursor ke petarung',
+        specialBtn: isEn ? 'HYDRAULIC OVERLOAD (SPECIAL)' : 'OVERLOAD HIDROLIK (SPESIAL)',
+        idleLogDefault: isEn
+            ? 'Select Hero, Concrete Specimen, and Boss Machine, then press Start Tournament Match!'
+            : 'Pilih Hero, Benda Uji Beton, dan Mesin Lawan, lalu tekan Mulai Pertandingan Turnamen!',
+        panelTitle: isEn ? 'Structural Battle & Tournament' : 'Pertempuran & Turnamen Struktural',
+        tierHint: isEn ? 'Tier: Premier League' : 'Kelas: Liga Utama',
+        matchModeLabel: isEn ? 'Select Match Mode' : 'Pilih Mode Pertandingan',
+        modeTournament: isEn ? 'Championship Tournament (3 Stages)' : 'Turnamen Kejuaraan (3 Babak)',
+        modeExhibition: isEn ? 'Free Exhibition Match' : 'Pertandingan Eksibisi Bebas',
+        progTitle: isEn ? 'NATIONAL TOURNAMENT PROGRESSION:' : 'PROGRESI TURNAMEN NASIONAL:',
+        cleared: isEn ? 'Cleared' : 'Selesai',
+        inProgress: isEn ? 'In Progress' : 'Berlangsung',
+        locked: isEn ? 'Locked' : 'Terkunci',
+        grandFinalTag: isEn ? 'GRAND FINAL' : 'FINAL BESAR',
+        selectHeroTitle: isEn ? 'Select Mecha Hero' : 'Pilih Hero Mecha',
+        heroPilotLabel: isEn ? 'Mecha Hero Pilot' : 'Pilot Hero Mecha',
+        heroOpts: {
+            'Salman Mecha': isEn ? '1. Salman Mecha (Arc Reactor Exoskeleton)' : '1. Salman Mecha (Eksoskeleton Reaktor Busur)',
+            'The SalBaut': isEn ? '2. The SalBaut (Concrete Shield & Bolt Hammer)' : '2. The SalBaut (Perisai Beton & Palu Baut)',
+            'dIFT Killer': isEn ? '3. dIFT Killer (Dual Ultrasonic Blasters)' : '3. dIFT Killer (Peluncur Ultrasonik Ganda)'
+        },
+        armorTitle: isEn ? 'Select Concrete Armor' : 'Pilih Pelindung Beton',
+        armorLabel: isEn ? 'Concrete Specimen for Defense' : 'Benda Uji Beton untuk Pertahanan',
+        noSpecimenOpt: isEn ? 'No concrete specimen yet (create one in Create tab)' : 'Belum ada benda uji beton (buat di tab Buat)',
+        bossTitle: isEn ? 'Testing Boss (Lab Machine)' : 'Bos Pengujian (Mesin Lab)',
+        bossLabel: isEn ? 'Loading Machine / Hostile Boss' : 'Mesin Uji / Bos Lawan',
+        startBtn: isEn ? 'Start Tournament Match' : 'Mulai Pertandingan Turnamen',
+        refTitle: isEn ? 'Standard Reference Links' : 'Tautan Referensi Standar',
+        needSpecimenAlert: isEn
+            ? 'Please create and save at least 1 concrete specimen in the Create menu first!'
+            : 'Harap buat dan simpan minimal 1 benda uji beton di menu Buat terlebih dahulu!',
+        rebarUnit: isEn ? 'Rebar Bars' : 'Batang Tulangan',
+        critPrefix: isEn ? 'CRITICAL' : 'KRITIS',
+        bossNames: {
+            crusher: isEn ? 'Hydraulic Crusher Golem' : 'Golem Penekan Hidrolik',
+            striker: isEn ? 'Impact Piston Striker' : 'Penumbuk Piston Impak',
+            pulse: isEn ? 'Ultrasonic Pulse Spectre' : 'Spektrum Pulsa Ultrasonik',
+            chem: isEn ? 'Corrosion Acid Titan' : 'Titan Korosi Asam'
+        },
+        heroRoleLabel: isEn ? 'Structural Defender' : 'Pelindung Struktural',
+        enemyRoleLabel: isEn ? 'Testing Threat' : 'Ancaman Pengujian',
+        armorLabelShort: isEn ? 'Armor' : 'Pelindung',
+        hpShort: 'HP'
+    };
+}
+
+/** Tracks Three.js geometries and materials for leak-free disposal. */
+function createBattleDisposables() {
+    return {
+        geometries: new Set(),
+        materials: new Set(),
+        trackGeo(geo) {
+            if (geo) this.geometries.add(geo);
+            return geo;
+        },
+        trackMat(mat) {
+            if (mat) this.materials.add(mat);
+            return mat;
+        },
+        disposeAll(scene) {
+            if (scene) {
+                scene.traverse((obj) => {
+                    if (obj.geometry) this.geometries.add(obj.geometry);
+                    if (obj.material) {
+                        if (Array.isArray(obj.material)) obj.material.forEach((m) => this.materials.add(m));
+                        else this.materials.add(obj.material);
+                    }
+                });
+            }
+            let disposedCount = 0;
+            this.geometries.forEach((g) => { try { g.dispose(); disposedCount++; } catch (e) {} });
+            this.materials.forEach((m) => { try { m.dispose(); disposedCount++; } catch (e) {} });
+            this.geometries.clear();
+            this.materials.clear();
+            return disposedCount;
+        }
+    };
+}
+
+function getEnemyArchetypeKey(enemyName) {
+    const name = enemyName || '';
+    if (name.includes('Tekan') || name.includes('Bor Inti') || name.includes('Tarik Belah')) return 'crusher';
+    if (name.includes('Hammer') || name.includes('Tarik Putus') || name.includes('Berat Jenis')) return 'striker';
+    if (name.includes('UPVT') || name.includes('Profometer')) return 'pulse';
+    return 'chem';
+}
+
+function createSteelMaterial(tracker, color, metalness = 0.72, roughness = 0.34, emissive = 0x000000, emissiveIntensity = 0) {
+    return tracker.trackMat(new THREE.MeshStandardMaterial({
+        color,
+        metalness,
+        roughness,
+        emissive,
+        emissiveIntensity
+    }));
+}
+
+function createRebarRod(tracker, height, radius, mat) {
+    return new THREE.Mesh(tracker.trackGeo(new THREE.CylinderGeometry(radius, radius, height, 8)), mat);
+}
+
+/** Builds a modular articulated 3D Hero rig matching the fighter identity. */
+function buildHero3DFighter(heroName, tracker) {
+    const isSalBaut = heroName === 'The SalBaut';
+    const isDift = heroName === 'dIFT Killer';
+
+    const palette = isSalBaut
+        ? { chassis: 0x1e293b, secondary: 0x334155, accent: 0xf59e0b, rim: 0xfbbf24, core: 0xf59e0b }
+        : isDift
+            ? { chassis: 0x1e1b4b, secondary: 0x312e81, accent: 0xa855f7, rim: 0x00f0ff, core: 0x38bdf8 }
+            : { chassis: 0x0f2950, secondary: 0x1e3a8a, accent: 0x0284c7, rim: 0x00f0ff, core: 0x00f0ff };
+
+    const chassisMat = createSteelMaterial(tracker, palette.chassis, 0.72, 0.35, palette.accent, 0.08);
+    const secondaryMat = createSteelMaterial(tracker, palette.secondary, 0.65, 0.42);
+    const rebarMat = createSteelMaterial(tracker, 0x94a3b8, 0.85, 0.25);
+    const accentMat = createSteelMaterial(tracker, palette.accent, 0.45, 0.28, palette.rim, 0.55);
+    const coreMat = createSteelMaterial(tracker, palette.core, 0.2, 0.15, palette.rim, 1.35);
+    const hazardMat = createSteelMaterial(tracker, isSalBaut ? 0xfbbf24 : palette.rim, 0.4, 0.25, palette.rim, 0.9);
+    const concreteMat = createSteelMaterial(tracker, 0x64748b, 0.12, 0.86);
+
+    const root = new THREE.Group();
+    root.name = 'hero_root';
+
+    const pelvis = new THREE.Mesh(tracker.trackGeo(new THREE.BoxGeometry(0.95, 0.32, 0.58)), secondaryMat);
+    pelvis.position.y = 1.05;
+    pelvis.castShadow = true;
+    root.add(pelvis);
+
+    const torso = new THREE.Group();
+    torso.position.set(0, 1.25, 0);
+    root.add(torso);
+
+    const chest = new THREE.Mesh(tracker.trackGeo(new THREE.BoxGeometry(1.18, 0.98, 0.72)), chassisMat);
+    chest.position.y = 0.52;
+    chest.castShadow = true;
+    torso.add(chest);
+
+    // Shoulder armor + structural rebar bars
+    [-0.76, 0.76].forEach((sx, idx) => {
+        const pauldron = new THREE.Mesh(tracker.trackGeo(new THREE.BoxGeometry(0.42, 0.38, 0.78)), idx === 0 ? accentMat : secondaryMat);
+        pauldron.position.set(sx, 0.88, 0);
+        pauldron.rotation.z = sx < 0 ? 0.14 : -0.14;
+        pauldron.castShadow = true;
+        torso.add(pauldron);
+
+        const bar = createRebarRod(tracker, 0.48, 0.035, rebarMat);
+        bar.rotation.x = Math.PI / 2;
+        bar.position.set(sx, 1.08, 0);
+        torso.add(bar);
+    });
+
+    // Chest emissive rim & reactor core
+    const rimRing = new THREE.Mesh(tracker.trackGeo(new THREE.TorusGeometry(0.26, 0.045, 10, 24)), hazardMat);
+    rimRing.position.set(0, 0.56, 0.37);
+    torso.add(rimRing);
+
+    const core = new THREE.Mesh(tracker.trackGeo(new THREE.OctahedronGeometry(0.18, 1)), coreMat);
+    core.position.set(0, 0.56, 0.38);
+    torso.add(core);
+
+    // Head & optics
+    const head = new THREE.Group();
+    head.position.set(0, 1.12, 0);
+    torso.add(head);
+
+    const helmet = new THREE.Mesh(tracker.trackGeo(new THREE.BoxGeometry(0.62, 0.54, 0.56)), secondaryMat);
+    helmet.position.y = 0.24;
+    helmet.castShadow = true;
+    head.add(helmet);
+
+    const crest = new THREE.Mesh(tracker.trackGeo(new THREE.BoxGeometry(isSalBaut ? 0.48 : 0.14, 0.16, 0.62)), hazardMat);
+    crest.position.set(0, 0.52, 0.02);
+    head.add(crest);
+
+    const visor = new THREE.Mesh(tracker.trackGeo(new THREE.BoxGeometry(0.48, 0.14, 0.12)), coreMat);
+    visor.position.set(0, 0.27, 0.26);
+    head.add(visor);
+
+    if (!isSalBaut && !isDift) {
+        const antenna = createRebarRod(tracker, 0.42, 0.028, hazardMat);
+        antenna.position.set(0.25, 0.64, -0.05);
+        head.add(antenna);
+    }
+
+    // Articulated arms + signature gear
+    const leftArm = new THREE.Group();
+    leftArm.position.set(-0.84, 0.72, 0);
+    torso.add(leftArm);
+    const lUpper = new THREE.Mesh(tracker.trackGeo(new THREE.BoxGeometry(0.32, 0.76, 0.34)), secondaryMat);
+    lUpper.position.y = -0.34;
+    lUpper.castShadow = true;
+    leftArm.add(lUpper);
+
+    const rightArm = new THREE.Group();
+    rightArm.position.set(0.84, 0.72, 0);
+    torso.add(rightArm);
+    const rUpper = new THREE.Mesh(tracker.trackGeo(new THREE.BoxGeometry(0.32, 0.76, 0.34)), secondaryMat);
+    rUpper.position.y = -0.34;
+    rUpper.castShadow = true;
+    rightArm.add(rUpper);
+
+    if (isSalBaut) {
+        // Concrete shield with steel rebar grid & amber hazard trim
+        const shieldGroup = new THREE.Group();
+        shieldGroup.position.set(-0.22, -0.45, 0.26);
+        const slab = new THREE.Mesh(tracker.trackGeo(new THREE.BoxGeometry(0.16, 1.05, 0.74)), concreteMat);
+        slab.castShadow = true;
+        shieldGroup.add(slab);
+        const trim = new THREE.Mesh(tracker.trackGeo(new THREE.BoxGeometry(0.19, 0.12, 0.78)), hazardMat);
+        trim.position.y = 0.46;
+        shieldGroup.add(trim);
+        const trimBtm = trim.clone();
+        trimBtm.position.y = -0.46;
+        shieldGroup.add(trimBtm);
+        [-0.2, 0.2].forEach((rz) => {
+            const bar = createRebarRod(tracker, 0.95, 0.025, rebarMat);
+            bar.position.set(-0.08, 0, rz);
+            shieldGroup.add(bar);
+        });
+        leftArm.add(shieldGroup);
+
+        // Bolt Hammer on right arm
+        const hammerGroup = new THREE.Group();
+        hammerGroup.position.set(0.14, -0.68, 0.32);
+        hammerGroup.rotation.x = Math.PI / 3;
+        const shaft = createRebarRod(tracker, 1.05, 0.055, rebarMat);
+        hammerGroup.add(shaft);
+        const headHammer = new THREE.Mesh(tracker.trackGeo(new THREE.CylinderGeometry(0.24, 0.24, 0.64, 8)), hazardMat);
+        headHammer.rotation.z = Math.PI / 2;
+        headHammer.position.y = 0.48;
+        headHammer.castShadow = true;
+        hammerGroup.add(headHammer);
+        rightArm.add(hammerGroup);
+    } else if (isDift) {
+        // Dual Ultrasonic Blasters
+        [leftArm, rightArm].forEach((arm) => {
+            const blaster = new THREE.Mesh(tracker.trackGeo(new THREE.CylinderGeometry(0.12, 0.16, 0.65, 10)), accentMat);
+            blaster.rotation.x = Math.PI / 2;
+            blaster.position.set(0, -0.58, 0.34);
+            arm.add(blaster);
+            const tip = new THREE.Mesh(tracker.trackGeo(new THREE.TorusGeometry(0.11, 0.03, 8, 16)), coreMat);
+            tip.position.set(0, -0.58, 0.67);
+            arm.add(tip);
+        });
+    } else {
+        // Salman Mecha forearm arc blades
+        [leftArm, rightArm].forEach((arm, idx) => {
+            const gauntlet = new THREE.Mesh(tracker.trackGeo(new THREE.BoxGeometry(0.36, 0.36, 0.42)), accentMat);
+            gauntlet.position.set(0, -0.58, 0.08);
+            arm.add(gauntlet);
+            const edge = new THREE.Mesh(tracker.trackGeo(new THREE.BoxGeometry(0.06, 0.56, 0.16)), hazardMat);
+            edge.position.set(idx === 0 ? -0.2 : 0.2, -0.58, 0.24);
+            arm.add(edge);
+        });
+    }
+
+    // Articulated Legs
+    const makeLeg = (lx) => {
+        const leg = new THREE.Group();
+        leg.position.set(lx, 0.96, 0);
+        const thigh = new THREE.Mesh(tracker.trackGeo(new THREE.BoxGeometry(0.34, 0.88, 0.4)), chassisMat);
+        thigh.position.y = -0.44;
+        thigh.castShadow = true;
+        leg.add(thigh);
+        const knee = new THREE.Mesh(tracker.trackGeo(new THREE.BoxGeometry(0.38, 0.16, 0.44)), accentMat);
+        knee.position.set(0, -0.42, 0.04);
+        leg.add(knee);
+        const foot = new THREE.Mesh(tracker.trackGeo(new THREE.BoxGeometry(0.42, 0.22, 0.62)), secondaryMat);
+        foot.position.set(0, -0.86, 0.1);
+        foot.castShadow = true;
+        leg.add(foot);
+        root.add(leg);
+        return leg;
+    };
+    const leftLeg = makeLeg(-0.34);
+    const rightLeg = makeLeg(0.34);
+
+    // Tag all meshes for hover raycasting
+    root.traverse((obj) => {
+        if (obj.isMesh) obj.userData.fighterSide = 'hero';
+    });
+
+    return {
+        side: 'hero',
+        name: heroName,
+        root,
+        torso,
+        head,
+        core,
+        leftArm,
+        rightArm,
+        leftLeg,
+        rightLeg,
+        baseColor: palette.rim,
+        emissiveMats: [
+            { mat: accentMat, baseColor: palette.rim, baseIntensity: 0.55 },
+            { mat: coreMat, baseColor: palette.rim, baseIntensity: 1.35 },
+            { mat: hazardMat, baseColor: palette.rim, baseIntensity: 0.9 }
+        ]
+    };
+}
+
+/** Builds a modular articulated 3D Enemy Boss rig with neon green / corroded accents. */
+function buildEnemy3DFighter(enemyName, tracker) {
+    const archetype = getEnemyArchetypeKey(enemyName);
+    const corrodedPrimary = archetype === 'crusher' ? 0x451a24 : archetype === 'striker' ? 0x3b2f1e : archetype === 'pulse' ? 0x162a3a : 0x1f3326;
+    const armorSecondary = 0x263238;
+    const neonGreen = 0x22c55e;
+    const brightCorrode = 0x4ade80;
+    const warnRed = 0xef4444;
+
+    const armorMat = createSteelMaterial(tracker, corrodedPrimary, 0.68, 0.48, 0x064e3b, 0.12);
+    const darkSteelMat = createSteelMaterial(tracker, armorSecondary, 0.78, 0.36);
+    const rebarMat = createSteelMaterial(tracker, 0x78716c, 0.82, 0.45);
+    const neonMat = createSteelMaterial(tracker, neonGreen, 0.25, 0.2, brightCorrode, 1.15);
+    const hazardCrimsonMat = createSteelMaterial(tracker, warnRed, 0.45, 0.3, warnRed, 0.65);
+
+    const root = new THREE.Group();
+    root.name = 'enemy_root';
+
+    const pelvis = new THREE.Mesh(tracker.trackGeo(new THREE.BoxGeometry(1.06, 0.36, 0.66)), darkSteelMat);
+    pelvis.position.y = 1.08;
+    pelvis.castShadow = true;
+    root.add(pelvis);
+
+    const torso = new THREE.Group();
+    torso.position.set(0, 1.3, 0);
+    root.add(torso);
+
+    const chest = new THREE.Mesh(tracker.trackGeo(new THREE.BoxGeometry(1.32, 1.08, 0.82)), armorMat);
+    chest.position.y = 0.56;
+    chest.castShadow = true;
+    torso.add(chest);
+
+    // Corroded rebar cage accents across chest
+    [-0.36, 0, 0.36].forEach((rx) => {
+        const rib = createRebarRod(tracker, 0.92, 0.036, rebarMat);
+        rib.position.set(rx, 0.56, 0.43);
+        torso.add(rib);
+    });
+
+    // Neon green reactor core
+    const coreFrame = new THREE.Mesh(tracker.trackGeo(new THREE.TorusGeometry(0.3, 0.055, 10, 20)), hazardCrimsonMat);
+    coreFrame.position.set(0, 0.58, 0.44);
+    torso.add(coreFrame);
+
+    const core = new THREE.Mesh(tracker.trackGeo(new THREE.DodecahedronGeometry(0.22, 0)), neonMat);
+    core.position.set(0, 0.58, 0.45);
+    torso.add(core);
+
+    // Head per archetype
+    const head = new THREE.Group();
+    head.position.set(0, 1.2, 0);
+    torso.add(head);
+
+    const cranium = new THREE.Mesh(tracker.trackGeo(new THREE.BoxGeometry(0.72, 0.58, 0.62)), darkSteelMat);
+    cranium.position.y = 0.26;
+    cranium.castShadow = true;
+    head.add(cranium);
+
+    const visor = new THREE.Mesh(tracker.trackGeo(new THREE.BoxGeometry(0.54, 0.15, 0.14)), neonMat);
+    visor.position.set(0, 0.28, 0.29);
+    head.add(visor);
+
+    if (archetype === 'crusher') {
+        const ram = new THREE.Mesh(tracker.trackGeo(new THREE.BoxGeometry(0.86, 0.22, 0.72)), hazardCrimsonMat);
+        ram.position.set(0, 0.62, 0.04);
+        head.add(ram);
+    } else if (archetype === 'pulse') {
+        const dish = new THREE.Mesh(tracker.trackGeo(new THREE.ConeGeometry(0.34, 0.26, 12)), neonMat);
+        dish.rotation.x = Math.PI / 2;
+        dish.position.set(0, 0.64, 0.1);
+        head.add(dish);
+    } else if (archetype === 'striker') {
+        const horn = new THREE.Mesh(tracker.trackGeo(new THREE.CylinderGeometry(0.14, 0.2, 0.36, 8)), neonMat);
+        horn.position.set(0, 0.66, 0);
+        head.add(horn);
+    } else {
+        // chem twin respirator canisters
+        [-0.22, 0.22].forEach((cx) => {
+            const canister = new THREE.Mesh(tracker.trackGeo(new THREE.CylinderGeometry(0.1, 0.1, 0.24, 10)), neonMat);
+            canister.rotation.x = Math.PI / 2;
+            canister.position.set(cx, 0.12, 0.34);
+            head.add(canister);
+        });
+    }
+
+    // Shoulders
+    [-0.86, 0.86].forEach((sx) => {
+        const shoulder = new THREE.Mesh(tracker.trackGeo(new THREE.BoxGeometry(0.46, 0.46, 0.84)), darkSteelMat);
+        shoulder.position.set(sx, 0.94, 0);
+        shoulder.castShadow = true;
+        torso.add(shoulder);
+        const rimStrip = new THREE.Mesh(tracker.trackGeo(new THREE.BoxGeometry(0.48, 0.1, 0.86)), neonMat);
+        rimStrip.position.set(sx, 1.15, 0);
+        torso.add(rimStrip);
+    });
+
+    const leftArm = new THREE.Group();
+    leftArm.position.set(-0.92, 0.76, 0);
+    torso.add(leftArm);
+    const rightArm = new THREE.Group();
+    rightArm.position.set(0.92, 0.76, 0);
+    torso.add(rightArm);
+
+    [leftArm, rightArm].forEach((arm, idx) => {
+        const isHeavyRight = (archetype === 'striker' || archetype === 'crusher') && idx === 1;
+        const armMesh = new THREE.Mesh(
+            tracker.trackGeo(new THREE.BoxGeometry(isHeavyRight ? 0.5 : 0.36, 0.86, isHeavyRight ? 0.56 : 0.4)),
+            isHeavyRight ? armorMat : darkSteelMat
+        );
+        armMesh.position.y = -0.38;
+        armMesh.castShadow = true;
+        arm.add(armMesh);
+
+        const claw = new THREE.Mesh(
+            tracker.trackGeo(new THREE.BoxGeometry(isHeavyRight ? 0.56 : 0.38, 0.26, isHeavyRight ? 0.62 : 0.44)),
+            neonMat
+        );
+        claw.position.set(0, -0.78, 0.08);
+        arm.add(claw);
+    });
+
+    const makeLeg = (lx) => {
+        const leg = new THREE.Group();
+        leg.position.set(lx, 1.0, 0);
+        const pillar = new THREE.Mesh(tracker.trackGeo(new THREE.BoxGeometry(0.4, 0.9, 0.46)), darkSteelMat);
+        pillar.position.y = -0.45;
+        pillar.castShadow = true;
+        leg.add(pillar);
+        const band = new THREE.Mesh(tracker.trackGeo(new THREE.BoxGeometry(0.44, 0.14, 0.5)), neonMat);
+        band.position.y = -0.42;
+        leg.add(band);
+        const foot = new THREE.Mesh(tracker.trackGeo(new THREE.BoxGeometry(0.5, 0.24, 0.68)), armorMat);
+        foot.position.set(0, -0.88, 0.1);
+        foot.castShadow = true;
+        leg.add(foot);
+        root.add(leg);
+        return leg;
+    };
+    const leftLeg = makeLeg(-0.4);
+    const rightLeg = makeLeg(0.4);
+
+    root.traverse((obj) => {
+        if (obj.isMesh) obj.userData.fighterSide = 'enemy';
+    });
+
+    return {
+        side: 'enemy',
+        name: enemyName,
+        archetype,
+        root,
+        torso,
+        head,
+        core,
+        leftArm,
+        rightArm,
+        leftLeg,
+        rightLeg,
+        baseColor: brightCorrode,
+        emissiveMats: [
+            { mat: neonMat, baseColor: brightCorrode, baseIntensity: 1.15 },
+            { mat: hazardCrimsonMat, baseColor: warnRed, baseIntensity: 0.65 },
+            { mat: armorMat, baseColor: 0x064e3b, baseIntensity: 0.12 }
+        ]
+    };
+}
+
+/** Self-contained Three.js 3D Arena Controller with clean disposal & automatic 2D fallback. */
+const battle3DEngine = {
+    active: false,
+    rafId: null,
+    scene: null,
+    camera: null,
+    renderer: null,
+    container: null,
+    disposables: null,
+    heroRig: null,
+    enemyRig: null,
+    arenaRing: null,
+    projectiles: [],
+    sparks: [],
+    shockwaves: [],
+    beams: [],
+    cameraState: {
+        yaw: 0,
+        pitch: 0.31,
+        distance: 9.6,
+        targetYaw: 0,
+        targetPitch: 0.31,
+        targetDistance: 9.6,
+        shakeTime: 0,
+        shakeMagnitude: 0
+    },
+    fighterStates: {
+        hero: { hpRatio: 1, lunge: 0, hitTime: 0, hitCritical: false, koProgress: 0, knockedOut: false },
+        enemy: { hpRatio: 1, lunge: 0, hitTime: 0, hitCritical: false, koProgress: 0, knockedOut: false }
+    },
+    cleanupFns: [],
+    lastTime: 0,
+    disposedTotalCount: 0,
+    raycaster: null,
+    pointerNdc: null,
+    hoveredSide: null,
+
+    init(containerEl) {
+        this.dispose();
+        if (!containerEl || battleRenderMode !== '3d' || battleWebGLUnavailable || typeof THREE === 'undefined') {
+            this._publishDebug(false);
+            return false;
+        }
+
+        const disposables = createBattleDisposables();
+        let renderer = null;
+        try {
+            const width = Math.max(320, containerEl.clientWidth || 720);
+            const height = Math.max(240, containerEl.clientHeight || 320);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setSize(width, height);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.outputEncoding = THREE.sRGBEncoding;
+
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x091224);
+            scene.fog = new THREE.FogExp2(0x091224, 0.036);
+
+            const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 80);
+            this._buildArenaEnvironment(scene, disposables);
+
+            const heroRig = buildHero3DFighter(battleState.selectedHero, disposables);
+            heroRig.root.position.set(-2.95, 0, 0);
+            heroRig.root.rotation.y = Math.PI / 2;
+            scene.add(heroRig.root);
+
+            const enemyRig = buildEnemy3DFighter(battleState.selectedLawan, disposables);
+            enemyRig.root.position.set(2.95, 0, 0);
+            enemyRig.root.rotation.y = -Math.PI / 2;
+            scene.add(enemyRig.root);
+
+            containerEl.innerHTML = '';
+            containerEl.appendChild(renderer.domElement);
+
+            this.active = true;
+            this.scene = scene;
+            this.camera = camera;
+            this.renderer = renderer;
+            this.container = containerEl;
+            this.disposables = disposables;
+            this.heroRig = heroRig;
+            this.enemyRig = enemyRig;
+            this.projectiles = [];
+            this.sparks = [];
+            this.shockwaves = [];
+            this.beams = [];
+            this.raycaster = new THREE.Raycaster();
+            this.pointerNdc = new THREE.Vector2(-99, -99);
+            this.hoveredSide = null;
+            this.cameraState = {
+                yaw: 0,
+                pitch: 0.31,
+                distance: 9.4,
+                targetYaw: 0,
+                targetPitch: 0.31,
+                targetDistance: 9.4,
+                shakeTime: 0,
+                shakeMagnitude: 0
+            };
+
+            const hRatio = battleState.maxHeroHp > 0 ? Math.max(0, battleState.heroHp / battleState.maxHeroHp) : 1;
+            const eRatio = battleState.maxEnemyHp > 0 ? Math.max(0, battleState.enemyHp / battleState.maxEnemyHp) : 1;
+            this.fighterStates = {
+                hero: { hpRatio: hRatio, lunge: 0, hitTime: 0, hitCritical: false, koProgress: hRatio <= 0 ? 1 : 0, knockedOut: hRatio <= 0 },
+                enemy: { hpRatio: eRatio, lunge: 0, hitTime: 0, hitCritical: false, koProgress: eRatio <= 0 ? 1 : 0, knockedOut: eRatio <= 0 }
+            };
+
+            this._bindInteractions(containerEl, renderer.domElement);
+            this._updateCameraPosition();
+            this.lastTime = performance.now();
+            this._tick(this.lastTime);
+            this._publishDebug(true, 'initialized');
+            return true;
+        } catch (err) {
+            if (renderer) {
+                try { renderer.dispose(); } catch (e) {}
+            }
+            disposables.disposeAll(null);
+            battleWebGLUnavailable = true;
+            this._publishDebug(false);
+            return false;
+        }
+    },
+
+    _buildArenaEnvironment(scene, disposables) {
+        const hemi = new THREE.HemisphereLight(0x7dd3fc, 0x0b1224, 0.85);
+        scene.add(hemi);
+
+        const keyLight = new THREE.DirectionalLight(0xe0f2fe, 1.35);
+        keyLight.position.set(2, 9, 6);
+        keyLight.castShadow = true;
+        keyLight.shadow.mapSize.set(1024, 1024);
+        scene.add(keyLight);
+
+        const heroRimLight = new THREE.PointLight(battleState.selectedHero === 'The SalBaut' ? 0xf59e0b : 0x00f0ff, 1.6, 12);
+        heroRimLight.position.set(-4.2, 3.2, 1.8);
+        scene.add(heroRimLight);
+
+        const enemyRimLight = new THREE.PointLight(0x22c55e, 1.6, 12);
+        enemyRimLight.position.set(4.2, 3.2, 1.8);
+        scene.add(enemyRimLight);
+
+        // Dark slate arena deck
+        const floorMat = createSteelMaterial(disposables, 0x0e1930, 0.35, 0.72);
+        const floor = new THREE.Mesh(disposables.trackGeo(new THREE.CylinderGeometry(7.2, 7.6, 0.28, 48)), floorMat);
+        floor.position.y = -0.14;
+        floor.receiveShadow = true;
+        scene.add(floor);
+
+        // Structural glowing arena ring
+        const ringMat = createSteelMaterial(disposables, 0x38bdf8, 0.3, 0.2, 0x00f0ff, 0.9);
+        const arenaRing = new THREE.Mesh(disposables.trackGeo(new THREE.TorusGeometry(4.75, 0.045, 10, 64)), ringMat);
+        arenaRing.rotation.x = Math.PI / 2;
+        arenaRing.position.y = 0.02;
+        scene.add(arenaRing);
+        this.arenaRing = arenaRing;
+
+        const grid = new THREE.GridHelper(13, 18, 0x1e40af, 0x172554);
+        grid.position.y = 0.01;
+        scene.add(grid);
+
+        // Corner industrial structural pylons framing the stage
+        const pylonMat = createSteelMaterial(disposables, 0x1e293b, 0.75, 0.35);
+        const beaconMat = createSteelMaterial(disposables, 0xf59e0b, 0.2, 0.2, 0xf59e0b, 1.2);
+        [[-5.4, -3.2], [5.4, -3.2], [-5.4, 3.2], [5.4, 3.2]].forEach(([px, pz]) => {
+            const pylon = new THREE.Mesh(disposables.trackGeo(new THREE.BoxGeometry(0.32, 2.2, 0.32)), pylonMat);
+            pylon.position.set(px, 1.1, pz);
+            scene.add(pylon);
+            const beacon = new THREE.Mesh(disposables.trackGeo(new THREE.BoxGeometry(0.24, 0.14, 0.24)), beaconMat);
+            beacon.position.set(px, 2.25, pz);
+            scene.add(beacon);
+        });
+    },
+
+    _bindInteractions(viewportEl, canvasEl) {
+        let dragging = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        const clamp = (val, min, max) => Math.min(max, Math.max(min, val));
+
+        const onPointerDown = (e) => {
+            dragging = true;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            viewportEl.classList.add('is-dragging');
+        };
+        const onPointerMove = (e) => {
+            const rect = canvasEl.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0 && this.pointerNdc) {
+                this.pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                this.pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                this._updateHoverInspection(e.clientX - rect.left, e.clientY - rect.top);
+            }
+            if (!dragging) return;
+            const dx = e.clientX - lastX;
+            const dy = e.clientY - lastY;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            this.cameraState.targetYaw = clamp(this.cameraState.targetYaw - dx * 0.006, -0.58, 0.58);
+            this.cameraState.targetPitch = clamp(this.cameraState.targetPitch + dy * 0.005, 0.16, 0.72);
+        };
+        const onPointerUp = () => {
+            dragging = false;
+            viewportEl.classList.remove('is-dragging');
+        };
+        const onPointerLeave = () => {
+            dragging = false;
+            viewportEl.classList.remove('is-dragging');
+            this.hoveredSide = null;
+            const tip = document.getElementById('battle-inspect-tooltip');
+            if (tip) tip.classList.add('hidden');
+        };
+        const onWheel = (e) => {
+            e.preventDefault();
+            this.cameraState.targetDistance = clamp(this.cameraState.targetDistance + e.deltaY * 0.004, 7.4, 12.2);
+        };
+        const onDblClick = () => {
+            this.cameraState.targetYaw = 0;
+            this.cameraState.targetPitch = 0.31;
+            this.cameraState.targetDistance = 9.4;
+        };
+        const onResize = () => this.resize();
+        const onContextLost = (e) => {
+            e.preventDefault();
+            this.dispose();
+            battleWebGLUnavailable = true;
+            battleRenderMode = '2d';
+            if (currentActiveTab === 'pertempuran') renderPertempuran();
+        };
+
+        viewportEl.addEventListener('pointerdown', onPointerDown);
+        viewportEl.addEventListener('pointermove', onPointerMove);
+        window.addEventListener('pointerup', onPointerUp);
+        viewportEl.addEventListener('pointerleave', onPointerLeave);
+        viewportEl.addEventListener('wheel', onWheel, { passive: false });
+        viewportEl.addEventListener('dblclick', onDblClick);
+        window.addEventListener('resize', onResize);
+        canvasEl.addEventListener('webglcontextlost', onContextLost);
+
+        let resizeObs = null;
+        if (typeof ResizeObserver !== 'undefined') {
+            resizeObs = new ResizeObserver(onResize);
+            resizeObs.observe(viewportEl);
+        }
+
+        this.cleanupFns.push(() => {
+            viewportEl.removeEventListener('pointerdown', onPointerDown);
+            viewportEl.removeEventListener('pointermove', onPointerMove);
+            window.removeEventListener('pointerup', onPointerUp);
+            viewportEl.removeEventListener('pointerleave', onPointerLeave);
+            viewportEl.removeEventListener('wheel', onWheel);
+            viewportEl.removeEventListener('dblclick', onDblClick);
+            window.removeEventListener('resize', onResize);
+            canvasEl.removeEventListener('webglcontextlost', onContextLost);
+            if (resizeObs) resizeObs.disconnect();
+        });
+    },
+
+    _updateHoverInspection(localX, localY) {
+        if (!this.active || !this.raycaster || !this.camera || !this.heroRig || !this.enemyRig) return;
+        this.raycaster.setFromCamera(this.pointerNdc, this.camera);
+        const hits = this.raycaster.intersectObjects([this.heroRig.root, this.enemyRig.root], true);
+        const tip = document.getElementById('battle-inspect-tooltip');
+        if (!hits.length) {
+            this.hoveredSide = null;
+            if (tip) tip.classList.add('hidden');
+            return;
+        }
+        const side = hits[0].object.userData.fighterSide || null;
+        this.hoveredSide = side;
+        if (!tip || !side) return;
+
+        const txt = getBattleLocalizedTexts();
+        if (side === 'hero') {
+            const mat = (typeof storedConcreteList !== 'undefined' && storedConcreteList[battleState.selectedMaterialIndex]) || null;
+            const calc = mat && typeof calculateAdvancedStrength === 'function' ? calculateAdvancedStrength(mat) : null;
+            const specInfo = calc ? `${mat.tipe} (${calc.fcFinal} MPa)` : txt.noSpecimenOpt;
+            tip.innerHTML = `<div style="color:var(--cyan-neon);font-weight:800;">${battleState.selectedHero}</div><div style="color:var(--text-muted);font-size:10px;">${txt.heroRoleLabel}</div><div style="margin-top:3px;">${txt.armorLabelShort}: <strong>${specInfo}</strong></div><div>${txt.hpShort}: <strong>${Math.round(battleState.heroHp)} / ${battleState.maxHeroHp}</strong></div>`;
+        } else {
+            tip.innerHTML = `<div style="color:var(--accent-crimson);font-weight:800;">${battleState.selectedLawan.split('(')[0].trim()}</div><div style="color:var(--text-muted);font-size:10px;">${txt.enemyRoleLabel}</div><div style="margin-top:3px;">${txt.hpShort}: <strong>${Math.round(battleState.enemyHp)} / ${battleState.maxEnemyHp}</strong></div>`;
+        }
+        tip.style.left = `${Math.max(80, Math.min((this.container.clientWidth || 720) - 80, localX))}px`;
+        tip.style.top = `${Math.max(54, localY)}px`;
+        tip.classList.remove('hidden');
+    },
+
+    resize() {
+        if (!this.active || !this.renderer || !this.camera || !this.container) return;
+        const w = Math.max(320, this.container.clientWidth || 720);
+        const h = Math.max(240, this.container.clientHeight || 320);
+        this.camera.aspect = w / h;
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(w, h);
+    },
+
+    setOrbitOffset(deltaYaw, deltaPitch) {
+        const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+        this.cameraState.targetYaw = clamp(this.cameraState.targetYaw + deltaYaw, -0.58, 0.58);
+        this.cameraState.targetPitch = clamp(this.cameraState.targetPitch + deltaPitch, 0.16, 0.72);
+    },
+
+    syncHealth(heroRatio, enemyRatio) {
+        if (!this.active) return;
+        this.fighterStates.hero.hpRatio = Math.max(0, Math.min(1, heroRatio));
+        this.fighterStates.enemy.hpRatio = Math.max(0, Math.min(1, enemyRatio));
+    },
+
+    triggerAttack(side) {
+        if (!this.active || !this.scene || !this.disposables) return;
+        const st = this.fighterStates[side];
+        if (!st || st.knockedOut) return;
+        st.lunge = 1.0;
+
+        const isHero = side === 'hero';
+        const color = isHero ? (battleState.selectedHero === 'The SalBaut' ? 0xfbbf24 : 0x00f0ff) : 0x22c55e;
+        const mat = createSteelMaterial(this.disposables, color, 0.1, 0.1, color, 1.8);
+        const geo = this.disposables.trackGeo(new THREE.SphereGeometry(0.16, 10, 10));
+        const bolt = new THREE.Mesh(geo, mat);
+        bolt.position.set(isHero ? -2.0 : 2.0, 1.82, 0.05);
+        this.scene.add(bolt);
+        this.projectiles.push({ mesh: bolt, fromX: bolt.position.x, toX: isHero ? 2.45 : -2.45, progress: 0, speed: 3.1 });
+        this._publishDebug(true, `attack:${side}`);
+    },
+
+    triggerHit(side, isCritical = false) {
+        if (!this.active || !this.scene || !this.disposables) return;
+        const st = this.fighterStates[side];
+        if (!st) return;
+        st.hitTime = isCritical ? 0.45 : 0.3;
+        st.hitCritical = !!isCritical;
+        this.cameraState.shakeTime = isCritical ? 0.36 : 0.18;
+        this.cameraState.shakeMagnitude = isCritical ? 0.22 : 0.1;
+
+        const originX = side === 'hero' ? -2.65 : 2.65;
+        this._spawnSparks(originX, 1.75, 0, isCritical ? 18 : 10, isCritical ? 0xfbbf24 : (side === 'hero' ? 0xef4444 : 0x4ade80));
+        this._publishDebug(true, `hit:${side}:${isCritical ? 'crit' : 'norm'}`);
+    },
+
+    triggerSpecialAttack() {
+        if (!this.active || !this.scene || !this.disposables) return;
+        this.fighterStates.hero.lunge = 1.45;
+        this.cameraState.shakeTime = 0.55;
+        this.cameraState.shakeMagnitude = 0.32;
+
+        // Dual expanding floor shockwave rings
+        [0xfbbf24, 0x00f0ff].forEach((col, i) => {
+            const mat = this.disposables.trackMat(new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
+            const ring = new THREE.Mesh(this.disposables.trackGeo(new THREE.RingGeometry(0.35, 0.56, 36)), mat);
+            ring.rotation.x = -Math.PI / 2;
+            ring.position.set(2.4, 0.06 + i * 0.05, 0);
+            this.scene.add(ring);
+            this.shockwaves.push({ mesh: ring, age: -i * 0.08, maxAge: 0.72 });
+        });
+
+        // High-energy hydraulic overload beam
+        const beamMat = this.disposables.trackMat(new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.92 }));
+        const beam = new THREE.Mesh(this.disposables.trackGeo(new THREE.CylinderGeometry(0.18, 0.28, 5.4, 12)), beamMat);
+        beam.rotation.z = Math.PI / 2;
+        beam.position.set(0, 1.85, 0);
+        this.scene.add(beam);
+        this.beams.push({ mesh: beam, age: 0, maxAge: 0.45 });
+
+        this._spawnSparks(2.65, 1.85, 0, 26, 0xfbbf24);
+        this._spawnSparks(2.65, 1.65, 0.2, 14, 0x00f0ff);
+        this._publishDebug(true, 'special:hydraulic_overload');
+    },
+
+    triggerKO(side) {
+        if (!this.active) return;
+        const st = this.fighterStates[side];
+        if (!st) return;
+        st.knockedOut = true;
+        st.hpRatio = 0;
+        this.cameraState.shakeTime = 0.45;
+        this.cameraState.shakeMagnitude = 0.24;
+        this._spawnSparks(side === 'hero' ? -2.8 : 2.8, 1.35, 0, 24, 0xef4444);
+        this._publishDebug(true, `ko:${side}`);
+    },
+
+    _spawnSparks(x, y, z, count, color) {
+        if (!this.scene || !this.disposables) return;
+        const geo = this.disposables.trackGeo(new THREE.BoxGeometry(0.09, 0.09, 0.09));
+        for (let i = 0; i < count; i++) {
+            const mat = this.disposables.trackMat(new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 1 }));
+            const p = new THREE.Mesh(geo, mat);
+            p.position.set(x, y, z);
+            this.scene.add(p);
+            const speed = 2.2 + Math.random() * 4.0;
+            const theta = Math.random() * Math.PI * 2;
+            const vy = 1.6 + Math.random() * 3.4;
+            this.sparks.push({
+                mesh: p,
+                vx: Math.cos(theta) * speed,
+                vy,
+                vz: Math.sin(theta) * speed,
+                age: 0,
+                maxAge: 0.45 + Math.random() * 0.35
+            });
+        }
+    },
+
+    _updateCameraPosition() {
+        if (!this.camera) return;
+        const c = this.cameraState;
+        const horiz = Math.cos(c.pitch) * c.distance;
+        let sx = 0, sy = 0;
+        if (c.shakeTime > 0) {
+            sx = (Math.random() - 0.5) * c.shakeMagnitude;
+            sy = (Math.random() - 0.5) * c.shakeMagnitude;
+        }
+        this.camera.position.set(
+            Math.sin(c.yaw) * horiz + sx,
+            1.45 + Math.sin(c.pitch) * c.distance + sy,
+            Math.cos(c.yaw) * horiz
+        );
+        this.camera.lookAt(0, 1.5, 0);
+    },
+
+    _animateFighterRig(rig, st, timeSec, dt) {
+        if (!rig || !st) return;
+        const dir = rig.side === 'hero' ? 1 : -1;
+        const phase = rig.side === 'hero' ? 0 : Math.PI * 0.7;
+        const baseX = rig.side === 'hero' ? -2.95 : 2.95;
+
+        if (st.knockedOut) {
+            st.koProgress = Math.min(1, st.koProgress + dt * 2.4);
+            const ease = 1 - Math.pow(1 - st.koProgress, 3);
+            rig.root.position.set(baseX - dir * 0.55 * ease, 0.25 * ease, 0);
+            rig.root.rotation.z = dir * 1.38 * ease;
+            rig.emissiveMats.forEach(({ mat }) => {
+                mat.emissiveIntensity = 0.08;
+            });
+            return;
+        }
+
+        // Decay lunge & hit recoil
+        st.lunge = Math.max(0, st.lunge - dt * 4.2);
+        st.hitTime = Math.max(0, st.hitTime - dt);
+
+        const lungeOffset = dir * Math.sin(Math.min(1, st.lunge) * Math.PI) * 0.85;
+        const recoilOffset = st.hitTime > 0 ? -dir * (0.28 + (st.hitCritical ? 0.16 : 0)) * (st.hitTime / 0.45) : 0;
+        const jitterX = st.hitTime > 0 ? Math.sin(timeSec * 55) * 0.08 : 0;
+
+        rig.root.position.set(baseX + lungeOffset + recoilOffset + jitterX, Math.sin(timeSec * 2.4 + phase) * 0.04, 0);
+        rig.root.rotation.z = st.hitTime > 0 ? dir * 0.14 : -dir * st.lunge * 0.12;
+
+        // Articulated torso, head, arms, legs
+        const stoop = st.hpRatio < 0.35 ? 0.14 : 0;
+        rig.torso.rotation.x = stoop + Math.sin(timeSec * 2.4 + phase) * 0.035;
+        rig.head.rotation.y = Math.sin(timeSec * 1.3 + phase) * 0.12;
+        rig.leftArm.rotation.x = Math.sin(timeSec * 2.6 + phase) * 0.14 - st.lunge * 0.65;
+        rig.rightArm.rotation.x = -Math.sin(timeSec * 2.6 + phase) * 0.14 - st.lunge * 0.95;
+        rig.leftLeg.rotation.x = Math.sin(timeSec * 2.4 + phase) * 0.06;
+        rig.rightLeg.rotation.x = -Math.sin(timeSec * 2.4 + phase) * 0.06;
+        if (rig.core) rig.core.rotation.y += dt * (1.8 + (1 - st.hpRatio) * 3.0);
+
+        // Reflect HP status & hit flash on emissive rims
+        const hoverBoost = this.hoveredSide === rig.side ? 0.45 : 0;
+        const lowHpAlert = st.hpRatio < 0.35;
+        const flashOn = st.hitTime > 0 && Math.floor(st.hitTime * 28) % 2 === 0;
+        rig.emissiveMats.forEach((entry) => {
+            if (flashOn) {
+                entry.mat.emissive.setHex(0xef4444);
+                entry.mat.emissiveIntensity = 2.0;
+            } else if (lowHpAlert) {
+                entry.mat.emissive.setHex(Math.sin(timeSec * 12) > 0 ? 0xf97316 : entry.baseColor);
+                entry.mat.emissiveIntensity = entry.baseIntensity * 1.25 + hoverBoost;
+            } else {
+                entry.mat.emissive.setHex(entry.baseColor);
+                entry.mat.emissiveIntensity = entry.baseIntensity + hoverBoost;
+            }
+        });
+    },
+
+    _tick(now) {
+        if (!this.active || !this.renderer || !this.scene || !this.camera) return;
+        const dt = Math.min(0.05, Math.max(0.001, (now - this.lastTime) / 1000));
+        this.lastTime = now;
+        const timeSec = now / 1000;
+
+        // Smooth camera interpolation + decay shake
+        const c = this.cameraState;
+        c.yaw += (c.targetYaw - c.yaw) * Math.min(1, dt * 10);
+        c.pitch += (c.targetPitch - c.pitch) * Math.min(1, dt * 10);
+        c.distance += (c.targetDistance - c.distance) * Math.min(1, dt * 10);
+        c.shakeTime = Math.max(0, c.shakeTime - dt);
+        this._updateCameraPosition();
+
+        if (this.arenaRing) this.arenaRing.rotation.z += dt * 0.25;
+
+        this._animateFighterRig(this.heroRig, this.fighterStates.hero, timeSec, dt);
+        this._animateFighterRig(this.enemyRig, this.fighterStates.enemy, timeSec, dt);
+
+        // Update 3D projectile bolts
+        for (let i = this.projectiles.length - 1; i >= 0; i--) {
+            const p = this.projectiles[i];
+            p.progress += dt * p.speed;
+            const t = Math.min(1, p.progress);
+            p.mesh.position.x = p.fromX + (p.toX - p.fromX) * t;
+            p.mesh.position.y = 1.82 + Math.sin(t * Math.PI) * 0.35;
+            if (t >= 1) {
+                this.scene.remove(p.mesh);
+                this.projectiles.splice(i, 1);
+            }
+        }
+
+        // Update sparks
+        for (let i = this.sparks.length - 1; i >= 0; i--) {
+            const sp = this.sparks[i];
+            sp.age += dt;
+            sp.vy -= 9.5 * dt;
+            sp.mesh.position.x += sp.vx * dt;
+            sp.mesh.position.y = Math.max(0.05, sp.mesh.position.y + sp.vy * dt);
+            sp.mesh.position.z += sp.vz * dt;
+            sp.mesh.rotation.x += dt * 8;
+            sp.mesh.material.opacity = Math.max(0, 1 - sp.age / sp.maxAge);
+            if (sp.age >= sp.maxAge) {
+                this.scene.remove(sp.mesh);
+                this.sparks.splice(i, 1);
+            }
+        }
+
+        // Update special shockwave rings
+        for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+            const sw = this.shockwaves[i];
+            sw.age += dt;
+            if (sw.age < 0) continue;
+            const prog = Math.min(1, sw.age / sw.maxAge);
+            const scale = 1 + prog * 6.5;
+            sw.mesh.scale.set(scale, scale, 1);
+            sw.mesh.material.opacity = Math.max(0, 0.9 * (1 - prog));
+            if (prog >= 1) {
+                this.scene.remove(sw.mesh);
+                this.shockwaves.splice(i, 1);
+            }
+        }
+
+        // Update special beams
+        for (let i = this.beams.length - 1; i >= 0; i--) {
+            const bm = this.beams[i];
+            bm.age += dt;
+            const prog = Math.min(1, bm.age / bm.maxAge);
+            const pulse = Math.max(0.15, 1 - prog);
+            bm.mesh.scale.set(pulse, 1, pulse);
+            bm.mesh.material.opacity = Math.max(0, 0.92 * (1 - prog));
+            if (prog >= 1) {
+                this.scene.remove(bm.mesh);
+                this.beams.splice(i, 1);
+            }
+        }
+
+        this.renderer.render(this.scene, this.camera);
+        this.rafId = requestAnimationFrame((ts) => this._tick(ts));
+    },
+
+    _publishDebug(activeState, eventName = null) {
+        window.__battle3DDebug = {
+            active: !!activeState,
+            mode: activeState ? '3d' : '2d',
+            webglUnavailable: battleWebGLUnavailable,
+            hero: battleState.selectedHero,
+            enemy: battleState.selectedLawan,
+            heroParts: this.heroRig ? this.heroRig.root.children.length : 0,
+            enemyParts: this.enemyRig ? this.enemyRig.root.children.length : 0,
+            disposedTotalCount: this.disposedTotalCount,
+            cameraClamps: {
+                yaw: this.cameraState.targetYaw,
+                pitch: this.cameraState.targetPitch,
+                distance: this.cameraState.targetDistance
+            },
+            lastEvent: eventName || (window.__battle3DDebug ? window.__battle3DDebug.lastEvent : null)
+        };
+    },
+
+    dispose() {
+        if (this.rafId !== null) {
+            cancelAnimationFrame(this.rafId);
+            this.rafId = null;
+        }
+        this.cleanupFns.forEach((fn) => { try { fn(); } catch (e) {} });
+        this.cleanupFns = [];
+
+        if (this.disposables) {
+            this.disposedTotalCount += this.disposables.disposeAll(this.scene);
+            this.disposables = null;
+        }
+        if (this.renderer) {
+            try { this.renderer.dispose(); } catch (e) {}
+            if (this.renderer.domElement && this.renderer.domElement.parentNode) {
+                this.renderer.domElement.parentNode.removeChild(this.renderer.domElement);
+            }
+            this.renderer = null;
+        }
+        this.scene = null;
+        this.camera = null;
+        this.container = null;
+        this.heroRig = null;
+        this.enemyRig = null;
+        this.arenaRing = null;
+        this.projectiles = [];
+        this.sparks = [];
+        this.shockwaves = [];
+        this.beams = [];
+        this.raycaster = null;
+        this.pointerNdc = null;
+        this.hoveredSide = null;
+        this.active = false;
+        this._publishDebug(false, 'disposed');
+    }
+};
+
+function disposeBattle3D() {
+    battle3DEngine.dispose();
+}
+
+function toggleBattleRenderMode() {
+    playSynthSound('click');
+    const txt = getBattleLocalizedTexts();
+    if (battleRenderMode === '3d') {
+        battleRenderMode = '2d';
+        disposeBattle3D();
+    } else {
+        battleWebGLUnavailable = false;
+        battleRenderMode = '3d';
+    }
+    renderPertempuran();
+    if (battleRenderMode === '3d' && battleWebGLUnavailable) {
+        showToast(txt.webglFallbackMsg);
+    }
+}
+
 function getHeroAvatarHTML(heroName) {
     if (heroName === 'Salman Mecha') {
         return `
@@ -3175,43 +4314,74 @@ function getEnemyAvatarHTML(enemyName) {
     }
 }
 
+function getLocalizedBossOptionText(rawValue, isEn) {
+    const map = {
+        'Uji Kuat Tekan': isEn ? 'Compressive Strength Test (Crusher Golem 2000 kN)' : 'Uji Kuat Tekan (Golem Penekan 2000 kN)',
+        'Core Drill': isEn ? 'Core Drill Test (Core Drill Crusher)' : 'Uji Bor Inti (Penekan Bor Inti)',
+        'Kuat Lentur': isEn ? 'Flexural Strength Test (Flexural Testing Titan)' : 'Uji Kuat Lentur (Titan Uji Lentur)',
+        'Tarik Belah': isEn ? 'Splitting Tensile Test (Splitting Ram)' : 'Uji Kuat Tarik Belah (Pendobrak Tarik Belah)',
+        'Hammer Test': isEn ? 'Rebound Hammer Test (Impact Striker Boss)' : 'Hammer Test (Bos Penumbuk Impak)',
+        'UPVT': isEn ? 'Ultrasonic Pulse Velocity Test (Sonic Pulse Spectre)' : 'UPVT (Spektrum Pulsa Ultrasonik)',
+        'Profometer': isEn ? 'Profometer Scan (Magnetic Rebar Scanner)' : 'Pemindaian Profometer (Pemindai Magnetik)',
+        'Karbonasi': isEn ? 'Carbonation Test (Acidic Corrosion Titan)' : 'Uji Karbonasi (Titan Korosi Asam)',
+        'Korosi': isEn ? 'Half-Cell Potential Test (Electrochemical Golem)' : 'Uji Korosi Tulangan (Golem Elektrokimia)',
+        'Ketahanan Sulfat': isEn ? 'Sulfate Resistance Test (Sulfate Biohazard Titan)' : 'Uji Ketahanan Sulfat (Titan Biohazard Sulfat)'
+    };
+    const key = Object.keys(map).find((k) => (rawValue || '').includes(k));
+    return key ? map[key] : rawValue;
+}
+
 function renderPertempuran() {
     if (activeModule !== 'concrete') return;
+    disposeBattle3D();
     startBattleMusic();
     if (canvasView) canvasView.classList.remove("scroll-mode");
+
+    const txt = getBattleLocalizedTexts();
+    const is3DWanted = battleRenderMode === '3d' && !battleWebGLUnavailable;
+
     let materialOptionsHtml = '';
     if (storedConcreteList.length === 0) {
-        materialOptionsHtml = `<option value="">Belum ada elemen beton (buat di menu Create)</option>`;
+        materialOptionsHtml = `<option value="">${txt.noSpecimenOpt}</option>`;
     } else {
         storedConcreteList.forEach((item, idx) => {
             let itemCalc = calculateAdvancedStrength(item);
-            materialOptionsHtml += `<option value="${idx}" ${battleState.selectedMaterialIndex === idx ? 'selected' : ''}>[#${idx+1}] ${item.tipe} - ${item.jumlahTulangan||4}D${item.tulanganDiameter} (K: ${itemCalc.fcFinal} MPa)</option>`;
+            materialOptionsHtml += `<option value="${idx}" ${battleState.selectedMaterialIndex === idx ? 'selected' : ''}>[#${idx+1}] ${item.tipe} - ${item.jumlahTulangan||4}D${item.tulanganDiameter} (fc: ${itemCalc.fcFinal} MPa)</option>`;
         });
     }
 
-    let stageInfo = TOURNAMENT_STAGES[battleState.currentStage - 1] || TOURNAMENT_STAGES[0];
+    const stageIdx = Math.max(0, Math.min(2, (battleState.currentStage || 1) - 1));
+    const stageLocalized = txt.stages[stageIdx] || txt.stages[0];
     const bgmUi = getBattleBgmUIState();
     const bgmIconSvg = bgmUi.isMutedOrBlocked
         ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>'
         : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>';
+
+    const displayEnemyTitle = getLocalizedBossOptionText(battleState.selectedLawan, txt.isEn).split('(')[0].trim();
+    const isDefaultPrompt = !battleState.logText || battleState.logText.includes('Select Hero') || battleState.logText.includes('Pilih Hero');
+    const renderedLogText = isDefaultPrompt ? txt.idleLogDefault : battleState.logText;
 
     canvasView.innerHTML = `
         <div class="battle-arena">
             <!-- PROMINENT TOURNAMENT BANNER WITH OFFICIAL LOGO -->
             <div class="tournament-top-banner">
                 <div class="tournament-brand">
-                    <img src="static/logo-favicon.jpg" alt="Si Babon Der Logo" class="tournament-logo-img" onerror="this.onerror=null; this.src='static/logo-favicon.jpeg.jpeg';">
+                    <img src="static/logo-favicon.jpg" alt="Si Babon Der" class="tournament-logo-img" onerror="this.onerror=null; this.src='static/logo-favicon.jpeg.jpeg';">
                     <div>
-                        <div class="tourney-league-tag"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg> NATIONAL STRUCTURAL CHAMPIONSHIP</div>
-                        <h2 class="tourney-headline">SI BABON DER! <span>CHAMPIONSHIP</span></h2>
-                        <div class="tourney-stage-pill">${battleState.competitionMode === 'tournament' ? stageInfo.name : 'OPEN EXHIBITION MATCH'}</div>
+                        <div class="tourney-league-tag"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg> ${txt.leagueTag}</div>
+                        <h2 class="tourney-headline">SI BABON DER! <span>${txt.arenaBrandAccent}</span></h2>
+                        <div class="tourney-stage-pill">${battleState.competitionMode === 'tournament' ? stageLocalized.name : txt.exhibitionStage}</div>
                     </div>
                 </div>
 
                 <div class="tournament-stats-pills">
-                    <div class="tourney-pill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" style="display:inline; margin-right:4px;"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg> SCORE: <strong>${battleState.tournamentScore.toLocaleString()} PTS</strong></div>
-                    <div class="tourney-pill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" style="display:inline; margin-right:4px;"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg> STREAK: <strong>${battleState.winStreak} WINS</strong></div>
-                    <div class="tourney-pill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" style="display:inline; margin-right:4px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg> STAGE: <strong>${battleState.currentStage} / 3</strong></div>
+                    <div class="tourney-pill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" style="display:inline; margin-right:4px;"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg> ${txt.scoreLabel}: <strong>${battleState.tournamentScore.toLocaleString()} ${txt.ptsUnit}</strong></div>
+                    <div class="tourney-pill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" style="display:inline; margin-right:4px;"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg> ${txt.streakLabel}: <strong>${battleState.winStreak} ${txt.winsUnit}</strong></div>
+                    <div class="tourney-pill"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" style="display:inline; margin-right:4px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg> ${txt.stageLabel}: <strong>${battleState.currentStage} / 3</strong></div>
+                    <button type="button" id="btn-battle-view-toggle" class="tourney-pill" onclick="toggleBattleRenderMode()" title="${txt.viewTitle}" aria-label="${txt.viewTitle}" style="cursor:pointer; display:inline-flex; align-items:center; gap:5px; color:${is3DWanted ? '#fbbf24' : 'var(--text-secondary)'}; border-color:${is3DWanted ? 'rgba(251, 191, 36, 0.5)' : 'var(--border-dim)'}; background:rgba(13, 24, 48, 0.85);">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l9 4.9V17L12 22l-9-4.9V7z"></path><polyline points="3.3 7 12 12 20.7 7"></polyline><line x1="12" y1="22" x2="12" y2="12"></line></svg>
+                        <strong class="battle-view-label">${txt.viewLabel}</strong>
+                    </button>
                     <button type="button" id="btn-battle-bgm-toggle" class="tourney-pill" onclick="toggleBattleMusic()" title="${bgmUi.title}" aria-label="${bgmUi.title}" style="cursor:pointer; display:inline-flex; align-items:center; gap:5px; color:${bgmUi.isMutedOrBlocked ? 'var(--text-muted)' : 'var(--cyan-neon)'}; border-color:${bgmUi.isMutedOrBlocked ? 'var(--border-dim)' : 'rgba(0, 240, 255, 0.45)'}; background:rgba(13, 24, 48, 0.85);">
                         <svg class="battle-bgm-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">${bgmIconSvg}</svg>
                         <strong class="battle-bgm-label">${bgmUi.label}</strong>
@@ -3219,7 +4389,11 @@ function renderPertempuran() {
                 </div>
             </div>
 
-            <div class="battle-field" id="battle-field-container">
+            <div class="battle-field ${is3DWanted ? 'is-3d-active' : ''}" id="battle-field-container">
+                ${is3DWanted ? `<div id="battle-3d-viewport" class="battle-3d-viewport"></div>
+                <div id="battle-inspect-tooltip" class="battle-inspect-tooltip hidden"></div>
+                <div id="battle-camera-hint" class="battle-camera-hint">${txt.cameraHint}</div>` : ''}
+
                 <div class="fighter-container" id="hero-fighter">
                     <div class="hp-box">
                         <div style="font-size: 11px; font-weight: 800; color: var(--cyan-neon);">${battleState.selectedHero}</div>
@@ -3233,15 +4407,15 @@ function renderPertempuran() {
                 </div>
 
                 <div class="battle-vs-badge">
-                    <img src="static/logo-favicon.jpg" alt="Logo Si Babon Der" class="vs-logo-img" onerror="this.onerror=null; this.src='static/logo-favicon.jpeg.jpeg';">
+                    <img src="static/logo-favicon.jpg" alt="Si Babon Der" class="vs-logo-img" onerror="this.onerror=null; this.src='static/logo-favicon.jpeg.jpeg';">
                     <span class="vs-text">VS</span>
                 </div>
 
-                <div id="projectile-layer" style="position: absolute; inset: 0; pointer-events: none;"></div>
+                <div id="projectile-layer" style="position: absolute; inset: 0; pointer-events: none; z-index: 6;"></div>
 
                 <div class="fighter-container" id="enemy-fighter">
                     <div class="hp-box" style="border-color: rgba(239, 68, 68, 0.45);">
-                        <div style="font-size: 11px; font-weight: 800; color: var(--accent-crimson);">${battleState.selectedLawan.split('(')[0]}</div>
+                        <div style="font-size: 11px; font-weight: 800; color: var(--accent-crimson);">${displayEnemyTitle}</div>
                         <div style="font-size: 10px; color: #fff; font-family: var(--font-mono); font-weight:700;" id="enemy-hp-text">HP: ${Math.round(battleState.enemyHp)} / ${battleState.maxEnemyHp}</div>
                         <div class="hp-bar-bg">
                             <div class="hp-bar-fill" id="enemy-hp-bar" style="width: ${(battleState.enemyHp / battleState.maxEnemyHp) * 100}%; background: var(--accent-crimson);"></div>
@@ -3252,53 +4426,69 @@ function renderPertempuran() {
                 </div>
             </div>
 
-            <!-- Interaktif Special Attack Button -->
+            <!-- Interactive Special Attack Button -->
             <div style="display: flex; gap: 12px; width: 100%; max-width: 680px; justify-content: center; z-index: 10;">
-                <button id="btn-special-skill" class="btn-action" style="max-width: 300px; padding: 9px 16px; font-size: 12px; background: linear-gradient(135deg, var(--accent-gold) 0%, #d97706 100%); color:#000;" onclick="triggerSpecialSkill()" ${!battleState.isBattling ? 'disabled' : ''}>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:inline; margin-right:6px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg> HYDRAULIC OVERLOAD (SPECIAL)
+                <button id="btn-special-skill" class="btn-action" style="max-width: 320px; padding: 9px 16px; font-size: 12px; background: linear-gradient(135deg, var(--accent-gold) 0%, #d97706 100%); color:#000;" onclick="triggerSpecialSkill()" ${!battleState.isBattling ? 'disabled' : ''}>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:inline; margin-right:6px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg> ${txt.specialBtn}
                 </button>
             </div>
 
             <div class="battle-log" id="battle-log-box">
-                ${battleState.logText}
+                ${renderedLogText}
             </div>
         </div>
     `;
 
+    const bossChoices = [
+        'Uji Kuat Tekan (Compressive Strength Test)',
+        'Uji Bor Inti (Core Drill Test)',
+        'Uji Kuat Lentur (Flexural Strength Test)',
+        'Uji Kuat Tarik Belah (Splitting Tensile Test)',
+        'Hammer Test (Rebound Hammer)',
+        'UPVT (Ultrasonic Pulse Velocity Test)',
+        'Profometer Scan (Rebar Locator / Covermeter)',
+        'Uji Karbonasi (Carbonation Test)',
+        'Uji Korosi Tulangan (Half-Cell Potential Test)',
+        'Uji Ketahanan Sulfat (Sulfate Resistance Test)'
+    ];
+    const bossOptionsHtml = bossChoices.map((val) => {
+        const selected = battleState.selectedLawan === val ? 'selected' : '';
+        return `<option value="${val}" ${selected}>${getLocalizedBossOptionText(val, txt.isEn)}</option>`;
+    }).join('');
+
     panelView.innerHTML = `
-        <!-- KONSEP KOMPETISI & TAHAPAN TURNAMEN -->
         <div class="panel-card">
             <div class="card-title">
                 <span style="display:flex; align-items:center; gap:8px;">
                     <img src="static/logo-favicon.jpg" alt="Logo" class="panel-title-logo" onerror="this.onerror=null; this.src='static/logo-favicon.jpeg.jpeg';">
-                    Structural Battle &amp; Tournament
+                    ${txt.panelTitle}
                 </span>
-                <span class="label-hint">Tier: Premier League</span>
+                <span class="label-hint">${txt.tierHint}</span>
             </div>
             
             <div class="input-group">
-                <label>Select Match Mode</label>
+                <label>${txt.matchModeLabel}</label>
                 <select class="custom-select" id="battle-mode-select" onchange="switchCompetitionMode(this.value)">
-                    <option value="tournament" ${battleState.competitionMode === 'tournament' ? 'selected' : ''}>🏆 Championship Tournament (3 Stages)</option>
-                    <option value="exhibition" ${battleState.competitionMode === 'exhibition' ? 'selected' : ''}>⚔️ Free Exhibition Match</option>
+                    <option value="tournament" ${battleState.competitionMode === 'tournament' ? 'selected' : ''}>${txt.modeTournament}</option>
+                    <option value="exhibition" ${battleState.competitionMode === 'exhibition' ? 'selected' : ''}>${txt.modeExhibition}</option>
                 </select>
             </div>
 
             ${battleState.competitionMode === 'tournament' ? `
             <div style="background: rgba(13, 24, 48, 0.7); border: 1px solid var(--border-dim); border-radius: 8px; padding: 10px; margin-top: 8px;">
-                <div style="font-size: 10.5px; font-weight: 800; color: var(--accent-gold); margin-bottom: 6px;">NATIONAL TOURNAMENT PROGRESSION:</div>
+                <div style="font-size: 10.5px; font-weight: 800; color: var(--accent-gold); margin-bottom: 6px;">${txt.progTitle}</div>
                 <div style="display: flex; flex-direction: column; gap: 5px; font-size: 11px;">
                     <div style="display:flex; justify-content:space-between; ${battleState.currentStage >= 1 ? 'color:var(--text-pure); font-weight:700;' : 'color:var(--text-muted);'}">
-                        <span>1. Non-Destructive Preliminary</span>
-                        <span>${battleState.currentStage > 1 ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="3" style="display:inline; margin-right:4px;"><polyline points="20 6 9 17 4 12"></polyline></svg> Cleared' : (battleState.currentStage === 1 ? '<strong style="color:var(--cyan-neon);">In Progress</strong>' : 'Locked')}</span>
+                        <span>${txt.stages[0].short}</span>
+                        <span>${battleState.currentStage > 1 ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="3" style="display:inline; margin-right:4px;"><polyline points="20 6 9 17 4 12"></polyline></svg> ' + txt.cleared : (battleState.currentStage === 1 ? '<strong style="color:var(--cyan-neon);">' + txt.inProgress + '</strong>' : txt.locked)}</span>
                     </div>
                     <div style="display:flex; justify-content:space-between; ${battleState.currentStage >= 2 ? 'color:var(--text-pure); font-weight:700;' : 'color:var(--text-muted);'}">
-                        <span>2. Flexural Strength Semifinal</span>
-                        <span>${battleState.currentStage > 2 ? '<svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"3\" style=\"display:inline; margin-right:4px;\"><polyline points=\"20 6 9 17 4 12\"></polyline></svg> Cleared' : (battleState.currentStage === 2 ? '<strong style=\"color:var(--cyan-neon);\">In Progress</strong>' : 'Locked')}</span>
+                        <span>${txt.stages[1].short}</span>
+                        <span>${battleState.currentStage > 2 ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="3" style="display:inline; margin-right:4px;"><polyline points="20 6 9 17 4 12"></polyline></svg> ' + txt.cleared : (battleState.currentStage === 2 ? '<strong style="color:var(--cyan-neon);">' + txt.inProgress + '</strong>' : txt.locked)}</span>
                     </div>
                     <div style="display:flex; justify-content:space-between; ${battleState.currentStage === 3 ? 'color:var(--accent-gold); font-weight:800;' : 'color:var(--text-muted);'}">
-                        <span>3. Grand Final 2000 kN Crush</span>
-                        <span>${battleState.currentStage === 3 ? '<strong style=\"color:var(--accent-gold);\">GRAND FINAL</strong>' : 'Locked'}</span>
+                        <span>${txt.stages[2].short}</span>
+                        <span>${battleState.currentStage === 3 ? '<strong style="color:var(--accent-gold);">' + txt.grandFinalTag + '</strong>' : txt.locked}</span>
                     </div>
                 </div>
             </div>
@@ -3307,24 +4497,24 @@ function renderPertempuran() {
 
         <div class="panel-card">
             <div class="card-title">
-                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> Select Mecha Hero</span>
+                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> ${txt.selectHeroTitle}</span>
             </div>
             <div class="input-group">
-                <label>Mecha Hero Pilot</label>
+                <label>${txt.heroPilotLabel}</label>
                 <select class="custom-select" id="battle-hero" onchange="battleState.selectedHero = this.value; renderPertempuran();">
-                    <option value="Salman Mecha" ${battleState.selectedHero === 'Salman Mecha' ? 'selected' : ''}>1. Salman Mecha (Arc Reactor Exoskeleton)</option>
-                    <option value="The SalBaut" ${battleState.selectedHero === 'The SalBaut' ? 'selected' : ''}>2. The SalBaut (Concrete Shield &amp; Bolt Hammer)</option>
-                    <option value="dIFT Killer" ${battleState.selectedHero === 'dIFT Killer' ? 'selected' : ''}>3. dIFT Killer (Dual Ultrasonic Blasters)</option>
+                    <option value="Salman Mecha" ${battleState.selectedHero === 'Salman Mecha' ? 'selected' : ''}>${txt.heroOpts['Salman Mecha']}</option>
+                    <option value="The SalBaut" ${battleState.selectedHero === 'The SalBaut' ? 'selected' : ''}>${txt.heroOpts['The SalBaut']}</option>
+                    <option value="dIFT Killer" ${battleState.selectedHero === 'dIFT Killer' ? 'selected' : ''}>${txt.heroOpts['dIFT Killer']}</option>
                 </select>
             </div>
         </div>
 
         <div class="panel-card">
             <div class="card-title">
-                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg> Select Concrete Armor</span>
+                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg> ${txt.armorTitle}</span>
             </div>
             <div class="input-group">
-                <label>Concrete Specimen for Armor / Defense</label>
+                <label>${txt.armorLabel}</label>
                 <select class="custom-select" id="battle-material" onchange="battleState.selectedMaterialIndex = parseInt(this.value) || 0">
                     ${materialOptionsHtml}
                 </select>
@@ -3333,31 +4523,22 @@ function renderPertempuran() {
 
         <div class="panel-card">
             <div class="card-title">
-                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><circle cx="12" cy="12" r="10"></circle><line x1="22" y1="12" x2="18" y2="12"></line><line x1="6" y1="12" x2="2" y2="12"></line><line x1="12" y1="6" x2="12" y2="2"></line><line x1="12" y1="22" x2="12" y2="18"></line></svg> Testing Boss (Lab Testing Machine)</span>
+                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><circle cx="12" cy="12" r="10"></circle><line x1="22" y1="12" x2="18" y2="12"></line><line x1="6" y1="12" x2="2" y2="12"></line><line x1="12" y1="6" x2="12" y2="2"></line><line x1="12" y1="22" x2="12" y2="18"></line></svg> ${txt.bossTitle}</span>
             </div>
             <div class="input-group">
-                <label>Loading Machine / Hostile Boss</label>
+                <label>${txt.bossLabel}</label>
                 <select class="custom-select" id="battle-lawan" onchange="battleState.selectedLawan = this.value; renderPertempuran();" ${battleState.competitionMode === 'tournament' ? 'disabled' : ''}>
-                    <option value="Uji Kuat Tekan (Compressive Strength Test)" ${battleState.selectedLawan.includes('Kuat Tekan') ? 'selected' : ''}>Uji Kuat Tekan (Crusher Golem 2000 kN)</option>
-                    <option value="Uji Bor Inti (Core Drill Test)" ${battleState.selectedLawan.includes('Core Drill') ? 'selected' : ''}>Uji Bor Inti (Core Drill Crusher)</option>
-                    <option value="Uji Kuat Lentur (Flexural Strength Test)" ${battleState.selectedLawan.includes('Lentur') ? 'selected' : ''}>Uji Kuat Lentur (Flexural Testing Titan)</option>
-                    <option value="Uji Kuat Tarik Belah (Splitting Tensile Test)" ${battleState.selectedLawan.includes('Tarik Belah') ? 'selected' : ''}>Uji Kuat Tarik Belah (Splitting Ram)</option>
-                    <option value="Hammer Test (Rebound Hammer)" ${battleState.selectedLawan.includes('Hammer') ? 'selected' : ''}>Hammer Test (Impact Striker Boss)</option>
-                    <option value="UPVT (Ultrasonic Pulse Velocity Test)" ${battleState.selectedLawan.includes('UPVT') ? 'selected' : ''}>UPVT (Sonic Pulse Spectre)</option>
-                    <option value="Profometer Scan (Rebar Locator / Covermeter)" ${battleState.selectedLawan.includes('Profometer') ? 'selected' : ''}>Profometer Scan (Magnetic Scanner)</option>
-                    <option value="Uji Karbonasi (Carbonation Test)" ${battleState.selectedLawan.includes('Karbonasi') ? 'selected' : ''}>Uji Karbonasi (Acidic Corrosion Titan)</option>
-                    <option value="Uji Korosi Tulangan (Half-Cell Potential Test)" ${battleState.selectedLawan.includes('Korosi') ? 'selected' : ''}>Uji Korosi Tulangan (Electrochemical Golem)</option>
-                    <option value="Uji Ketahanan Sulfat (Sulfate Resistance Test)" ${battleState.selectedLawan.includes('Sulfat') ? 'selected' : ''}>Uji Ketahanan Sulfat (Sulfate Biohazard Titan)</option>
+                    ${bossOptionsHtml}
                 </select>
             </div>
         </div>
 
         <button class="btn-action" style="background: linear-gradient(135deg, var(--accent-crimson) 0%, #b91c1c 100%);" onclick="startBattle()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"></polyline><line x1="13" y1="19" x2="19" y2="13"></line><line x1="16" y1="16" x2="20" y2="20"></line><line x1="19" y1="21" x2="21" y2="19"></line></svg> Mulai Pertandingan Turnamen
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"></polyline><line x1="13" y1="19" x2="19" y2="13"></line><line x1="16" y1="16" x2="20" y2="20"></line><line x1="19" y1="21" x2="21" y2="19"></line></svg> ${txt.startBtn}
         </button>
 
         <div class="panel-card" style="margin-top: 14px;">
-            <div class="card-title">Link Referensi Standar</div>
+            <div class="card-title">${txt.refTitle}</div>
             <a href="https://maspetruk.dpubinmarcipka.jatengprov.go.id/harga_satuan/hspk#" target="_blank" class="btn-link-bsn" style="border-color: rgba(16, 185, 129, 0.4); color: #34d399;">
                 <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><rect x="2" y="4" width="20" height="16" rx="2"></rect><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg> HSPK Mas Petruk Jateng</span>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
@@ -3372,6 +4553,25 @@ function renderPertempuran() {
             </a>
         </div>
     `;
+
+    // Initialize 3D WebGL arena if active; auto-fallback cleanly to 2D CSS arena when unavailable
+    if (is3DWanted) {
+        const viewportEl = document.getElementById('battle-3d-viewport');
+        const ok = battle3DEngine.init(viewportEl);
+        if (!ok) {
+            battleRenderMode = '2d';
+            const fieldEl = document.getElementById('battle-field-container');
+            if (fieldEl) fieldEl.classList.remove('is-3d-active');
+            const hintEl = document.getElementById('battle-camera-hint');
+            if (hintEl) hintEl.remove();
+            if (viewportEl) viewportEl.remove();
+            const toggleLabel = document.querySelector('#btn-battle-view-toggle .battle-view-label');
+            const toggleBtn = document.getElementById('btn-battle-view-toggle');
+            const freshTxt = getBattleLocalizedTexts();
+            if (toggleLabel) toggleLabel.textContent = freshTxt.viewLabel;
+            if (toggleBtn) toggleBtn.style.color = 'var(--text-secondary)';
+        }
+    }
 }
 
 function switchCompetitionMode(mode) {
@@ -3385,22 +4585,27 @@ function switchCompetitionMode(mode) {
 
 function spawnFloatingDamage(amount, isCritical, isHeroTarget) {
     const field = document.getElementById('battle-field-container');
-    if (!field) return;
+    if (field) {
+        const txt = getBattleLocalizedTexts();
+        const dmgEl = document.createElement('div');
+        dmgEl.className = `floating-damage ${isHeroTarget ? 'enemy-dmg' : 'hero-dmg'} ${isCritical ? 'critical' : ''}`;
+        dmgEl.textContent = isCritical ? `${txt.critPrefix} -${amount}` : `-${amount}`;
 
-    const dmgEl = document.createElement('div');
-    dmgEl.className = `floating-damage ${isHeroTarget ? 'enemy-dmg' : 'hero-dmg'} ${isCritical ? 'critical' : ''}`;
-    dmgEl.textContent = isCritical ? `CRITICAL -${amount}` : `-${amount}`;
+        if (isHeroTarget) {
+            dmgEl.style.left = '90px';
+            dmgEl.style.bottom = '140px';
+        } else {
+            dmgEl.style.right = '90px';
+            dmgEl.style.bottom = '140px';
+        }
 
-    if (isHeroTarget) {
-        dmgEl.style.left = '90px';
-        dmgEl.style.bottom = '140px';
-    } else {
-        dmgEl.style.right = '90px';
-        dmgEl.style.bottom = '140px';
+        field.appendChild(dmgEl);
+        setTimeout(() => dmgEl.remove(), 800);
     }
 
-    field.appendChild(dmgEl);
-    setTimeout(() => dmgEl.remove(), 800);
+    if (battle3DEngine.active) {
+        battle3DEngine.triggerHit(isHeroTarget ? 'hero' : 'enemy', isCritical);
+    }
 }
 
 function triggerSpecialSkill() {
@@ -3410,28 +4615,37 @@ function triggerSpecialSkill() {
     playSynthSound('special');
     battleState.specialSkillReady = false;
 
-    let skillBtn = document.getElementById('btn-special-skill');
+    const skillBtn = document.getElementById('btn-special-skill');
     if (skillBtn) {
         skillBtn.disabled = true;
         skillBtn.style.opacity = '0.5';
     }
 
-    let mat = storedConcreteList[battleState.selectedMaterialIndex];
-    let calc = calculateAdvancedStrength(mat);
-    let specialDamage = Math.round(parseFloat(calc.fcFinal) * 1.6 + 40);
+    if (battle3DEngine.active) {
+        battle3DEngine.triggerSpecialAttack();
+    }
+
+    const mat = storedConcreteList[battleState.selectedMaterialIndex];
+    const calc = calculateAdvancedStrength(mat);
+    const specialDamage = Math.round(parseFloat(calc.fcFinal) * 1.6 + 40);
 
     battleState.enemyHp = Math.max(0, battleState.enemyHp - specialDamage);
     spawnFloatingDamage(specialDamage, true, false);
 
-    let enemyFighter = document.getElementById('enemy-fighter');
-    if (enemyFighter) enemyFighter.style.transform = 'scale(1.2) translateX(-20px) rotate(5deg)';
+    const enemyFighter = document.getElementById('enemy-fighter');
+    if (enemyFighter && !battle3DEngine.active) enemyFighter.style.transform = 'scale(1.2) translateX(-20px) rotate(5deg)';
     setTimeout(() => { if (enemyFighter) enemyFighter.style.transform = 'scale(1) translateX(0) rotate(0deg)'; }, 250);
 
     updateHpUI();
 
-    let logBox = document.getElementById('battle-log-box');
+    const txt = getBattleLocalizedTexts();
+    const logBox = document.getElementById('battle-log-box');
+    const specialMsg = txt.isEn
+        ? `⚡ ${battleState.selectedHero} unleashes HYDRAULIC OVERLOAD! Massive damage -${specialDamage} HP!`
+        : `⚡ ${battleState.selectedHero} melepaskan OVERLOAD HIDROLIK! Kerusakan masif -${specialDamage} HP!`;
+    battleState.logText = specialMsg;
     if (logBox) {
-        logBox.innerHTML = `<span style="color:var(--accent-gold); font-weight:800;">⚡ ${battleState.selectedHero} melepaskan OVERLOAD HIDROLIK! Kerusakan masif -${specialDamage} HP!</span>`;
+        logBox.innerHTML = `<span style="color:var(--accent-gold); font-weight:800;">${specialMsg}</span>`;
     }
 
     if (battleState.enemyHp <= 0) {
@@ -3441,38 +4655,68 @@ function triggerSpecialSkill() {
 
 function handleBattleVictory() {
     battleState.isBattling = false;
+    if (battleIntervalHandle) {
+        clearInterval(battleIntervalHandle);
+        battleIntervalHandle = null;
+    }
     playSynthSound('success');
     battleState.tournamentScore += 350;
     battleState.winStreak += 1;
 
-    let logBox = document.getElementById('battle-log-box');
+    if (battle3DEngine.active) {
+        battle3DEngine.triggerKO('enemy');
+    }
+
+    const txt = getBattleLocalizedTexts();
+    const logBox = document.getElementById('battle-log-box');
+    const localizedBossName = getLocalizedBossOptionText(battleState.selectedLawan, txt.isEn).split('(')[0].trim();
 
     if (battleState.competitionMode === 'tournament') {
         if (battleState.currentStage < 3) {
             battleState.currentStage += 1;
             battleState.selectedLawan = TOURNAMENT_STAGES[battleState.currentStage - 1].defaultLawan;
-            if (logBox) logBox.innerHTML = `<span style="color:var(--accent-emerald); font-weight:800;">🏆 STAGE VICTORY! ${battleState.selectedHero} advances to ${TOURNAMENT_STAGES[battleState.currentStage - 1].name}! (+350 Pts)</span>`;
-            showToast('Advanced to next tournament stage!', 'fa-solid fa-trophy');
+            const nextStageName = txt.stages[battleState.currentStage - 1].name;
+            const msg = txt.isEn
+                ? `🏆 STAGE VICTORY! ${battleState.selectedHero} advances to ${nextStageName}! (+350 Pts)`
+                : `🏆 MENANG BABAK! ${battleState.selectedHero} melaju ke ${nextStageName}! (+350 Poin)`;
+            battleState.logText = msg;
+            if (logBox) logBox.innerHTML = `<span style="color:var(--accent-emerald); font-weight:800;">${msg}</span>`;
+            showToast(txt.isEn ? 'Advanced to next tournament stage!' : 'Melaju ke babak turnamen berikutnya!', 'fa-solid fa-trophy');
         } else {
-            if (logBox) logBox.innerHTML = `<span style="color:var(--accent-gold); font-weight:900; font-size:13px;">🥇 1ST PLACE NATIONAL STRUCTURAL CHAMPION! Specimen passed all ASTM &amp; SNI ultimate criteria! (+500 Pts)</span>`;
+            const msg = txt.isEn
+                ? `🥇 1ST PLACE NATIONAL STRUCTURAL CHAMPION! Specimen passed all ASTM & SNI ultimate criteria! (+500 Pts)`
+                : `🥇 JUARA 1 KEJUARAAN STRUKTURAL NASIONAL! Benda uji lulus seluruh kriteria batas SNI & ASTM! (+500 Poin)`;
+            battleState.logText = msg;
+            if (logBox) logBox.innerHTML = `<span style="color:var(--accent-gold); font-weight:900; font-size:13px;">${msg}</span>`;
             battleState.tournamentScore += 150;
-            showToast('NATIONAL STRUCTURAL CHAMPION!', 'fa-solid fa-crown');
+            showToast(txt.isEn ? 'NATIONAL STRUCTURAL CHAMPION!' : 'JUARA STRUKTURAL NASIONAL!', 'fa-solid fa-crown');
         }
     } else {
-        if (logBox) logBox.innerHTML = `<span style="color:var(--accent-emerald); font-weight:800;">🏆 VICTORY! ${battleState.selectedHero} successfully withstood the loading demand of ${battleState.selectedLawan}!</span>`;
+        const msg = txt.isEn
+            ? `🏆 VICTORY! ${battleState.selectedHero} successfully withstood ${localizedBossName}!`
+            : `🏆 MENANG! ${battleState.selectedHero} berhasil menahan beban ${localizedBossName}!`;
+        battleState.logText = msg;
+        if (logBox) logBox.innerHTML = `<span style="color:var(--accent-emerald); font-weight:800;">${msg}</span>`;
     }
 
     setTimeout(() => {
-        renderPertempuran();
+        if (currentActiveTab === 'pertempuran') renderPertempuran();
     }, 2800);
 }
 
 function shootProjectile(isHeroToEnemy) {
-    let layer = document.getElementById('projectile-layer');
+    playSynthSound('laser');
+
+    if (battle3DEngine.active) {
+        battle3DEngine.triggerAttack(isHeroToEnemy ? 'hero' : 'enemy');
+        setTimeout(() => { playSynthSound('impact'); }, 360);
+        return;
+    }
+
+    const layer = document.getElementById('projectile-layer');
     if (!layer) return;
 
-    playSynthSound('laser');
-    let proj = document.createElement('div');
+    const proj = document.createElement('div');
     proj.className = `projectile ${isHeroToEnemy ? 'hero-shot' : 'enemy-shot'}`;
 
     if (isHeroToEnemy) {
@@ -3502,17 +4746,23 @@ function shootProjectile(isHeroToEnemy) {
 
 function startBattle() {
     startBattleMusic();
+    const txt = getBattleLocalizedTexts();
     if (storedConcreteList.length === 0) {
-        alert('Please create and save at least 1 concrete specimen in the Create menu first!');
+        alert(txt.needSpecimenAlert);
         return;
     }
 
-    let mat = storedConcreteList[battleState.selectedMaterialIndex];
-    let calc = calculateAdvancedStrength(mat);
+    if (battleIntervalHandle) {
+        clearInterval(battleIntervalHandle);
+        battleIntervalHandle = null;
+    }
 
-    let heroMaxHp = Math.round(parseFloat(calc.fcFinal) * 4.0 + 70);
+    const mat = storedConcreteList[battleState.selectedMaterialIndex];
+    const calc = calculateAdvancedStrength(mat);
 
-    let enemyPowerMap = {
+    const heroMaxHp = Math.round(parseFloat(calc.fcFinal) * 4.0 + 70);
+
+    const enemyPowerMap = {
         'Uji Kuat Tekan': 180,
         'Uji Bor Inti': 220,
         'Uji Kuat Lentur': 160,
@@ -3530,8 +4780,8 @@ function startBattle() {
         'Uji Ketahanan Sulfat': 230
     };
 
-    let matchedKey = Object.keys(enemyPowerMap).find(k => battleState.selectedLawan.includes(k)) || 'Uji Kuat Tekan';
-    let enemyMaxHp = enemyPowerMap[matchedKey];
+    const matchedKey = Object.keys(enemyPowerMap).find(k => battleState.selectedLawan.includes(k)) || 'Uji Kuat Tekan';
+    const enemyMaxHp = enemyPowerMap[matchedKey];
 
     battleState.maxHeroHp = heroMaxHp;
     battleState.heroHp = heroMaxHp;
@@ -3542,34 +4792,40 @@ function startBattle() {
 
     renderPertempuran();
 
-    let logBox = document.getElementById('battle-log-box');
-    let heroFighter = document.getElementById('hero-fighter');
-    let enemyFighter = document.getElementById('enemy-fighter');
+    const logBox = document.getElementById('battle-log-box');
+    const heroFighter = document.getElementById('hero-fighter');
+    const enemyFighter = document.getElementById('enemy-fighter');
+    const localizedBoss = getLocalizedBossOptionText(battleState.selectedLawan, txt.isEn).split('(')[0].trim();
 
-    battleState.logText = `⚔️ ${battleState.selectedHero} deploys concrete specimen f'c=${calc.fcFinal} MPa (${mat.jumlahTulangan||4} Rebar Bars) against ${battleState.selectedLawan}!`;
+    battleState.logText = txt.isEn
+        ? `⚔️ ${battleState.selectedHero} deploys concrete specimen fc=${calc.fcFinal} MPa (${mat.jumlahTulangan||4} ${txt.rebarUnit}) against ${localizedBoss}!`
+        : `⚔️ ${battleState.selectedHero} mengerahkan benda uji beton fc=${calc.fcFinal} MPa (${mat.jumlahTulangan||4} ${txt.rebarUnit}) menghadapi ${localizedBoss}!`;
     if (logBox) logBox.textContent = battleState.logText;
 
-    let battleInterval = setInterval(() => {
+    battleIntervalHandle = setInterval(() => {
         if (!battleState.isBattling) {
-            clearInterval(battleInterval);
+            clearInterval(battleIntervalHandle);
+            battleIntervalHandle = null;
             return;
         }
 
         shootProjectile(true);
         setTimeout(() => {
+            if (!battleState.isBattling) return;
             let heroDamage = Math.round(Math.random() * 26 + 18);
-            let isCrit = Math.random() > 0.7;
+            const isCrit = Math.random() > 0.7;
             if (isCrit) heroDamage = Math.round(heroDamage * 1.5);
 
             battleState.enemyHp = Math.max(0, battleState.enemyHp - heroDamage);
             spawnFloatingDamage(heroDamage, isCrit, false);
 
-            if (enemyFighter) enemyFighter.style.transform = 'scale(1.1) translateX(-12px)';
+            if (enemyFighter && !battle3DEngine.active) enemyFighter.style.transform = 'scale(1.1) translateX(-12px)';
             setTimeout(() => { if (enemyFighter) enemyFighter.style.transform = 'scale(1) translateX(0)'; }, 150);
             updateHpUI();
 
             if (battleState.enemyHp <= 0) {
-                clearInterval(battleInterval);
+                clearInterval(battleIntervalHandle);
+                battleIntervalHandle = null;
                 handleBattleVictory();
                 return;
             }
@@ -3579,20 +4835,27 @@ function startBattle() {
             if (!battleState.isBattling) return;
             shootProjectile(false);
             setTimeout(() => {
-                let enemyDamage = Math.round(Math.random() * 22 + 12);
+                if (!battleState.isBattling) return;
+                const enemyDamage = Math.round(Math.random() * 22 + 12);
                 battleState.heroHp = Math.max(0, battleState.heroHp - enemyDamage);
                 spawnFloatingDamage(enemyDamage, false, true);
 
-                if (heroFighter) heroFighter.style.transform = 'scale(1.1) translateX(12px)';
+                if (heroFighter && !battle3DEngine.active) heroFighter.style.transform = 'scale(1.1) translateX(12px)';
                 setTimeout(() => { if (heroFighter) heroFighter.style.transform = 'scale(1) translateX(0)'; }, 150);
                 updateHpUI();
 
                 if (battleState.heroHp <= 0) {
                     battleState.isBattling = false;
                     battleState.winStreak = 0;
-                    battleState.logText = `💀 STRUCTURAL FAILURE! The loading demand of ${battleState.selectedLawan} exceeded ultimate capacity!`;
+                    if (battle3DEngine.active) battle3DEngine.triggerKO('hero');
+                    const failTxt = getBattleLocalizedTexts();
+                    const bossShort = getLocalizedBossOptionText(battleState.selectedLawan, failTxt.isEn).split('(')[0].trim();
+                    battleState.logText = failTxt.isEn
+                        ? `💀 STRUCTURAL FAILURE! Loading demand of ${bossShort} exceeded ultimate capacity!`
+                        : `💀 KEGAGALAN STRUKTURAL! Beban ${bossShort} melampaui kapasitas ultimit beton!`;
                     if (logBox) logBox.innerHTML = `<span style="color:var(--accent-crimson); font-weight:800;">${battleState.logText}</span>`;
-                    clearInterval(battleInterval);
+                    clearInterval(battleIntervalHandle);
+                    battleIntervalHandle = null;
                 }
             }, 360);
         }, 750);
@@ -3601,15 +4864,22 @@ function startBattle() {
 }
 
 function updateHpUI() {
-    let hText = document.getElementById('hero-hp-text');
-    let hBar = document.getElementById('hero-hp-bar');
-    let eText = document.getElementById('enemy-hp-text');
-    let eBar = document.getElementById('enemy-hp-bar');
+    const hText = document.getElementById('hero-hp-text');
+    const hBar = document.getElementById('hero-hp-bar');
+    const eText = document.getElementById('enemy-hp-text');
+    const eBar = document.getElementById('enemy-hp-bar');
 
     if (hText) hText.textContent = `HP: ${Math.round(battleState.heroHp)} / ${battleState.maxHeroHp}`;
     if (hBar) hBar.style.width = Math.max(0, (battleState.heroHp / battleState.maxHeroHp) * 100) + '%';
     if (eText) eText.textContent = `HP: ${Math.round(battleState.enemyHp)} / ${battleState.maxEnemyHp}`;
     if (eBar) eBar.style.width = Math.max(0, (battleState.enemyHp / battleState.maxEnemyHp) * 100) + '%';
+
+    if (battle3DEngine.active) {
+        battle3DEngine.syncHealth(
+            battleState.maxHeroHp > 0 ? battleState.heroHp / battleState.maxHeroHp : 0,
+            battleState.maxEnemyHp > 0 ? battleState.enemyHp / battleState.maxEnemyHp : 0
+        );
+    }
 }
 
 /* ==========================================================================

@@ -1949,6 +1949,101 @@ option {
 }
 
 /* ==========================================================================
+   3D WEBGL ARENA OVERLAY & FALLBACK LAYER
+   ========================================================================== */
+.battle-field.is-3d-active {
+    flex: 1 1 auto;
+    min-height: 290px;
+    max-height: 410px;
+    padding: 12px 24px;
+    align-items: flex-start;
+    border-radius: 14px;
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    background: radial-gradient(circle at center, rgba(15, 30, 62, 0.92) 0%, rgba(7, 13, 28, 0.98) 100%);
+    box-shadow: inset 0 0 40px rgba(0, 240, 255, 0.08), 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+.battle-3d-viewport {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: 14px;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+}
+
+.battle-3d-viewport.is-dragging {
+    cursor: grabbing;
+}
+
+.battle-3d-viewport canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.battle-field.is-3d-active .fighter-container {
+    pointer-events: none;
+    z-index: 5;
+}
+
+.battle-field.is-3d-active .hp-box {
+    pointer-events: auto;
+    background: rgba(11, 20, 42, 0.88);
+    backdrop-filter: blur(8px);
+}
+
+.battle-field.is-3d-active .fighter-avatar {
+    display: none;
+}
+
+.battle-field.is-3d-active .battle-vs-badge {
+    top: 16px;
+    transform: translate(-50%, 0) scale(0.76);
+    opacity: 0.9;
+}
+
+.battle-camera-hint {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 7;
+    pointer-events: none;
+    background: rgba(10, 18, 38, 0.78);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    color: var(--text-secondary);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.battle-inspect-tooltip {
+    position: absolute;
+    z-index: 8;
+    pointer-events: none;
+    background: rgba(9, 17, 36, 0.94);
+    border: 1px solid rgba(56, 189, 248, 0.5);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 11px;
+    color: var(--text-pure);
+    min-width: 155px;
+    max-width: 230px;
+    transform: translate(-50%, -110%);
+    transition: opacity 0.14s ease;
+}
+
+.battle-inspect-tooltip.hidden {
+    display: none;
+}
+
+/* ==========================================================================
    HERO MODELS (3 DISTINCT VISUAL AVATARS)
    ========================================================================== */
 .fighter-avatar {
