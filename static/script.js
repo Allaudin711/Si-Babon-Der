@@ -737,11 +737,19 @@ function toggleAudio() {
 const BATTLE_BGM_SRC = 'static/audio/structural-battle-bgm.mp3';
 const BATTLE_BGM_START_SEC = 13;
 
+const BATTLE_BGM_IDLE_VOL = 0.65;
+const BATTLE_BGM_COMBAT_VOL = 0.15;
+const BATTLE_BGM_SFX_DUCK_VOL = 0.06;
+const BATTLE_BGM_RAMP_MS = 400;
+
 let battleBgmAudio = null;
 let battleBgmActive = false;
 let battleBgmMuted = false;
 let battleBgmToken = 0;
 let battleBgmAutoplayBlocked = false;
+let battleBgmRampRaf = null;
+let battleBgmDuckRestoreTimer = null;
+let battleBgmTargetVolume = BATTLE_BGM_IDLE_VOL;
 
 /** Returns the single shared HTMLAudioElement for Structural Battle music. */
 function getBattleBgmAudio() {
@@ -749,8 +757,89 @@ function getBattleBgmAudio() {
         battleBgmAudio = new Audio(BATTLE_BGM_SRC);
         battleBgmAudio.preload = 'auto';
         battleBgmAudio.loop = true;
+        battleBgmAudio.volume = BATTLE_BGM_IDLE_VOL;
     }
     return battleBgmAudio;
+}
+
+/** Cancels any active BGM volume ramp or SFX impact duck restore timer. */
+function clearBattleBgmFadeTimers() {
+    if (battleBgmRampRaf !== null) {
+        cancelAnimationFrame(battleBgmRampRaf);
+        battleBgmRampRaf = null;
+    }
+    if (battleBgmDuckRestoreTimer !== null) {
+        clearTimeout(battleBgmDuckRestoreTimer);
+        battleBgmDuckRestoreTimer = null;
+    }
+}
+
+/** Smoothly ramps Battle BGM volume toward targetVol over durationMs without blocking UI. */
+function fadeBattleBgmVolume(targetVol, durationMs = BATTLE_BGM_RAMP_MS) {
+    const clampedTarget = Math.max(0, Math.min(1, targetVol));
+    battleBgmTargetVolume = clampedTarget;
+    if (battleBgmRampRaf !== null) {
+        cancelAnimationFrame(battleBgmRampRaf);
+        battleBgmRampRaf = null;
+    }
+
+    const audio = battleBgmAudio;
+    if (!audio) return;
+
+    const startVol = Number.isFinite(audio.volume) ? audio.volume : clampedTarget;
+    if (durationMs <= 0 || Math.abs(startVol - clampedTarget) < 0.004) {
+        try { audio.volume = clampedTarget; } catch (e) {}
+        return;
+    }
+
+    const startTs = performance.now();
+    const step = (now) => {
+        if (!battleBgmAudio || !battleBgmActive) {
+            battleBgmRampRaf = null;
+            return;
+        }
+        const elapsed = now - startTs;
+        const progress = Math.min(1, elapsed / durationMs);
+        // Smooth ease-out curve for audible fade clarity
+        const eased = 1 - Math.pow(1 - progress, 2);
+        try {
+            battleBgmAudio.volume = Math.max(0, Math.min(1, startVol + (clampedTarget - startVol) * eased));
+        } catch (e) {}
+        if (progress < 1) {
+            battleBgmRampRaf = requestAnimationFrame(step);
+        } else {
+            battleBgmRampRaf = null;
+        }
+    };
+    battleBgmRampRaf = requestAnimationFrame(step);
+}
+
+/** Ducks Battle BGM down during active combat and smoothly restores volume when combat ends. */
+function syncBattleBgmDuckState(isCombatActive) {
+    if (battleBgmDuckRestoreTimer !== null) {
+        clearTimeout(battleBgmDuckRestoreTimer);
+        battleBgmDuckRestoreTimer = null;
+    }
+    const desiredVol = isCombatActive ? BATTLE_BGM_COMBAT_VOL : BATTLE_BGM_IDLE_VOL;
+    fadeBattleBgmVolume(desiredVol, isCombatActive ? 380 : 480);
+}
+
+/** Applies brief extra ducking during heavy impact or special overload SFX, then recovers. */
+function pulseBattleBgmImpactDuck(holdMs = 380) {
+    if (!battleBgmActive || battleBgmMuted || !battleBgmAudio) return;
+    if (battleBgmDuckRestoreTimer !== null) {
+        clearTimeout(battleBgmDuckRestoreTimer);
+        battleBgmDuckRestoreTimer = null;
+    }
+    fadeBattleBgmVolume(BATTLE_BGM_SFX_DUCK_VOL, 90);
+    battleBgmDuckRestoreTimer = setTimeout(() => {
+        battleBgmDuckRestoreTimer = null;
+        if (!battleBgmActive) return;
+        const recoverVol = (typeof battleState !== 'undefined' && battleState.isBattling)
+            ? BATTLE_BGM_COMBAT_VOL
+            : BATTLE_BGM_IDLE_VOL;
+        fadeBattleBgmVolume(recoverVol, 340);
+    }, holdMs);
 }
 
 /** Silently preloads track metadata upon entering the workspace so seeking to 13s is instant. */
@@ -844,12 +933,17 @@ function startBattleMusic() {
     const audio = getBattleBgmAudio();
     audio.loop = true;
     audio.muted = battleBgmMuted;
+    const targetInitialVol = (typeof battleState !== 'undefined' && battleState.isBattling)
+        ? BATTLE_BGM_COMBAT_VOL
+        : BATTLE_BGM_IDLE_VOL;
+    battleBgmTargetVolume = targetInitialVol;
 
     if (battleBgmActive) {
         if (!battleBgmMuted && !audio.paused) {
             updateBattleBgmButtonUI();
             return;
         }
+        try { audio.volume = targetInitialVol; } catch (e) {}
         if (!battleBgmMuted && battleBgmAutoplayBlocked) {
             const retryToken = ++battleBgmToken;
             attemptPlayBattleAudio(audio, retryToken);
@@ -858,6 +952,7 @@ function startBattleMusic() {
         return;
     }
 
+    try { audio.volume = targetInitialVol; } catch (e) {}
     battleBgmActive = true;
     battleBgmAutoplayBlocked = false;
     const myToken = ++battleBgmToken;
@@ -930,15 +1025,21 @@ function startBattleMusic() {
     }
 }
 
-/** Immediately pauses Structural Battle BGM, resets position to 0, cancels pending loads, and disposes the 3D scene. */
+/** Immediately pauses Structural Battle BGM, resets position to 0, cancels pending loads/fades, detaches controller keys, and disposes the 3D scene. */
 function stopBattleMusic() {
     battleBgmActive = false;
     battleBgmAutoplayBlocked = false;
     battleBgmToken += 1;
+    clearBattleBgmFadeTimers();
+    battleBgmTargetVolume = BATTLE_BGM_IDLE_VOL;
 
     if (typeof battleIntervalHandle !== 'undefined' && battleIntervalHandle) {
         clearInterval(battleIntervalHandle);
         battleIntervalHandle = null;
+    }
+
+    if (typeof detachBattleControllerKeys === 'function') {
+        detachBattleControllerKeys();
     }
 
     if (typeof disposeBattle3D === 'function') {
@@ -955,6 +1056,7 @@ function stopBattleMusic() {
         } catch (e) {}
         try {
             battleBgmAudio.currentTime = 0;
+            battleBgmAudio.volume = BATTLE_BGM_IDLE_VOL;
         } catch (e) {}
     }
 }
@@ -994,6 +1096,7 @@ function toggleBattleMusic() {
             battleBgmActive = false;
             startBattleMusic();
         }
+        syncBattleBgmDuckState(typeof battleState !== 'undefined' && !!battleState.isBattling);
     }
     updateBattleBgmButtonUI();
     showToast(
@@ -3050,6 +3153,34 @@ let battleRenderMode = '3d'; // '3d' | '2d'
 let battleWebGLUnavailable = false;
 let battleIntervalHandle = null;
 
+const battleControllerState = {
+    keys: { w: false, a: false, s: false, d: false, arrowUp: false, arrowDown: false },
+    isShielding: false,
+    shieldGraceUntil: 0,
+    shieldReleaseTimer: null,
+    lastAttackAt: 0,
+    listenersAttached: false,
+    heroX: -2.95,
+    heroZ: 0,
+    enemyX: 2.95,
+    enemyZ: 0
+};
+
+function resetBattleControllerMotion() {
+    battleControllerState.keys = { w: false, a: false, s: false, d: false, arrowUp: false, arrowDown: false };
+    battleControllerState.isShielding = false;
+    battleControllerState.shieldGraceUntil = 0;
+    if (battleControllerState.shieldReleaseTimer) {
+        clearTimeout(battleControllerState.shieldReleaseTimer);
+        battleControllerState.shieldReleaseTimer = null;
+    }
+    battleControllerState.lastAttackAt = 0;
+    battleControllerState.heroX = -2.95;
+    battleControllerState.heroZ = 0;
+    battleControllerState.enemyX = 2.95;
+    battleControllerState.enemyZ = 0;
+}
+
 /** Returns 100% single-language localized UI dictionary for Structural Battle. */
 function getBattleLocalizedTexts() {
     const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
@@ -3059,6 +3190,7 @@ function getBattleLocalizedTexts() {
         arenaBrandAccent: 'ARENA',
         leagueTag: isEn ? 'NATIONAL CONCRETE LAB TOURNAMENT' : 'TURNAMEN NASIONAL LAB BETON',
         exhibitionStage: isEn ? 'OPEN EXHIBITION MATCH' : 'PERTANDINGAN EKSIBISI BEBAS',
+        controllerStage: isEn ? 'CONTROLLER MODE (MANUAL PILOT)' : 'MODE KONTROLER (KONTROL MANUAL)',
         stages: [
             { name: isEn ? 'STAGE 1: NON-DESTRUCTIVE QUALIFIER' : 'BABAK 1: KUALIFIKASI NON-DESTRUKTIF', short: isEn ? '1. Non-Destructive Preliminary' : '1. Penyisihan Non-Destruktif' },
             { name: isEn ? 'STAGE 2: FLEXURAL SEMIFINAL' : 'BABAK 2: SEMIFINAL KUAT LENTUR', short: isEn ? '2. Flexural Strength Semifinal' : '2. Semifinal Kuat Lentur' },
@@ -3073,15 +3205,25 @@ function getBattleLocalizedTexts() {
         viewTitle: isEn ? 'Switch between 3D WebGL Arena and 2D Classic View' : 'Ganti antara Arena WebGL 3D dan Tampilan Klasik 2D',
         webglFallbackMsg: isEn ? 'WebGL unavailable; switched to 2D Arena view' : 'WebGL tidak tersedia; beralih ke tampilan Arena 2D',
         cameraHint: isEn ? 'Drag to orbit camera • Scroll to zoom • Hover fighter to inspect' : 'Seret untuk memutar kamera • Gulir untuk perbesar • Arahkan kursor ke petarung',
+        ctrlMove: isEn ? 'Move' : 'Gerak',
+        ctrlAttack: isEn ? 'Attack' : 'Serang',
+        ctrlShield: isEn ? 'Shield' : 'Perisai',
+        ctrlShieldOn: isEn ? 'SHIELD ACTIVE' : 'PERISAI AKTIF',
+        ctrlReady: isEn ? 'PILOT READY' : 'PILOT SIAP',
+        blockedTag: isEn ? 'BLOCKED' : 'TERTAHAN',
         specialBtn: isEn ? 'HYDRAULIC OVERLOAD (SPECIAL)' : 'OVERLOAD HIDROLIK (SPESIAL)',
         idleLogDefault: isEn
             ? 'Select Hero, Concrete Specimen, and Boss Machine, then press Start Tournament Match!'
             : 'Pilih Hero, Benda Uji Beton, dan Mesin Lawan, lalu tekan Mulai Pertandingan Turnamen!',
+        controllerIdleDefault: isEn
+            ? 'Controller Mode ready (3x HP): Press Start Match, then use WASD to move, ArrowUp to attack, ArrowDown to shield!'
+            : 'Mode Kontroler siap (HP 3x): Tekan Mulai Pertandingan, lalu gunakan WASD untuk bergerak, Panah Atas menyerang, Panah Bawah bertahan!',
         panelTitle: isEn ? 'Structural Battle & Tournament' : 'Pertempuran & Turnamen Struktural',
         tierHint: isEn ? 'Tier: Premier League' : 'Kelas: Liga Utama',
         matchModeLabel: isEn ? 'Select Match Mode' : 'Pilih Mode Pertandingan',
         modeTournament: isEn ? 'Championship Tournament (3 Stages)' : 'Turnamen Kejuaraan (3 Babak)',
         modeExhibition: isEn ? 'Free Exhibition Match' : 'Pertandingan Eksibisi Bebas',
+        modeController: isEn ? 'Controller Mode (Manual Pilot)' : 'Mode Kontroler (Kontrol Manual)',
         progTitle: isEn ? 'NATIONAL TOURNAMENT PROGRESSION:' : 'PROGRESI TURNAMEN NASIONAL:',
         cleared: isEn ? 'Cleared' : 'Selesai',
         inProgress: isEn ? 'In Progress' : 'Berlangsung',
@@ -3606,12 +3748,53 @@ const battle3DEngine = {
             this._buildArenaEnvironment(scene, disposables);
 
             const heroRig = buildHero3DFighter(battleState.selectedHero, disposables);
-            heroRig.root.position.set(-2.95, 0, 0);
+            const startHeroX = battleState.competitionMode === 'controller' ? battleControllerState.heroX : -2.95;
+            const startHeroZ = battleState.competitionMode === 'controller' ? battleControllerState.heroZ : 0;
+            heroRig.root.position.set(startHeroX, 0, startHeroZ);
             heroRig.root.rotation.y = Math.PI / 2;
+
+            // Procedural 3D Shield Aura for Controller Mode guard
+            const shieldGroup = new THREE.Group();
+            shieldGroup.name = 'hero_shield_aura';
+            shieldGroup.visible = !!battleControllerState.isShielding;
+            const shieldDomeMat = disposables.trackMat(new THREE.MeshBasicMaterial({
+                color: 0x00f0ff,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.42
+            }));
+            const shieldShellMat = disposables.trackMat(new THREE.MeshBasicMaterial({
+                color: 0x38bdf8,
+                transparent: true,
+                opacity: 0.16,
+                side: THREE.DoubleSide
+            }));
+            const shieldRingMat = disposables.trackMat(new THREE.MeshBasicMaterial({
+                color: 0xfbbf24,
+                transparent: true,
+                opacity: 0.85
+            }));
+            const domeMesh = new THREE.Mesh(disposables.trackGeo(new THREE.IcosahedronGeometry(1.55, 1)), shieldDomeMat);
+            domeMesh.position.y = 1.45;
+            shieldGroup.add(domeMesh);
+            const innerShell = new THREE.Mesh(disposables.trackGeo(new THREE.SphereGeometry(1.48, 20, 14)), shieldShellMat);
+            innerShell.position.y = 1.45;
+            shieldGroup.add(innerShell);
+            const beltRing = new THREE.Mesh(disposables.trackGeo(new THREE.TorusGeometry(1.58, 0.045, 8, 36)), shieldRingMat);
+            beltRing.rotation.x = Math.PI / 2;
+            beltRing.position.y = 1.45;
+            shieldGroup.add(beltRing);
+            heroRig.shieldAura = shieldGroup;
+            heroRig.shieldDome = domeMesh;
+            heroRig.shieldRing = beltRing;
+            heroRig.root.add(shieldGroup);
+
             scene.add(heroRig.root);
 
             const enemyRig = buildEnemy3DFighter(battleState.selectedLawan, disposables);
-            enemyRig.root.position.set(2.95, 0, 0);
+            const startEnemyX = battleState.competitionMode === 'controller' ? battleControllerState.enemyX : 2.95;
+            const startEnemyZ = battleState.competitionMode === 'controller' ? battleControllerState.enemyZ : 0;
+            enemyRig.root.position.set(startEnemyX, 0, startEnemyZ);
             enemyRig.root.rotation.y = -Math.PI / 2;
             scene.add(enemyRig.root);
 
@@ -3675,7 +3858,7 @@ const battle3DEngine = {
         const keyLight = new THREE.DirectionalLight(0xe0f2fe, 1.35);
         keyLight.position.set(2, 9, 6);
         keyLight.castShadow = true;
-        keyLight.shadow.mapSize.set(1024, 1024);
+        keyLight.shadow.mapSize.set(512, 512);
         scene.add(keyLight);
 
         const heroRimLight = new THREE.PointLight(battleState.selectedHero === 'The SalBaut' ? 0xf59e0b : 0x00f0ff, 1.6, 12);
@@ -3852,6 +4035,14 @@ const battle3DEngine = {
         this.fighterStates.enemy.hpRatio = Math.max(0, Math.min(1, enemyRatio));
     },
 
+    _getFighterAnchor(side) {
+        const isCtrl = battleState.competitionMode === 'controller';
+        if (side === 'hero') {
+            return { x: isCtrl ? battleControllerState.heroX : -2.95, z: isCtrl ? battleControllerState.heroZ : 0 };
+        }
+        return { x: isCtrl ? battleControllerState.enemyX : 2.95, z: isCtrl ? battleControllerState.enemyZ : 0 };
+    },
+
     triggerAttack(side) {
         if (!this.active || !this.scene || !this.disposables) return;
         const st = this.fighterStates[side];
@@ -3859,14 +4050,39 @@ const battle3DEngine = {
         st.lunge = 1.0;
 
         const isHero = side === 'hero';
+        const from = this._getFighterAnchor(isHero ? 'hero' : 'enemy');
+        const to = this._getFighterAnchor(isHero ? 'enemy' : 'hero');
+        const dx = to.x - from.x;
+        const dz = to.z - from.z;
+        const len = Math.hypot(dx, dz) || 1;
+        const ux = dx / len;
+        const uz = dz / len;
+
         const color = isHero ? (battleState.selectedHero === 'The SalBaut' ? 0xfbbf24 : 0x00f0ff) : 0x22c55e;
         const mat = createSteelMaterial(this.disposables, color, 0.1, 0.1, color, 1.8);
         const geo = this.disposables.trackGeo(new THREE.SphereGeometry(0.16, 10, 10));
         const bolt = new THREE.Mesh(geo, mat);
-        bolt.position.set(isHero ? -2.0 : 2.0, 1.82, 0.05);
+        bolt.position.set(from.x + ux * 0.75, 1.82, from.z + uz * 0.75);
         this.scene.add(bolt);
-        this.projectiles.push({ mesh: bolt, fromX: bolt.position.x, toX: isHero ? 2.45 : -2.45, progress: 0, speed: 3.1 });
+        this.projectiles.push({
+            mesh: bolt,
+            fromX: bolt.position.x,
+            fromZ: bolt.position.z,
+            toX: to.x - ux * 0.35,
+            toZ: to.z - uz * 0.35,
+            progress: 0,
+            speed: isHero && battleState.competitionMode === 'controller' ? 3.8 : 3.1
+        });
         this._publishDebug(true, `attack:${side}`);
+    },
+
+    triggerShieldBlock() {
+        if (!this.active || !this.scene) return;
+        const pos = this._getFighterAnchor('hero');
+        this.cameraState.shakeTime = 0.14;
+        this.cameraState.shakeMagnitude = 0.08;
+        this._spawnSparks(pos.x, 1.65, pos.z, 14, 0x00f0ff);
+        this._publishDebug(true, 'shield:block');
     },
 
     triggerHit(side, isCritical = false) {
@@ -3878,8 +4094,8 @@ const battle3DEngine = {
         this.cameraState.shakeTime = isCritical ? 0.36 : 0.18;
         this.cameraState.shakeMagnitude = isCritical ? 0.22 : 0.1;
 
-        const originX = side === 'hero' ? -2.65 : 2.65;
-        this._spawnSparks(originX, 1.75, 0, isCritical ? 18 : 10, isCritical ? 0xfbbf24 : (side === 'hero' ? 0xef4444 : 0x4ade80));
+        const pos = this._getFighterAnchor(side);
+        this._spawnSparks(pos.x, 1.75, pos.z, isCritical ? 18 : 10, isCritical ? 0xfbbf24 : (side === 'hero' ? 0xef4444 : 0x4ade80));
         this._publishDebug(true, `hit:${side}:${isCritical ? 'crit' : 'norm'}`);
     },
 
@@ -3889,26 +4105,34 @@ const battle3DEngine = {
         this.cameraState.shakeTime = 0.55;
         this.cameraState.shakeMagnitude = 0.32;
 
-        // Dual expanding floor shockwave rings
+        const hPos = this._getFighterAnchor('hero');
+        const ePos = this._getFighterAnchor('enemy');
+        const midX = (hPos.x + ePos.x) * 0.5;
+        const midZ = (hPos.z + ePos.z) * 0.5;
+        const dist = Math.max(1.2, Math.hypot(ePos.x - hPos.x, ePos.z - hPos.z));
+        const yawAngle = Math.atan2(ePos.z - hPos.z, ePos.x - hPos.x);
+
+        // Dual expanding floor shockwave rings at Enemy position
         [0xfbbf24, 0x00f0ff].forEach((col, i) => {
             const mat = this.disposables.trackMat(new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
             const ring = new THREE.Mesh(this.disposables.trackGeo(new THREE.RingGeometry(0.35, 0.56, 36)), mat);
             ring.rotation.x = -Math.PI / 2;
-            ring.position.set(2.4, 0.06 + i * 0.05, 0);
+            ring.position.set(ePos.x, 0.06 + i * 0.05, ePos.z);
             this.scene.add(ring);
             this.shockwaves.push({ mesh: ring, age: -i * 0.08, maxAge: 0.72 });
         });
 
-        // High-energy hydraulic overload beam
+        // High-energy hydraulic overload beam aimed Hero -> Enemy
         const beamMat = this.disposables.trackMat(new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.92 }));
-        const beam = new THREE.Mesh(this.disposables.trackGeo(new THREE.CylinderGeometry(0.18, 0.28, 5.4, 12)), beamMat);
+        const beam = new THREE.Mesh(this.disposables.trackGeo(new THREE.CylinderGeometry(0.18, 0.28, dist, 12)), beamMat);
         beam.rotation.z = Math.PI / 2;
-        beam.position.set(0, 1.85, 0);
+        beam.rotation.y = -yawAngle;
+        beam.position.set(midX, 1.85, midZ);
         this.scene.add(beam);
         this.beams.push({ mesh: beam, age: 0, maxAge: 0.45 });
 
-        this._spawnSparks(2.65, 1.85, 0, 26, 0xfbbf24);
-        this._spawnSparks(2.65, 1.65, 0.2, 14, 0x00f0ff);
+        this._spawnSparks(ePos.x, 1.85, ePos.z, 26, 0xfbbf24);
+        this._spawnSparks(ePos.x, 1.65, ePos.z, 14, 0x00f0ff);
         this._publishDebug(true, 'special:hydraulic_overload');
     },
 
@@ -3920,7 +4144,8 @@ const battle3DEngine = {
         st.hpRatio = 0;
         this.cameraState.shakeTime = 0.45;
         this.cameraState.shakeMagnitude = 0.24;
-        this._spawnSparks(side === 'hero' ? -2.8 : 2.8, 1.35, 0, 24, 0xef4444);
+        const pos = this._getFighterAnchor(side);
+        this._spawnSparks(pos.x, 1.35, pos.z, 24, 0xef4444);
         this._publishDebug(true, `ko:${side}`);
     },
 
@@ -3963,17 +4188,90 @@ const battle3DEngine = {
         this.camera.lookAt(0, 1.5, 0);
     },
 
+    _updateControllerPhysics(dt) {
+        if (battleState.competitionMode !== 'controller' || !battleState.isBattling) return;
+        const heroSt = this.fighterStates.hero;
+        const enemySt = this.fighterStates.enemy;
+        if (!heroSt || heroSt.knockedOut) return;
+
+        // WASD screen-space arena movement (X = left/right, Z = depth away/toward camera)
+        const k = battleControllerState.keys;
+        let moveX = (k.d ? 1 : 0) - (k.a ? 1 : 0);
+        let moveZ = (k.s ? 1 : 0) - (k.w ? 1 : 0);
+        let moving = false;
+        if (moveX !== 0 || moveZ !== 0) {
+            const len = Math.hypot(moveX, moveZ) || 1;
+            moveX /= len;
+            moveZ /= len;
+            const speed = battleControllerState.isShielding ? 2.05 : 3.9;
+            battleControllerState.heroX += moveX * speed * dt;
+            battleControllerState.heroZ += moveZ * speed * dt;
+            moving = true;
+        }
+
+        // Clamp hero inside circular arena deck (radius <= 4.15)
+        const heroRadius = Math.hypot(battleControllerState.heroX, battleControllerState.heroZ);
+        if (heroRadius > 4.15) {
+            const scale = 4.15 / heroRadius;
+            battleControllerState.heroX *= scale;
+            battleControllerState.heroZ *= scale;
+        }
+
+        // Boss tracks hero smoothly at balanced spacing during Controller Mode
+        if (enemySt && !enemySt.knockedOut) {
+            const dx = battleControllerState.heroX - battleControllerState.enemyX;
+            const dz = battleControllerState.heroZ - battleControllerState.enemyZ;
+            const dist = Math.hypot(dx, dz) || 1;
+            if (dist > 3.15) {
+                battleControllerState.enemyX += (dx / dist) * 0.95 * dt;
+                battleControllerState.enemyZ += (dz / dist) * 0.95 * dt;
+            } else if (dist < 1.85) {
+                battleControllerState.enemyX -= (dx / dist) * 1.15 * dt;
+                battleControllerState.enemyZ -= (dz / dist) * 1.15 * dt;
+            }
+            const enemyRad = Math.hypot(battleControllerState.enemyX, battleControllerState.enemyZ);
+            if (enemyRad > 4.0) {
+                battleControllerState.enemyX *= 4.0 / enemyRad;
+                battleControllerState.enemyZ *= 4.0 / enemyRad;
+            }
+        }
+
+        // Maintain minimum collision separation between fighters
+        const sepX = battleControllerState.heroX - battleControllerState.enemyX;
+        const sepZ = battleControllerState.heroZ - battleControllerState.enemyZ;
+        const sepDist = Math.hypot(sepX, sepZ);
+        if (sepDist > 0.0001 && sepDist < 1.35) {
+            const push = 1.35 - sepDist;
+            battleControllerState.heroX += (sepX / sepDist) * push;
+            battleControllerState.heroZ += (sepZ / sepDist) * push;
+        }
+
+        heroSt.moveSpeed = moving ? 1 : 0;
+        heroSt.moveDirX = moveX;
+        heroSt.moveDirZ = moveZ;
+    },
+
     _animateFighterRig(rig, st, timeSec, dt) {
         if (!rig || !st) return;
-        const dir = rig.side === 'hero' ? 1 : -1;
-        const phase = rig.side === 'hero' ? 0 : Math.PI * 0.7;
-        const baseX = rig.side === 'hero' ? -2.95 : 2.95;
+        const isHero = rig.side === 'hero';
+        const phase = isHero ? 0 : Math.PI * 0.7;
+        const selfPos = this._getFighterAnchor(rig.side);
+        const oppPos = this._getFighterAnchor(isHero ? 'enemy' : 'hero');
+        const toOppX = oppPos.x - selfPos.x;
+        const toOppZ = oppPos.z - selfPos.z;
+        const distOpp = Math.hypot(toOppX, toOppZ) || 1;
+        const ux = toOppX / distOpp;
+        const uz = toOppZ / distOpp;
+        const faceYaw = Math.atan2(toOppX, toOppZ);
 
         if (st.knockedOut) {
             st.koProgress = Math.min(1, st.koProgress + dt * 2.4);
             const ease = 1 - Math.pow(1 - st.koProgress, 3);
-            rig.root.position.set(baseX - dir * 0.55 * ease, 0.25 * ease, 0);
-            rig.root.rotation.z = dir * 1.38 * ease;
+            if (rig.shieldAura) rig.shieldAura.visible = false;
+            rig.root.position.set(selfPos.x - ux * 0.55 * ease, 0.25 * ease, selfPos.z - uz * 0.55 * ease);
+            rig.root.rotation.y = faceYaw;
+            rig.root.rotation.x = -1.35 * ease;
+            rig.root.rotation.z = 0;
             rig.emissiveMats.forEach(({ mat }) => {
                 mat.emissiveIntensity = 0.08;
             });
@@ -3984,22 +4282,53 @@ const battle3DEngine = {
         st.lunge = Math.max(0, st.lunge - dt * 4.2);
         st.hitTime = Math.max(0, st.hitTime - dt);
 
-        const lungeOffset = dir * Math.sin(Math.min(1, st.lunge) * Math.PI) * 0.85;
-        const recoilOffset = st.hitTime > 0 ? -dir * (0.28 + (st.hitCritical ? 0.16 : 0)) * (st.hitTime / 0.45) : 0;
+        const lungeAmt = Math.sin(Math.min(1, st.lunge) * Math.PI) * 0.85;
+        const recoilAmt = st.hitTime > 0 ? -(0.28 + (st.hitCritical ? 0.16 : 0)) * (st.hitTime / 0.45) : 0;
         const jitterX = st.hitTime > 0 ? Math.sin(timeSec * 55) * 0.08 : 0;
+        const netShift = lungeAmt + recoilAmt;
 
-        rig.root.position.set(baseX + lungeOffset + recoilOffset + jitterX, Math.sin(timeSec * 2.4 + phase) * 0.04, 0);
-        rig.root.rotation.z = st.hitTime > 0 ? dir * 0.14 : -dir * st.lunge * 0.12;
+        rig.root.position.set(
+            selfPos.x + ux * netShift + jitterX,
+            Math.sin(timeSec * 2.4 + phase) * 0.04 + (st.moveSpeed ? Math.abs(Math.sin(timeSec * 12)) * 0.06 : 0),
+            selfPos.z + uz * netShift
+        );
+
+        // Smooth facing toward opponent (or movement vector while dashing) with lean tilt
+        let desiredYaw = faceYaw;
+        if (isHero && st.moveSpeed && (st.moveDirX || st.moveDirZ) && st.lunge <= 0.05) {
+            desiredYaw = Math.atan2(st.moveDirX, st.moveDirZ);
+        }
+        let yawDiff = desiredYaw - rig.root.rotation.y;
+        while (yawDiff > Math.PI) yawDiff -= Math.PI * 2;
+        while (yawDiff < -Math.PI) yawDiff += Math.PI * 2;
+        rig.root.rotation.y += yawDiff * Math.min(1, dt * 12);
+
+        const shieldBrace = isHero && battleControllerState.isShielding;
+        const tiltLean = st.moveSpeed ? 0.14 : (st.lunge * 0.16);
+        rig.root.rotation.x = st.hitTime > 0 ? -0.16 : tiltLean;
+        rig.root.rotation.z = st.hitTime > 0 ? Math.sin(timeSec * 40) * 0.08 : 0;
 
         // Articulated torso, head, arms, legs
         const stoop = st.hpRatio < 0.35 ? 0.14 : 0;
+        const walkSwing = st.moveSpeed ? Math.sin(timeSec * 12) * 0.55 : Math.sin(timeSec * 2.4 + phase) * 0.06;
         rig.torso.rotation.x = stoop + Math.sin(timeSec * 2.4 + phase) * 0.035;
         rig.head.rotation.y = Math.sin(timeSec * 1.3 + phase) * 0.12;
-        rig.leftArm.rotation.x = Math.sin(timeSec * 2.6 + phase) * 0.14 - st.lunge * 0.65;
-        rig.rightArm.rotation.x = -Math.sin(timeSec * 2.6 + phase) * 0.14 - st.lunge * 0.95;
-        rig.leftLeg.rotation.x = Math.sin(timeSec * 2.4 + phase) * 0.06;
-        rig.rightLeg.rotation.x = -Math.sin(timeSec * 2.4 + phase) * 0.06;
+        rig.leftArm.rotation.x = shieldBrace ? -0.95 : (Math.sin(timeSec * 2.6 + phase) * 0.14 - st.lunge * 0.65 - walkSwing * 0.45);
+        rig.rightArm.rotation.x = shieldBrace ? -0.65 : (-Math.sin(timeSec * 2.6 + phase) * 0.14 - st.lunge * 0.95 + walkSwing * 0.45);
+        rig.leftLeg.rotation.x = walkSwing;
+        rig.rightLeg.rotation.x = -walkSwing;
         if (rig.core) rig.core.rotation.y += dt * (1.8 + (1 - st.hpRatio) * 3.0);
+
+        // Animate 3D Shield Aura around Hero when Shielding
+        if (isHero && rig.shieldAura) {
+            rig.shieldAura.visible = shieldBrace;
+            if (shieldBrace) {
+                const pulse = 1 + Math.sin(timeSec * 10) * 0.035;
+                rig.shieldAura.scale.set(pulse, pulse, pulse);
+                if (rig.shieldDome) rig.shieldDome.rotation.y += dt * 1.8;
+                if (rig.shieldRing) rig.shieldRing.rotation.z -= dt * 2.6;
+            }
+        }
 
         // Reflect HP status & hit flash on emissive rims
         const hoverBoost = this.hoveredSide === rig.side ? 0.45 : 0;
@@ -4009,6 +4338,9 @@ const battle3DEngine = {
             if (flashOn) {
                 entry.mat.emissive.setHex(0xef4444);
                 entry.mat.emissiveIntensity = 2.0;
+            } else if (shieldBrace) {
+                entry.mat.emissive.setHex(0x00f0ff);
+                entry.mat.emissiveIntensity = entry.baseIntensity * 1.35 + hoverBoost;
             } else if (lowHpAlert) {
                 entry.mat.emissive.setHex(Math.sin(timeSec * 12) > 0 ? 0xf97316 : entry.baseColor);
                 entry.mat.emissiveIntensity = entry.baseIntensity * 1.25 + hoverBoost;
@@ -4025,6 +4357,9 @@ const battle3DEngine = {
         this.lastTime = now;
         const timeSec = now / 1000;
 
+        // Update manual WASD + Boss pursuit in Controller Mode
+        this._updateControllerPhysics(dt);
+
         // Smooth camera interpolation + decay shake
         const c = this.cameraState;
         c.yaw += (c.targetYaw - c.yaw) * Math.min(1, dt * 10);
@@ -4038,13 +4373,14 @@ const battle3DEngine = {
         this._animateFighterRig(this.heroRig, this.fighterStates.hero, timeSec, dt);
         this._animateFighterRig(this.enemyRig, this.fighterStates.enemy, timeSec, dt);
 
-        // Update 3D projectile bolts
+        // Update 3D projectile bolts in XZ space
         for (let i = this.projectiles.length - 1; i >= 0; i--) {
             const p = this.projectiles[i];
             p.progress += dt * p.speed;
             const t = Math.min(1, p.progress);
             p.mesh.position.x = p.fromX + (p.toX - p.fromX) * t;
             p.mesh.position.y = 1.82 + Math.sin(t * Math.PI) * 0.35;
+            p.mesh.position.z = (p.fromZ || 0) + ((p.toZ || 0) - (p.fromZ || 0)) * t;
             if (t >= 1) {
                 this.scene.remove(p.mesh);
                 this.projectiles.splice(i, 1);
@@ -4109,6 +4445,10 @@ const battle3DEngine = {
             enemy: battleState.selectedLawan,
             heroParts: this.heroRig ? this.heroRig.root.children.length : 0,
             enemyParts: this.enemyRig ? this.enemyRig.root.children.length : 0,
+            heroPos: { x: battleControllerState.heroX, z: battleControllerState.heroZ },
+            enemyPos: { x: battleControllerState.enemyX, z: battleControllerState.enemyZ },
+            shieldActive: !!battleControllerState.isShielding,
+            shieldVisible: !!(this.heroRig && this.heroRig.shieldAura && this.heroRig.shieldAura.visible),
             disposedTotalCount: this.disposedTotalCount,
             cameraClamps: {
                 yaw: this.cameraState.targetYaw,
@@ -4158,6 +4498,175 @@ const battle3DEngine = {
 
 function disposeBattle3D() {
     battle3DEngine.dispose();
+}
+
+function isBattleControllerMatchActive() {
+    return battleState.competitionMode === 'controller'
+        && battleState.isBattling
+        && activeModule === 'concrete'
+        && currentActiveTab === 'pertempuran';
+}
+
+function updateControllerShieldHudUI() {
+    const pill = document.getElementById('ctrl-shield-status');
+    const heroBox = document.getElementById('hero-fighter');
+    const txt = getBattleLocalizedTexts();
+    if (pill) {
+        pill.classList.toggle('shield-on', !!battleControllerState.isShielding);
+        pill.textContent = battleControllerState.isShielding ? txt.ctrlShieldOn : txt.ctrlReady;
+    }
+    if (heroBox) {
+        heroBox.classList.toggle('is-shielding', !!battleControllerState.isShielding);
+    }
+}
+
+function setControllerShieldState(active) {
+    battleControllerState.isShielding = !!active;
+    if (active && battleControllerState.shieldReleaseTimer) {
+        clearTimeout(battleControllerState.shieldReleaseTimer);
+        battleControllerState.shieldReleaseTimer = null;
+    }
+    if (battle3DEngine.active && battle3DEngine.heroRig && battle3DEngine.heroRig.shieldAura) {
+        battle3DEngine.heroRig.shieldAura.visible = !!active;
+    }
+    updateControllerShieldHudUI();
+    if (battle3DEngine.active) {
+        battle3DEngine._publishDebug(true, active ? 'shield:on' : 'shield:off');
+    }
+}
+
+function spawnControllerStatusTag(text, colorHex, isHeroTarget) {
+    const field = document.getElementById('battle-field-container');
+    if (!field) return;
+    const tagEl = document.createElement('div');
+    tagEl.className = 'floating-damage';
+    tagEl.style.color = colorHex;
+    tagEl.style.fontSize = '12px';
+    tagEl.style.textShadow = '0 0 10px rgba(0, 240, 255, 0.75)';
+    tagEl.textContent = text;
+    if (isHeroTarget) {
+        tagEl.style.left = '90px';
+        tagEl.style.bottom = '166px';
+    } else {
+        tagEl.style.right = '90px';
+        tagEl.style.bottom = '166px';
+    }
+    field.appendChild(tagEl);
+    setTimeout(() => tagEl.remove(), 750);
+}
+
+function executeControllerPrimaryAttack() {
+    if (!isBattleControllerMatchActive()) return;
+    const now = performance.now();
+    if (now - battleControllerState.lastAttackAt < 450) return;
+    battleControllerState.lastAttackAt = now;
+
+    shootProjectile(true);
+    const mat = storedConcreteList[battleState.selectedMaterialIndex];
+    const calc = mat ? calculateAdvancedStrength(mat) : { fcFinal: 25 };
+    const fcVal = parseFloat(calc.fcFinal) || 25;
+
+    setTimeout(() => {
+        if (!isBattleControllerMatchActive()) return;
+        const dist = Math.hypot(
+            battleControllerState.enemyX - battleControllerState.heroX,
+            battleControllerState.enemyZ - battleControllerState.heroZ
+        );
+        const proximityBoost = dist <= 3.3 ? 1.25 : 1.0;
+        const isCrit = Math.random() > 0.74;
+        let dmg = Math.round(((fcVal * 0.48) + 14 + Math.random() * 14) * proximityBoost);
+        if (isCrit) dmg = Math.round(dmg * 1.45);
+
+        battleState.enemyHp = Math.max(0, battleState.enemyHp - dmg);
+        spawnFloatingDamage(dmg, isCrit, false);
+        pulseBattleBgmImpactDuck(isCrit ? 320 : 200);
+
+        const enemyFighter = document.getElementById('enemy-fighter');
+        if (enemyFighter && !battle3DEngine.active) enemyFighter.style.transform = 'scale(1.1) translateX(-12px)';
+        setTimeout(() => { if (enemyFighter) enemyFighter.style.transform = 'scale(1) translateX(0)'; }, 150);
+        updateHpUI();
+
+        if (battleState.enemyHp <= 0) {
+            handleBattleVictory();
+        }
+    }, 240);
+}
+
+function handleBattleControllerKeyDown(e) {
+    const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) {
+        return;
+    }
+    if (!isBattleControllerMatchActive()) return;
+
+    const keyLower = (e.key || '').toLowerCase();
+    if (e.key === 'ArrowUp' || e.code === 'ArrowUp') {
+        e.preventDefault();
+        battleControllerState.keys.arrowUp = true;
+        if (!e.repeat) executeControllerPrimaryAttack();
+        return;
+    }
+    if (e.key === 'ArrowDown' || e.code === 'ArrowDown') {
+        e.preventDefault();
+        battleControllerState.keys.arrowDown = true;
+        battleControllerState.shieldGraceUntil = performance.now() + 280;
+        setControllerShieldState(true);
+        return;
+    }
+    if (keyLower === 'w' || e.code === 'KeyW') { battleControllerState.keys.w = true; return; }
+    if (keyLower === 'a' || e.code === 'KeyA') { battleControllerState.keys.a = true; return; }
+    if (keyLower === 's' || e.code === 'KeyS') { battleControllerState.keys.s = true; return; }
+    if (keyLower === 'd' || e.code === 'KeyD') { battleControllerState.keys.d = true; return; }
+}
+
+function handleBattleControllerKeyUp(e) {
+    const keyLower = (e.key || '').toLowerCase();
+    if (e.key === 'ArrowUp' || e.code === 'ArrowUp') {
+        battleControllerState.keys.arrowUp = false;
+        return;
+    }
+    if (e.key === 'ArrowDown' || e.code === 'ArrowDown') {
+        battleControllerState.keys.arrowDown = false;
+        const remain = Math.max(0, battleControllerState.shieldGraceUntil - performance.now());
+        if (remain > 15) {
+            if (battleControllerState.shieldReleaseTimer) clearTimeout(battleControllerState.shieldReleaseTimer);
+            battleControllerState.shieldReleaseTimer = setTimeout(() => {
+                battleControllerState.shieldReleaseTimer = null;
+                if (!battleControllerState.keys.arrowDown) setControllerShieldState(false);
+            }, remain);
+        } else {
+            setControllerShieldState(false);
+        }
+        return;
+    }
+    if (keyLower === 'w' || e.code === 'KeyW') { battleControllerState.keys.w = false; return; }
+    if (keyLower === 'a' || e.code === 'KeyA') { battleControllerState.keys.a = false; return; }
+    if (keyLower === 's' || e.code === 'KeyS') { battleControllerState.keys.s = false; return; }
+    if (keyLower === 'd' || e.code === 'KeyD') { battleControllerState.keys.d = false; return; }
+}
+
+function handleBattleControllerBlur() {
+    battleControllerState.keys = { w: false, a: false, s: false, d: false, arrowUp: false, arrowDown: false };
+    setControllerShieldState(false);
+}
+
+function attachBattleControllerKeys() {
+    if (battleControllerState.listenersAttached) return;
+    window.addEventListener('keydown', handleBattleControllerKeyDown);
+    window.addEventListener('keyup', handleBattleControllerKeyUp);
+    window.addEventListener('blur', handleBattleControllerBlur);
+    battleControllerState.listenersAttached = true;
+}
+
+function detachBattleControllerKeys() {
+    if (battleControllerState.listenersAttached) {
+        window.removeEventListener('keydown', handleBattleControllerKeyDown);
+        window.removeEventListener('keyup', handleBattleControllerKeyUp);
+        window.removeEventListener('blur', handleBattleControllerBlur);
+        battleControllerState.listenersAttached = false;
+    }
+    resetBattleControllerMotion();
+    updateControllerShieldHudUI();
 }
 
 function toggleBattleRenderMode() {
@@ -4358,8 +4867,18 @@ function renderPertempuran() {
         : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>';
 
     const displayEnemyTitle = getLocalizedBossOptionText(battleState.selectedLawan, txt.isEn).split('(')[0].trim();
-    const isDefaultPrompt = !battleState.logText || battleState.logText.includes('Select Hero') || battleState.logText.includes('Pilih Hero');
-    const renderedLogText = isDefaultPrompt ? txt.idleLogDefault : battleState.logText;
+    const isControllerMode = battleState.competitionMode === 'controller';
+    const isDefaultPrompt = !battleState.logText
+        || battleState.logText.includes('Select Hero')
+        || battleState.logText.includes('Pilih Hero')
+        || battleState.logText.includes('Controller Mode ready')
+        || battleState.logText.includes('Mode Kontroler siap');
+    const renderedLogText = isDefaultPrompt
+        ? (isControllerMode ? txt.controllerIdleDefault : txt.idleLogDefault)
+        : battleState.logText;
+    const activeStagePillText = battleState.competitionMode === 'tournament'
+        ? stageLocalized.name
+        : (isControllerMode ? txt.controllerStage : txt.exhibitionStage);
 
     canvasView.innerHTML = `
         <div class="battle-arena">
@@ -4370,7 +4889,7 @@ function renderPertempuran() {
                     <div>
                         <div class="tourney-league-tag"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg> ${txt.leagueTag}</div>
                         <h2 class="tourney-headline">SI BABON DER! <span>${txt.arenaBrandAccent}</span></h2>
-                        <div class="tourney-stage-pill">${battleState.competitionMode === 'tournament' ? stageLocalized.name : txt.exhibitionStage}</div>
+                        <div class="tourney-stage-pill">${activeStagePillText}</div>
                     </div>
                 </div>
 
@@ -4393,6 +4912,12 @@ function renderPertempuran() {
                 ${is3DWanted ? `<div id="battle-3d-viewport" class="battle-3d-viewport"></div>
                 <div id="battle-inspect-tooltip" class="battle-inspect-tooltip hidden"></div>
                 <div id="battle-camera-hint" class="battle-camera-hint">${txt.cameraHint}</div>` : ''}
+                ${isControllerMode ? `<div id="battle-controller-hud" class="battle-controller-hud">
+                    <span class="ctrl-key-chip"><span class="ctrl-kbd">WASD</span> ${txt.ctrlMove}</span>
+                    <span class="ctrl-key-chip"><span class="ctrl-kbd">&uarr;</span> ${txt.ctrlAttack}</span>
+                    <span class="ctrl-key-chip"><span class="ctrl-kbd">&darr;</span> ${txt.ctrlShield}</span>
+                    <span id="ctrl-shield-status" class="ctrl-status-pill ${battleControllerState.isShielding ? 'shield-on' : ''}">${battleControllerState.isShielding ? txt.ctrlShieldOn : txt.ctrlReady}</span>
+                </div>` : ''}
 
                 <div class="fighter-container" id="hero-fighter">
                     <div class="hp-box">
@@ -4471,6 +4996,7 @@ function renderPertempuran() {
                 <select class="custom-select" id="battle-mode-select" onchange="switchCompetitionMode(this.value)">
                     <option value="tournament" ${battleState.competitionMode === 'tournament' ? 'selected' : ''}>${txt.modeTournament}</option>
                     <option value="exhibition" ${battleState.competitionMode === 'exhibition' ? 'selected' : ''}>${txt.modeExhibition}</option>
+                    <option value="controller" ${battleState.competitionMode === 'controller' ? 'selected' : ''}>${txt.modeController}</option>
                 </select>
             </div>
 
@@ -4576,7 +5102,16 @@ function renderPertempuran() {
 
 function switchCompetitionMode(mode) {
     playSynthSound('click');
+    battleState.isBattling = false;
+    if (battleIntervalHandle) {
+        clearInterval(battleIntervalHandle);
+        battleIntervalHandle = null;
+    }
+    detachBattleControllerKeys();
+    syncBattleBgmDuckState(false);
+
     battleState.competitionMode = mode;
+    battleState.logText = '';
     if (mode === 'tournament') {
         battleState.selectedLawan = TOURNAMENT_STAGES[battleState.currentStage - 1].defaultLawan;
     }
@@ -4613,6 +5148,7 @@ function triggerSpecialSkill() {
     startBattleMusic();
 
     playSynthSound('special');
+    pulseBattleBgmImpactDuck(520);
     battleState.specialSkillReady = false;
 
     const skillBtn = document.getElementById('btn-special-skill');
@@ -4659,6 +5195,8 @@ function handleBattleVictory() {
         clearInterval(battleIntervalHandle);
         battleIntervalHandle = null;
     }
+    detachBattleControllerKeys();
+    syncBattleBgmDuckState(false);
     playSynthSound('success');
     battleState.tournamentScore += 350;
     battleState.winStreak += 1;
@@ -4756,11 +5294,13 @@ function startBattle() {
         clearInterval(battleIntervalHandle);
         battleIntervalHandle = null;
     }
+    detachBattleControllerKeys();
 
     const mat = storedConcreteList[battleState.selectedMaterialIndex];
     const calc = calculateAdvancedStrength(mat);
+    const isControllerMode = battleState.competitionMode === 'controller';
 
-    const heroMaxHp = Math.round(parseFloat(calc.fcFinal) * 4.0 + 70);
+    const baseHeroHp = Math.round(parseFloat(calc.fcFinal) * 4.0 + 70);
 
     const enemyPowerMap = {
         'Uji Kuat Tekan': 180,
@@ -4781,7 +5321,11 @@ function startBattle() {
     };
 
     const matchedKey = Object.keys(enemyPowerMap).find(k => battleState.selectedLawan.includes(k)) || 'Uji Kuat Tekan';
-    const enemyMaxHp = enemyPowerMap[matchedKey];
+    const baseEnemyHp = enemyPowerMap[matchedKey];
+
+    // Controller Mode grants a 3x extended HP pool for longer manual positioning & shielding duels
+    const heroMaxHp = isControllerMode ? Math.max(480, baseHeroHp * 3) : baseHeroHp;
+    const enemyMaxHp = isControllerMode ? Math.max(450, baseEnemyHp * 3) : baseEnemyHp;
 
     battleState.maxHeroHp = heroMaxHp;
     battleState.heroHp = heroMaxHp;
@@ -4790,6 +5334,7 @@ function startBattle() {
     battleState.isBattling = true;
     battleState.specialSkillReady = true;
 
+    syncBattleBgmDuckState(true);
     renderPertempuran();
 
     const logBox = document.getElementById('battle-log-box');
@@ -4797,10 +5342,65 @@ function startBattle() {
     const enemyFighter = document.getElementById('enemy-fighter');
     const localizedBoss = getLocalizedBossOptionText(battleState.selectedLawan, txt.isEn).split('(')[0].trim();
 
-    battleState.logText = txt.isEn
-        ? `⚔️ ${battleState.selectedHero} deploys concrete specimen fc=${calc.fcFinal} MPa (${mat.jumlahTulangan||4} ${txt.rebarUnit}) against ${localizedBoss}!`
-        : `⚔️ ${battleState.selectedHero} mengerahkan benda uji beton fc=${calc.fcFinal} MPa (${mat.jumlahTulangan||4} ${txt.rebarUnit}) menghadapi ${localizedBoss}!`;
+    battleState.logText = isControllerMode
+        ? (txt.isEn
+            ? `🎮 ${battleState.selectedHero} (HP ${heroMaxHp}) enters manual duel vs ${localizedBoss} (HP ${enemyMaxHp}) — WASD Move | ↑ Attack | ↓ Shield!`
+            : `🎮 ${battleState.selectedHero} (HP ${heroMaxHp}) memasuki duel manual vs ${localizedBoss} (HP ${enemyMaxHp}) — WASD Gerak | ↑ Serang | ↓ Perisai!`)
+        : (txt.isEn
+            ? `⚔️ ${battleState.selectedHero} deploys concrete specimen fc=${calc.fcFinal} MPa (${mat.jumlahTulangan||4} ${txt.rebarUnit}) against ${localizedBoss}!`
+            : `⚔️ ${battleState.selectedHero} mengerahkan benda uji beton fc=${calc.fcFinal} MPa (${mat.jumlahTulangan||4} ${txt.rebarUnit}) menghadapi ${localizedBoss}!`);
     if (logBox) logBox.textContent = battleState.logText;
+
+    if (isControllerMode) {
+        attachBattleControllerKeys();
+        battleIntervalHandle = setInterval(() => {
+            if (!isBattleControllerMatchActive()) {
+                clearInterval(battleIntervalHandle);
+                battleIntervalHandle = null;
+                detachBattleControllerKeys();
+                return;
+            }
+
+            shootProjectile(false);
+            setTimeout(() => {
+                if (!isBattleControllerMatchActive()) return;
+                const rawDmg = Math.round(Math.random() * 14 + 22);
+                const guarded = !!battleControllerState.isShielding;
+                const enemyDamage = guarded ? Math.max(4, Math.round(rawDmg * 0.3)) : rawDmg;
+
+                battleState.heroHp = Math.max(0, battleState.heroHp - enemyDamage);
+                if (guarded) {
+                    const guardTxt = getBattleLocalizedTexts();
+                    spawnControllerStatusTag(`${guardTxt.blockedTag} -${enemyDamage}`, '#00f0ff', true);
+                    if (battle3DEngine.active) battle3DEngine.triggerShieldBlock();
+                    pulseBattleBgmImpactDuck(220);
+                } else {
+                    spawnFloatingDamage(enemyDamage, false, true);
+                    pulseBattleBgmImpactDuck(280);
+                    if (heroFighter && !battle3DEngine.active) heroFighter.style.transform = 'scale(1.1) translateX(12px)';
+                    setTimeout(() => { if (heroFighter) heroFighter.style.transform = 'scale(1) translateX(0)'; }, 150);
+                }
+                updateHpUI();
+
+                if (battleState.heroHp <= 0) {
+                    battleState.isBattling = false;
+                    battleState.winStreak = 0;
+                    detachBattleControllerKeys();
+                    syncBattleBgmDuckState(false);
+                    if (battle3DEngine.active) battle3DEngine.triggerKO('hero');
+                    const failTxt = getBattleLocalizedTexts();
+                    const bossShort = getLocalizedBossOptionText(battleState.selectedLawan, failTxt.isEn).split('(')[0].trim();
+                    battleState.logText = failTxt.isEn
+                        ? `💀 STRUCTURAL FAILURE! Loading demand of ${bossShort} exceeded ultimate capacity!`
+                        : `💀 KEGAGALAN STRUKTURAL! Beban ${bossShort} melampaui kapasitas ultimit beton!`;
+                    if (logBox) logBox.innerHTML = `<span style="color:var(--accent-crimson); font-weight:800;">${battleState.logText}</span>`;
+                    clearInterval(battleIntervalHandle);
+                    battleIntervalHandle = null;
+                }
+            }, 390);
+        }, 2050);
+        return;
+    }
 
     battleIntervalHandle = setInterval(() => {
         if (!battleState.isBattling) {
@@ -4818,6 +5418,7 @@ function startBattle() {
 
             battleState.enemyHp = Math.max(0, battleState.enemyHp - heroDamage);
             spawnFloatingDamage(heroDamage, isCrit, false);
+            pulseBattleBgmImpactDuck(isCrit ? 320 : 180);
 
             if (enemyFighter && !battle3DEngine.active) enemyFighter.style.transform = 'scale(1.1) translateX(-12px)';
             setTimeout(() => { if (enemyFighter) enemyFighter.style.transform = 'scale(1) translateX(0)'; }, 150);
@@ -4839,6 +5440,7 @@ function startBattle() {
                 const enemyDamage = Math.round(Math.random() * 22 + 12);
                 battleState.heroHp = Math.max(0, battleState.heroHp - enemyDamage);
                 spawnFloatingDamage(enemyDamage, false, true);
+                pulseBattleBgmImpactDuck(180);
 
                 if (heroFighter && !battle3DEngine.active) heroFighter.style.transform = 'scale(1.1) translateX(12px)';
                 setTimeout(() => { if (heroFighter) heroFighter.style.transform = 'scale(1) translateX(0)'; }, 150);
@@ -4847,6 +5449,7 @@ function startBattle() {
                 if (battleState.heroHp <= 0) {
                     battleState.isBattling = false;
                     battleState.winStreak = 0;
+                    syncBattleBgmDuckState(false);
                     if (battle3DEngine.active) battle3DEngine.triggerKO('hero');
                     const failTxt = getBattleLocalizedTexts();
                     const bossShort = getLocalizedBossOptionText(battleState.selectedLawan, failTxt.isEn).split('(')[0].trim();
