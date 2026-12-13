@@ -165,7 +165,8 @@ function clearTestHistory() {
         localStorage.removeItem('si_babon_der_history_records_v5');
         localStorage.removeItem('si_babon_der_tested_history_user');
     } catch(e) {}
-    showToast("Riwayat pengujian berhasil dibersihkan!", "fa-solid fa-trash-can");
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+    showToast(isEn ? 'Test history cleared!' : 'Riwayat pengujian berhasil dibersihkan!', "fa-solid fa-trash-can");
     renderAnalisis();
 }
 
@@ -4105,28 +4106,31 @@ function getMethodIdFromName(name) {
 }
 
 const SNI_ASTM_FORMULA_METHODS = [
-    { id: 1, label: "1. Uji Kuat Tekan Silinder Beton (SNI 03-1974-2011 / ASTM C39 / ISO 1920-4)", standard: "SNI 03-1974-2011 / ASTM C39" },
-    { id: 2, label: "2. Uji Kuat Tarik Belah Silinder (SNI 2491:2014 / ASTM C496 / EN 12390-6)", standard: "SNI 2491:2014 / ASTM C496" },
-    { id: 3, label: "3. Uji Kuat Lentur Balok 4-Titik (SNI 4431:2011 / ASTM C78 / EN 12390-5)", standard: "SNI 4431:2011 / ASTM C78" },
-    { id: 4, label: "4. Uji Bor Inti / Core Drill Beton (SNI 03-2492-2002 / ASTM C42 / EN 12504-1)", standard: "SNI 03-2492-2002 / ASTM C42" },
-    { id: 5, label: "5. Uji Palu Pantul Schmidt Rebound Hammer (SNI 03-4430-1997 / ASTM C805 / EN 12504-2)", standard: "SNI 03-4430-1997 / ASTM C805" },
-    { id: 6, label: "6. Uji Cepat Rambat Ultrasonik UPVT Non-Destruktif (ASTM C597 / BS 1881-203)", standard: "ASTM C597 / BS 1881-203" },
-    { id: 7, label: "7. Uji Covermeter & Pemetaan Tulangan (BS 1881:Part 204 / DIN 1048-1)", standard: "BS 1881:Part 204 / DIN 1048-1" },
-    { id: 8, label: "8. Uji Kedalaman Karbonasi Kimia Phenolphthalein (RILEM CPC-18 / SNI 03-6805)", standard: "RILEM CPC-18 / SNI 03-6805" },
-    { id: 9, label: "9. Uji Potensial Korosi Sel Separuh Half-Cell (ASTM C876-15 / RILEM TC 154)", standard: "ASTM C876-15 / RILEM TC 154" },
-    { id: 10, label: "4. Uji Penetrasi Klorida Cepat / RCPT (ASTM C1202 / AASHTO T277)", standard: "ASTM C1202 / AASHTO T277" },
-    { id: 11, label: "5. Uji Kedap Air Permeabilitas Tekanan Tinggi (DIN 1048 Part 5 / EN 12390-8)", standard: "DIN 1048 Part 5 / EN 12390-8" },
-    { id: 12, label: "12. Uji Kuat Tarik Baja Tulangan Deform (SNI 2052:2017 / ASTM A615 / ISO 6935-2)", standard: "SNI 2052:2017 / ASTM A615" },
-    { id: 13, label: "13. Uji Slump & Kelecakan Beton Segar (SNI 1972:2008 / ASTM C143 / EN 12350-2)", standard: "SNI 1972:2008 / ASTM C143" },
-    { id: 14, label: "14. Uji Modulus Elastisitas Statis & Angka Poisson (ASTM C469 / ISO 1920-10)", standard: "ASTM C469 / ISO 1920-10" }
+    { id: 1, label: "1. Uji Kuat Tekan Silinder Beton (SNI 03-1974-2011 / ASTM C39 / ISO 1920-4)", labelEN: "1. Concrete Cylinder Compressive Strength (SNI 03-1974-2011 / ASTM C39)", standard: "SNI 03-1974-2011 / ASTM C39" },
+    { id: 2, label: "2. Uji Kuat Tarik Belah Silinder (SNI 2491:2014 / ASTM C496 / EN 12390-6)", labelEN: "2. Cylinder Splitting Tensile Strength (SNI 2491:2014 / ASTM C496)", standard: "SNI 2491:2014 / ASTM C496" },
+    { id: 3, label: "3. Uji Kuat Lentur Balok 4-Titik (SNI 4431:2011 / ASTM C78 / EN 12390-5)", labelEN: "3. 4-Point Beam Flexural Strength (SNI 4431:2011 / ASTM C78)", standard: "SNI 4431:2011 / ASTM C78" },
+    { id: 4, label: "4. Uji Bor Inti / Core Drill Beton (SNI 03-2492-2002 / ASTM C42 / EN 12504-1)", labelEN: "4. Concrete Core Drill Test (SNI 03-2492-2002 / ASTM C42)", standard: "SNI 03-2492-2002 / ASTM C42" },
+    { id: 5, label: "5. Uji Palu Pantul Schmidt Rebound Hammer (SNI 03-4430-1997 / ASTM C805 / EN 12504-2)", labelEN: "5. Schmidt Rebound Hammer Test (SNI 03-4430-1997 / ASTM C805)", standard: "SNI 03-4430-1997 / ASTM C805" },
+    { id: 6, label: "6. Uji Cepat Rambat Ultrasonik UPVT Non-Destruktif (ASTM C597 / BS 1881-203)", labelEN: "6. Ultrasonic Pulse Velocity Test - UPVT (ASTM C597 / BS 1881-203)", standard: "ASTM C597 / BS 1881-203" },
+    { id: 7, label: "7. Uji Covermeter & Pemetaan Tulangan (BS 1881:Part 204 / DIN 1048-1)", labelEN: "7. Covermeter & Rebar Mapping Test (BS 1881:Part 204 / DIN 1048-1)", standard: "BS 1881:Part 204 / DIN 1048-1" },
+    { id: 8, label: "8. Uji Kedalaman Karbonasi Kimia Phenolphthalein (RILEM CPC-18 / SNI 03-6805)", labelEN: "8. Carbonation Depth Phenolphthalein Test (RILEM CPC-18 / SNI 03-6805)", standard: "RILEM CPC-18 / SNI 03-6805" },
+    { id: 9, label: "9. Uji Potensial Korosi Sel Separuh Half-Cell (ASTM C876-15 / RILEM TC 154)", labelEN: "9. Half-Cell Corrosion Potential Test (ASTM C876-15 / RILEM TC 154)", standard: "ASTM C876-15 / RILEM TC 154" },
+    { id: 10, label: "4. Uji Penetrasi Klorida Cepat / RCPT (ASTM C1202 / AASHTO T277)", labelEN: "4. Rapid Chloride Permeability Test - RCPT (ASTM C1202 / AASHTO T277)", standard: "ASTM C1202 / AASHTO T277" },
+    { id: 11, label: "5. Uji Kedap Air Permeabilitas Tekanan Tinggi (DIN 1048 Part 5 / EN 12390-8)", labelEN: "5. Water Permeability Pressure Test (DIN 1048 Part 5 / EN 12390-8)", standard: "DIN 1048 Part 5 / EN 12390-8" },
+    { id: 12, label: "12. Uji Kuat Tarik Baja Tulangan Deform (SNI 2052:2017 / ASTM A615 / ISO 6935-2)", labelEN: "12. Deformed Rebar Tensile Test (SNI 2052:2017 / ASTM A615)", standard: "SNI 2052:2017 / ASTM A615" },
+    { id: 13, label: "13. Uji Slump & Kelecakan Beton Segar (SNI 1972:2008 / ASTM C143 / EN 12350-2)", labelEN: "13. Fresh Concrete Slump Workability Test (SNI 1972:2008 / ASTM C143)", standard: "SNI 1972:2008 / ASTM C143" },
+    { id: 14, label: "14. Uji Modulus Elastisitas Statis & Angka Poisson (ASTM C469 / ISO 1920-10)", labelEN: "14. Static Elastic Modulus & Poisson Ratio (ASTM C469 / ISO 1920-10)", standard: "ASTM C469 / ISO 1920-10" }
 ];
 
 const SNI_ASTM_FORMULA_LOOKUP = {
     1: {
-        render: (fc, loadKn, P_N, As, fy, aWhitney, MnNominal, phiMn, EcVal, frVal, areaMm2, isSilinder, d, b, h) => `
-            <div class="sni-math-grid">
+        render: (fc, loadKn, P_N, As, fy, aWhitney, MnNominal, phiMn, EcVal, frVal, areaMm2, isSilinder, d, b, h, opts = {}) => {
+            const isEn = !!opts.isEn;
+            const showFlexuralMn = !!opts.isFlexuralBeam;
+            const loc = isEn ? 'en-US' : 'id-ID';
+            const card1 = `
                 <div class="math-card">
-                    <div class="math-card-badge">PERSAMAAN 1: KUAT TEKAN KARAKTERISTIK (f'c)</div>
+                    <div class="math-card-badge">${isEn ? "EQUATION 1: COMPRESSIVE STRENGTH (f'c)" : "PERSAMAAN 1: KUAT TEKAN KARAKTERISTIK (f'c)"}</div>
                     <div class="math-eq-box">
                         <span class="math-var">f'<sub>c</sub></span> = 
                         <div class="math-frac">
@@ -4138,27 +4142,61 @@ const SNI_ASTM_FORMULA_LOOKUP = {
                     <div class="math-subst-box">
                         <span class="math-var">f'<sub>c</sub></span> = 
                         <div class="math-frac">
-                            <span class="math-num">${P_N.toLocaleString('id-ID')} N</span>
-                            <span class="math-den">${areaMm2.toLocaleString('id-ID')} mm&sup2;</span>
+                            <span class="math-num">${P_N.toLocaleString(loc)} N</span>
+                            <span class="math-den">${areaMm2.toLocaleString(loc)} mm&sup2;</span>
                         </div>
                         &times; 1.00 = <strong class="math-result" style="color:var(--cyan-neon); font-size:13.5px;">${fc.toFixed(1)} MPa</strong>
                     </div>
                     <div class="math-notes">
-                        <div>&bull; <strong>P<sub>ult</sub></strong> = Gaya tekan ultimit (${loadKn.toLocaleString('id-ID')} kN = ${P_N.toLocaleString('id-ID')} N)</div>
-                        <div>&bull; <strong>A</strong> = Luas penampang bruto (${isSilinder ? '&frac14;&pi;D&sup2; = ' + areaMm2.toLocaleString('id-ID') + ' mm&sup2;' : 'b &times; h = ' + b + ' &times; ' + h + ' = ' + areaMm2.toLocaleString('id-ID') + ' mm&sup2;'})</div>
-                        <div>&bull; <strong>F<sub>L/D</sub></strong> = Faktor koreksi rasio kelangsingan = 1.00 (L/D = 2.00)</div>
+                        <div>&bull; <strong>P<sub>ult</sub></strong> = ${isEn ? 'Ultimate compressive force' : 'Gaya tekan ultimit'} (${loadKn.toLocaleString(loc)} kN = ${P_N.toLocaleString(loc)} N)</div>
+                        <div>&bull; <strong>A</strong> = ${isEn ? 'Gross cross-sectional area' : 'Luas penampang bruto'} (${isSilinder ? '&frac14;&pi;D&sup2; = ' + areaMm2.toLocaleString(loc) + ' mm&sup2;' : 'b &times; h = ' + b + ' &times; ' + h + ' = ' + areaMm2.toLocaleString(loc) + ' mm&sup2;'})</div>
+                        <div>&bull; <strong>F<sub>L/D</sub></strong> = ${isEn ? 'Slenderness ratio correction factor = 1.00 (L/D = 2.00)' : 'Faktor koreksi rasio kelangsingan = 1,00 (L/D = 2,00)'}</div>
                     </div>
                 </div>
+            `;
 
+            if (!showFlexuralMn) {
+                return `
+                    <div class="sni-math-grid">
+                        ${card1}
+                        <div class="math-card">
+                            <div class="math-card-badge">${isEn ? 'EQUATION 2: CYLINDER ELASTIC MODULUS, LOAD &amp; FRACTURE ENERGY' : 'PERSAMAAN 2: MODULUS ELASTISITAS, BEBAN ULTIMIT &amp; ENERGI REKAH'}</div>
+                            <div class="math-eq-box">
+                                <span class="math-var">P<sub>u</sub></span> = <span class="math-var">f'<sub>c</sub></span> &cdot; <span class="math-var">A</span>
+                                &nbsp;|&nbsp;
+                                <span class="math-var">E<sub>c</sub></span> = 4700 &radic;<span class="math-var">f'<sub>c</sub></span>
+                            </div>
+                            <div class="math-subst-box">
+                                <span class="math-var">P<sub>u</sub></span> = <strong style="color:var(--accent-emerald); font-size:13px;">${loadKn.toLocaleString(loc)} kN</strong>
+                                &nbsp;|&nbsp;
+                                <span class="math-var">E<sub>c</sub></span> = <strong style="color:var(--accent-gold); font-size:13px;">${EcVal.toLocaleString(loc)} MPa</strong>
+                            </div>
+                            <div class="math-subst-box">
+                                <span class="math-var">G<sub>f</sub></span> = <strong style="color:#c084fc; font-size:13px;">128.4 N/m</strong>
+                                &nbsp;|&nbsp;
+                                ${isEn ? 'Failure:' : 'Pola Retak:'} <strong style="color:var(--accent-emerald); font-size:12px;">${isEn ? 'Type 1 Conical Shear (45&deg;)' : 'Kerucut Geser Tipe 1 (45&deg;)'}</strong>
+                            </div>
+                            <div class="math-notes">
+                                <div>&bull; <strong>E<sub>c</sub></strong> = ${isEn ? 'Concrete secant elastic modulus per SNI 2847:2019' : 'Modulus elastisitas beton sesuai SNI 2847:2019'}</div>
+                                <div>&bull; <strong>G<sub>f</sub></strong> = ${isEn ? 'Specific fracture energy under axial compression' : 'Energi rekah spesifik di bawah pembebanan tekan aksial'}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+            <div class="sni-math-grid">
+                ${card1}
                 <div class="math-card">
-                    <div class="math-card-badge">PERSAMAAN 2: KAPASITAS MOMEN LENTUR BALOK (M<sub>n</sub>)</div>
+                    <div class="math-card-badge">${isEn ? 'EQUATION 2: BEAM FLEXURAL MOMENT CAPACITY (M<sub>n</sub>)' : 'PERSAMAAN 2: KAPASITAS MOMEN LENTUR BALOK (M<sub>n</sub>)'}</div>
                     <div class="math-eq-box">
                         <span class="math-var">M<sub>n</sub></span> = <span class="math-var">A<sub>s</sub></span> &cdot; <span class="math-var">f<sub>y</sub></span> &cdot; <span class="math-paren">(</span><span class="math-var">d</span> &minus; <div class="math-frac"><span class="math-num"><span class="math-var">a</span></span><span class="math-den">2</span></div><span class="math-paren">)</span>
                     </div>
                     <div class="math-subst-box">
-                        Blok Whitney: <span class="math-var">a</span> = 
+                        ${isEn ? 'Whitney Block:' : 'Blok Whitney:'} <span class="math-var">a</span> = 
                         <div class="math-frac">
-                            <span class="math-num">${As.toFixed(1)} &times; 420</span>
+                            <span class="math-num">${As.toFixed(1)} &times; ${fy}</span>
                             <span class="math-den">0.85 &times; ${fc.toFixed(1)} &times; ${b}</span>
                         </div> = <strong>${aWhitney.toFixed(2)} mm</strong>
                     </div>
@@ -4168,132 +4206,130 @@ const SNI_ASTM_FORMULA_LOOKUP = {
                         <span class="math-var">&phi;M<sub>n</sub></span> = <strong style="color:var(--accent-emerald); font-size:13px;">${phiMn.toFixed(2)} kN&cdot;m</strong> (&phi; = 0.90)
                     </div>
                     <div class="math-notes">
-                        <div>&bull; <strong>A<sub>s</sub></strong> = Luas tulangan terpasang = ${As.toFixed(1)} mm&sup2; | <strong>f<sub>y</sub></strong> = ${fy} MPa</div>
-                        <div>&bull; <strong>d</strong> = Tinggi efektif = ${d} mm | <strong>b</strong> = Lebar penampang = ${b} mm</div>
-                        <div>&bull; <strong>&phi;</strong> = Faktor reduksi lentur tarik terkendali = 0.90 (SNI 2847 Pasal 21.2.1)</div>
+                        <div>&bull; <strong>A<sub>s</sub></strong> = ${isEn ? 'Steel rebar area' : 'Luas tulangan terpasang'} = ${As.toFixed(1)} mm&sup2; | <strong>f<sub>y</sub></strong> = ${fy} MPa</div>
+                        <div>&bull; <strong>d</strong> = ${isEn ? 'Effective depth' : 'Tinggi efektif'} = ${d} mm | <strong>b</strong> = ${isEn ? 'Width' : 'Lebar penampang'} = ${b} mm</div>
+                        <div>&bull; <strong>&phi;</strong> = ${isEn ? 'Tension-controlled strength reduction factor = 0.90' : 'Faktor reduksi lentur tarik terkendali = 0,90'}</div>
                     </div>
                 </div>
 
                 <div class="math-card" style="grid-column: 1 / -1;">
-                    <div class="math-card-badge">PERSAMAAN 3 &amp; 4: PARAMETER ELASTISITAS &amp; RETAK LENTUR (SNI 2847:2019)</div>
+                    <div class="math-card-badge">${isEn ? 'EQUATIONS 3 &amp; 4: ELASTIC MODULUS &amp; MODULUS OF RUPTURE (SNI 2847:2019)' : 'PERSAMAAN 3 &amp; 4: PARAMETER ELASTISITAS &amp; RETAK LENTUR (SNI 2847:2019)'}</div>
                     <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between; margin:6px 0;">
                         <div class="math-eq-inline">
-                            <span class="math-var">E<sub>c</sub></span> = 4700 &radic;<span class="math-var">f'<sub>c</sub></span> = 4700 &radic;${fc.toFixed(1)} = <strong style="color:var(--accent-gold); font-size:13.5px;">${EcVal.toLocaleString('id-ID')} MPa</strong>
+                            <span class="math-var">E<sub>c</sub></span> = 4700 &radic;<span class="math-var">f'<sub>c</sub></span> = 4700 &radic;${fc.toFixed(1)} = <strong style="color:var(--accent-gold); font-size:13.5px;">${EcVal.toLocaleString(loc)} MPa</strong>
                         </div>
                         <div class="math-eq-inline">
                             <span class="math-var">f<sub>r</sub></span> = 0.62 &radic;<span class="math-var">f'<sub>c</sub></span> = 0.62 &radic;${fc.toFixed(1)} = <strong style="color:#c084fc; font-size:13.5px;">${frVal} MPa</strong>
                         </div>
                         <div class="math-eq-inline">
-                            Pola Retak Tekan: <strong style="color:var(--accent-emerald); font-size:13px;">Tipe 1 (Conical Shear Fracture 45&deg;)</strong>
+                            ${isEn ? 'Compression Pattern:' : 'Pola Retak Tekan:'} <strong style="color:var(--accent-emerald); font-size:13px;">${isEn ? 'Type 1 (45&deg; Shear)' : 'Tipe 1 (Geser 45&deg;)'}</strong>
                         </div>
                     </div>
                 </div>
             </div>
-        `
+        `;
+        }
     },
     2: {
-        render: (fc, loadKn, P_N) => {
-            let P_split = Math.round(P_N * 0.108); // Beban belah ~10.8% dari beban tekan
-            let L_cyl = 300; // mm
-            let D_cyl = 150; // mm
+        render: (fc, loadKn, P_N, As, fy, aWhitney, MnNominal, phiMn, EcVal, frVal, areaMm2, isSilinder, d, b, h, opts = {}) => {
+            const isEn = !!opts.isEn;
+            const loc = isEn ? 'en-US' : 'id-ID';
+            let P_split = Math.round(P_N * 0.108);
+            let L_cyl = 300;
+            let D_cyl = 150;
             let fct = (2 * P_split) / (Math.PI * L_cyl * D_cyl);
             let fctTheor = 0.56 * Math.sqrt(fc);
             let ratio = ((fct / Math.max(1, fc)) * 100).toFixed(1);
             return `
             <div class="sni-math-grid">
-                <div class="math-card">
-                    <div class="math-card-badge">PERSAMAAN 1: KUAT TARIK BELAH SILINDER (f_ct)</div>
+                <div class="math-card" style="grid-column: 1 / -1;">
+                    <div class="math-card-badge">${isEn ? 'EQUATION 1: SPLITTING TENSILE STRENGTH (SNI 2491:2014 / ASTM C496)' : 'PERSAMAAN 1: KUAT TARIK BELAH SILINDER (SNI 2491:2014 / ASTM C496)'}</div>
                     <div class="math-eq-box">
                         <span class="math-var">f<sub>ct</sub></span> = 
                         <div class="math-frac">
                             <span class="math-num">2 &cdot; P</span>
                             <span class="math-den">&pi; &cdot; L &cdot; D</span>
                         </div>
+                        &nbsp;|&nbsp;
+                        <span class="math-var">f<sub>ct,theor</sub></span> = 0.56 &radic;<span class="math-var">f'<sub>c</sub></span>
                     </div>
                     <div class="math-subst-box">
                         <span class="math-var">f<sub>ct</sub></span> = 
                         <div class="math-frac">
-                            <span class="math-num">2 &times; ${P_split.toLocaleString('id-ID')} N</span>
+                            <span class="math-num">2 &times; ${P_split.toLocaleString(loc)} N</span>
                             <span class="math-den">&pi; &times; ${L_cyl} mm &times; ${D_cyl} mm</span>
                         </div>
                         = <strong class="math-result" style="color:var(--cyan-neon); font-size:13.5px;">${fct.toFixed(2)} MPa</strong>
+                        &nbsp;|&nbsp;
+                        <span class="math-var">f<sub>ct,theor</sub></span> = <strong style="color:var(--accent-gold); font-size:13px;">${fctTheor.toFixed(2)} MPa</strong>
+                        &nbsp;|&nbsp;
+                        ${isEn ? 'Ratio:' : 'Rasio:'} <strong style="color:var(--accent-emerald); font-size:13px;">${ratio}%</strong>
                     </div>
                     <div class="math-notes">
-                        <div>&bull; <strong>P</strong> = Beban belah puncak maksimum = ${P_split.toLocaleString('id-ID')} N (${(P_split/1000).toFixed(1)} kN)</div>
-                        <div>&bull; <strong>L</strong> = Panjang spesimen silinder uji = ${L_cyl} mm</div>
-                        <div>&bull; <strong>D</strong> = Diameter penampang silinder = ${D_cyl} mm</div>
-                    </div>
-                </div>
-
-                <div class="math-card">
-                    <div class="math-card-badge">PERSAMAAN 2: KORELASI TEORITIS KUAT TARIK SNI 2847</div>
-                    <div class="math-eq-box">
-                        <span class="math-var">f<sub>ct,theor</sub></span> = 0.56 &radic;<span class="math-var">f'<sub>c</sub></span> &nbsp;|&nbsp; Rasio = <div class="math-frac"><span class="math-num">f<sub>ct</sub></span><span class="math-den">f'<sub>c</sub></span></div> &times; 100%
-                    </div>
-                    <div class="math-subst-box">
-                        <span class="math-var">f<sub>ct,theor</sub></span> = 0.56 &radic;${fc.toFixed(1)} = <strong style="color:var(--accent-gold); font-size:13px;">${fctTheor.toFixed(2)} MPa</strong>
-                    </div>
-                    <div class="math-subst-box">
-                        Rasio Tarik terhadap Tekan: <strong style="color:var(--accent-emerald); font-size:13px;">${ratio}%</strong> (&ge; 10.0% Standar Daktil)
-                    </div>
-                    <div class="math-notes">
-                        <div>&bull; <strong>Pola Keruntuhan</strong>: Splitting Tensile Plane Fracture sepanjang sumbu vertikal silinder</div>
-                        <div>&bull; <strong>Evaluasi</strong>: Kuat tarik belah mencukupi kontrol retak lentur geser beton bertulang</div>
+                        <div>&bull; <strong>P</strong> = ${isEn ? 'Maximum diametral splitting load' : 'Beban belah puncak maksimum'} = ${P_split.toLocaleString(loc)} N (${(P_split/1000).toFixed(1)} kN)</div>
+                        <div>&bull; <strong>L</strong> = ${L_cyl} mm | <strong>D</strong> = ${D_cyl} mm | ${isEn ? 'Failure: Vertical diametral splitting fracture plane' : 'Pola Keruntuhan: Bidang belah vertikal searah sumbu silinder'}</div>
                     </div>
                 </div>
             </div>`;
         }
     },
     3: {
-        render: (fc, loadKn, P_N) => {
-            let P_flex = Math.round(P_N * 0.082); // Beban lentur balok 4-titik
-            let L_span = 450; // mm
-            let b_beam = 150; // mm
-            let h_beam = 150; // mm
+        render: (fc, loadKn, P_N, As, fy, aWhitney, MnNominal, phiMn, EcVal, frVal, areaMm2, isSilinder, d, b, h, opts = {}) => {
+            const isEn = !!opts.isEn;
+            const loc = isEn ? 'en-US' : 'id-ID';
+            let P_flex = Math.round(P_N * 0.082);
+            let L_span = 450;
+            let b_beam = 150;
+            let h_beam = 150;
             let fr = (P_flex * L_span) / (b_beam * Math.pow(h_beam, 2));
             let frMin = 0.62 * Math.sqrt(fc);
             let safety = ((fr / Math.max(0.1, frMin)) * 100).toFixed(0);
+            const mnLine = opts.isFlexuralBeam ? `
+                <div class="math-subst-box">
+                    <span class="math-var">M<sub>n</sub></span> = <strong style="color:var(--accent-gold); font-size:13px;">${MnNominal.toFixed(2)} kN&cdot;m</strong>
+                    &nbsp;|&nbsp;
+                    <span class="math-var">&phi;M<sub>n</sub></span> = <strong style="color:var(--accent-emerald); font-size:13px;">${phiMn.toFixed(2)} kN&cdot;m</strong> (&phi; = 0.90)
+                </div>` : '';
             return `
             <div class="sni-math-grid">
                 <div class="math-card">
-                    <div class="math-card-badge">PERSAMAAN 1: MODULUS KERUNTUHAN LENTUR BALOK (f_r)</div>
+                    <div class="math-card-badge">${isEn ? 'EQUATION 1: MODULUS OF RUPTURE (f_r)' : 'PERSAMAAN 1: MODULUS KERUNTUHAN LENTUR BALOK (f_r)'}</div>
                     <div class="math-eq-box">
                         <span class="math-var">f<sub>r</sub></span> = 
                         <div class="math-frac">
                             <span class="math-num">P &cdot; L</span>
                             <span class="math-den">b &cdot; h&sup2;</span>
                         </div>
-                        <span style="font-size:11px; color:#94a3b8;">(Patah di sepertiga tengah bentang: a &ge; L/3)</span>
+                        <span style="font-size:11px; color:#94a3b8;">(${isEn ? 'Third-point middle zone: a &ge; L/3' : 'Sepertiga tengah bentang: a &ge; L/3'})</span>
                     </div>
                     <div class="math-subst-box">
                         <span class="math-var">f<sub>r</sub></span> = 
                         <div class="math-frac">
-                            <span class="math-num">${P_flex.toLocaleString('id-ID')} N &times; ${L_span} mm</span>
+                            <span class="math-num">${P_flex.toLocaleString(loc)} N &times; ${L_span} mm</span>
                             <span class="math-den">${b_beam} mm &times; (${h_beam} mm)&sup2;</span>
                         </div>
                         = <strong class="math-result" style="color:var(--cyan-neon); font-size:13.5px;">${fr.toFixed(2)} MPa</strong>
                     </div>
                     <div class="math-notes">
-                        <div>&bull; <strong>P</strong> = Beban patah lentur maksimum = ${P_flex.toLocaleString('id-ID')} N (${(P_flex/1000).toFixed(1)} kN)</div>
-                        <div>&bull; <strong>L</strong> = Jarak bentang tumpuan = ${L_span} mm | <strong>b</strong> = ${b_beam} mm | <strong>h</strong> = ${h_beam} mm</div>
-                        <div>&bull; <strong>a</strong> = Jarak retak dari tumpuan = 160 mm (&ge; 150 mm &implies; Zona Lentur Murni)</div>
+                        <div>&bull; <strong>P</strong> = ${isEn ? 'Maximum flexural failure load' : 'Beban patah lentur maksimum'} = ${P_flex.toLocaleString(loc)} N (${(P_flex/1000).toFixed(1)} kN)</div>
+                        <div>&bull; <strong>L</strong> = ${L_span} mm | <strong>b</strong> = ${b_beam} mm | <strong>h</strong> = ${h_beam} mm</div>
                     </div>
                 </div>
 
                 <div class="math-card">
-                    <div class="math-card-badge">PERSAMAAN 2: AMBANG BATAS RETAK LENTUR SNI 2847:2019</div>
+                    <div class="math-card-badge">${isEn ? 'EQUATION 2: FLEXURAL CRACKING LIMIT &amp; CAPACITY (SNI 2847:2019)' : 'PERSAMAAN 2: BATAS RETAK LENTUR &amp; KAPASITAS (SNI 2847:2019)'}</div>
                     <div class="math-eq-box">
-                        <span class="math-var">f<sub>r,min</sub></span> = 0.62 &radic;<span class="math-var">f'<sub>c</sub></span> &nbsp;|&nbsp; Efisiensi = <div class="math-frac"><span class="math-num">f<sub>r</sub></span><span class="math-den">f<sub>r,min</sub></span></div> &times; 100%
+                        <span class="math-var">f<sub>r,min</sub></span> = 0.62 &radic;<span class="math-var">f'<sub>c</sub></span> &nbsp;|&nbsp; ${isEn ? 'Ratio' : 'Rasio'} = <div class="math-frac"><span class="math-num">f<sub>r</sub></span><span class="math-den">f<sub>r,min</sub></span></div> &times; 100%
                     </div>
                     <div class="math-subst-box">
                         <span class="math-var">f<sub>r,min</sub></span> = 0.62 &radic;${fc.toFixed(1)} = <strong style="color:var(--accent-gold); font-size:13px;">${frMin.toFixed(2)} MPa</strong>
+                        &nbsp;|&nbsp;
+                        ${isEn ? 'Margin:' : 'Margin:'} <strong style="color:var(--accent-emerald); font-size:13px;">${safety}%</strong>
                     </div>
-                    <div class="math-subst-box">
-                        Safety Margin: <strong style="color:var(--accent-emerald); font-size:13px;">${safety}%</strong> (&ge; 100% Memenuhi Batas Retak)
-                    </div>
+                    ${mnLine}
                     <div class="math-notes">
-                        <div>&bull; <strong>Lokasi Patah</strong>: Sepertiga Tengah Bentang (Third-Point Middle Zone)</div>
-                        <div>&bull; <strong>Kesesuaian</strong>: Memenuhi syarat ketahanan lentur struktur pelat &amp; balok jembatan</div>
+                        <div>&bull; <strong>${isEn ? 'Fracture Location' : 'Lokasi Patah'}</strong>: ${isEn ? 'Middle Third Zone' : 'Zona Sepertiga Tengah Bentang'}</div>
+                        <div>&bull; <strong>${isEn ? 'Compliance' : 'Kesesuaian'}</strong>: ${isEn ? 'Meets SNI 2847 flexural cracking limit' : 'Memenuhi batas retak lentur SNI 2847'}</div>
                     </div>
                 </div>
             </div>`;
@@ -4827,49 +4863,107 @@ const SNI_ASTM_FORMULA_LOOKUP = {
     }
 };
 
+function getLocalizedAnalysisText(rec, methodId, isEn) {
+    const normType = getNormalizedTipe(rec.materialName);
+    const idTypeMap = {
+        'Cylinder': 'Silinder',
+        'Beam': 'Balok',
+        'Column': 'Kolom',
+        'Slab': 'Pelat Lantai',
+        'Shear Wall': 'Dinding Geser',
+        'Tie Beam': 'Sloof',
+        'Foundation': 'Pondasi Telapak'
+    };
+    const elementTypeLabel = isEn ? normType : (idTypeMap[normType] || normType);
+    const metaObj = SNI_ASTM_FORMULA_METHODS.find(m => m.id === methodId) || SNI_ASTM_FORMULA_METHODS[0];
+    const methodShort = isEn
+        ? (metaObj.labelEN || metaObj.label).replace(/^\d+\.\s*/, '')
+        : metaObj.label.replace(/^\d+\.\s*/, '');
+
+    const patternByMethod = {
+        1: isEn ? 'Conical Shear Fracture (ASTM C39 / SNI 1974)' : 'Retak Geser Kerucut Diagonal (SNI 1974 / ASTM C39)',
+        2: isEn ? 'Vertical Diametral Splitting Plane (ASTM C496)' : 'Bidang Belah Vertikal Diametral (SNI 2491 / ASTM C496)',
+        3: isEn ? 'Middle-Third Flexural Fracture (ASTM C78)' : 'Retak Lentur Sepertiga Tengah Bentang (SNI 4431 / ASTM C78)'
+    };
+
+    const machineByMethod = {
+        1: isEn ? 'Servo-Hydraulic UTM 2000 kN, ISO 7500-1 Class 1 (0.25 MPa/s)' : 'Mesin Uji Tekan Servo-Hidrolik 2000 kN, ISO 7500-1 Kelas 1 (0,25 MPa/s)',
+        2: isEn ? 'UTM 2000 kN with Hardwood Bearing Strips, ISO 7500-1' : 'Mesin UTM 2000 kN dengan Bantalan Kayu Keras, ISO 7500-1',
+        3: isEn ? 'Flexural Beam Testing Rig 300 kN with Double Roller Supports' : 'Mesin Uji Lentur Balok 300 kN dengan Tumpuan Rol Ganda'
+    };
+
+    const diagByMethod = {
+        1: isEn ? 'Type 1 Conical Shear Fracture at 45° across specimen end planes' : 'Keruntuhan Kerucut Geser Tipe 1 bersudut 45° pada bidang tumpuan benda uji',
+        2: isEn ? 'Splitting tensile plane fracture along vertical cylinder axis' : 'Bidang belah tarik sepanjang sumbu vertikal spesimen silinder',
+        3: isEn ? 'Pure vertical flexural cracking inside the middle third of span' : 'Retak lentur murni vertikal pada zona sepertiga tengah bentang'
+    };
+
+    return {
+        elementTypeLabel,
+        methodLabel: methodShort,
+        crackPattern: patternByMethod[methodId] || (isEn ? 'Verified SNI / ASTM Failure Pattern' : 'Pola Keruntuhan Terverifikasi SNI / ASTM'),
+        machine: machineByMethod[methodId] || rec.machine,
+        calibration: isEn ? 'Calibrated KAN / ISO/IEC 17025 Accredited Lab (±0.5% accuracy)' : 'Terkalibrasi KAN / ISO/IEC 17025 Laboratorium Terakreditasi (Akurasi ±0,5%)',
+        inovasiInfo: isEn
+            ? 'Specimen mix verified against SNI & ASTM ultimate strength boundaries.'
+            : 'Formulasi campuran spesimen terverifikasi terhadap batas ultimit SNI & ASTM.',
+        failureDiag: diagByMethod[methodId] || rec.failureDiag
+    };
+}
+
 function renderTidySNIFormulas(rec, isSilinder) {
     if (!rec) return '';
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
     let methodId = getMethodIdFromName(rec.method);
     let methodMeta = SNI_ASTM_FORMULA_METHODS.find(m => m.id === methodId) || SNI_ASTM_FORMULA_METHODS[0];
 
     let fc = parseFloat(rec.fcFinal) || 14.8;
     let loadKn = parseFloat(rec.Load_kN) || 3120;
     let P_N = loadKn * 1000;
-    let nBars = parseInt(rec.nBars) || 4;
-    let diam = parseFloat(rec.tulanganDiameter) || 12;
-    let b = 200; // mm (lebar balok)
-    let h = 200; // mm (tinggi balok)
-    let d = 160; // mm (tinggi efektif d = h - 40mm cover)
-    let fy = 420; // MPa (BJTS 420B SNI 2052:2017)
-    let As = nBars * (Math.PI * Math.pow(diam, 2) / 4); // mm²
-    let aWhitney = (As * fy) / (0.85 * Math.max(10, fc) * b); // mm
-    let MnNominal = (As * fy * (d - (aWhitney / 2))) / 1e6; // kNm
-    let phiMn = 0.90 * MnNominal; // kNm
-    let EcVal = Math.round(4700 * Math.sqrt(fc)); // MPa
-    let frVal = (0.62 * Math.sqrt(fc)).toFixed(2); // MPa
+    const parsedNBars = parseInt(rec.nBars, 10);
+    let nBars = !isNaN(parsedNBars) ? Math.max(0, parsedNBars) : (isSilinder ? 0 : 4);
+    let diam = parseFloat(rec.tulanganDiameter) || 0;
+    let b = 200; // mm
+    let h = 200; // mm
+    let d = 160; // mm
+    let fy = 420; // MPa
+    let As = (nBars > 0 && diam > 0) ? nBars * (Math.PI * Math.pow(diam, 2) / 4) : 0;
+    let aWhitney = As > 0 ? (As * fy) / (0.85 * Math.max(10, fc) * b) : 0;
+    let MnNominal = As > 0 ? (As * fy * (d - (aWhitney / 2))) / 1e6 : 0;
+    let phiMn = 0.90 * MnNominal;
+    let EcVal = Math.round(4700 * Math.sqrt(fc));
+    let frVal = (0.62 * Math.sqrt(fc)).toFixed(2);
     let areaMm2 = isSilinder ? Math.round(Math.PI * Math.pow(150, 2) / 4) : (b * h);
 
+    const normType = getNormalizedTipe(rec.materialName);
+    const isFlexuralBeam = (!isSilinder && (normType === 'Beam' || normType === 'Tie Beam' || normType === 'Slab' || normType === 'Foundation') && As > 0);
+
     let lookup = SNI_ASTM_FORMULA_LOOKUP[methodId] || SNI_ASTM_FORMULA_LOOKUP[1];
-    let formulaContent = lookup.render(fc, loadKn, P_N, As, fy, aWhitney, MnNominal, phiMn, EcVal, frVal, areaMm2, isSilinder, d, b, h);
+    let formulaContent = lookup.render(
+        fc, loadKn, P_N, As, fy, aWhitney, MnNominal, phiMn, EcVal, frVal, areaMm2, isSilinder, d, b, h,
+        { isEn, isFlexuralBeam, normType, nBars }
+    );
+
+    const badgeMethodLabel = isEn
+        ? (methodMeta.labelEN || methodMeta.label).split('(')[0].trim()
+        : methodMeta.label.split('(')[0].trim();
 
     return `
         <div class="sni-math-container">
-            <!-- Header Title: Read-Only Dynamic Method & Standard Indicators (Synchronized 1-to-1 with Test Record) -->
             <div class="sni-math-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
                 <div class="sni-math-title">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16" y2="18"></line></svg>
-                    <span>2. RUMUS TEKNIS PERHITUNGAN SNI &amp; ASTM</span>
+                    <span>${isEn ? '2. SNI &amp; ASTM CALCULATION FORMULAS' : '2. RUMUS TEKNIS PERHITUNGAN SNI &amp; ASTM'}</span>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <span class="telemetry-chip" style="background: rgba(0, 240, 255, 0.1); color: var(--cyan-neon); border: 1px solid rgba(0, 240, 255, 0.35); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px;">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline; margin-right:4px;"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
-                        ${methodMeta.label.split('(')[0].trim()}
+                        ${badgeMethodLabel}
                     </span>
                     <span class="telemetry-chip live-chip"><span class="dot-live"></span>${methodMeta.standard}</span>
                 </div>
             </div>
 
-            <!-- Dynamic Mathematical Formula Cards Grid -->
             ${formulaContent}
         </div>
     `;
@@ -4877,8 +4971,9 @@ function renderTidySNIFormulas(rec, isSilinder) {
 
 
 function printReportPDF() {
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
     if (!testedHistoryList || testedHistoryList.length === 0) {
-        showToast("Belum ada data riwayat pengujian untuk dicetak!", "fa-solid fa-triangle-exclamation");
+        showToast(isEn ? 'No test history data available to print!' : 'Belum ada data riwayat pengujian untuk dicetak!', "fa-solid fa-triangle-exclamation");
         return;
     }
     playSynthSound('click');
@@ -4887,13 +4982,13 @@ function printReportPDF() {
 
 function renderEmptyAnalisisUI() {
     if (activeModule !== 'concrete') return;
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
     if (canvasView) {
         canvasView.classList.add("scroll-mode");
         canvasView.innerHTML = `
             <div class="analysis-scroll-view" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 520px; padding: 40px 20px;">
                 <div class="analysis-empty-container" style="width: 100%; max-width: 780px; background: radial-gradient(circle at center, rgba(16, 30, 59, 0.75) 0%, rgba(6, 11, 23, 0.95) 100%); border-radius: 14px; border: 1.5px dashed rgba(0, 240, 255, 0.35); padding: 40px 24px; text-align: center; box-shadow: 0 0 35px rgba(0, 0, 0, 0.6);">
                     
-                    <!-- Animated Radar Orbit Icon -->
                     <div style="position: relative; width: 84px; height: 84px; margin: 0 auto 20px;">
                         <div style="position: absolute; inset: 0; border-radius: 50%; border: 2px dashed rgba(0, 240, 255, 0.4); animation: hudSpinCW 14s linear infinite;"></div>
                         <div style="position: absolute; inset: 8px; border-radius: 50%; background: rgba(0, 240, 255, 0.08); border: 1px solid var(--cyan-neon); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 25px rgba(0, 240, 255, 0.25);">
@@ -4909,40 +5004,41 @@ function renderEmptyAnalisisUI() {
                     </div>
 
                     <h3 style="color: var(--text-pure); font-size: 19px; font-weight: 800; letter-spacing: 0.8px; margin-bottom: 10px; font-family: var(--font-heading);">
-                        BELUM ADA RIWAYAT PENGUJIAN LABORATORIUM
+                        ${isEn ? 'NO LABORATORY TEST HISTORY YET' : 'BELUM ADA RIWAYAT PENGUJIAN LABORATORIUM'}
                     </h3>
                     
                     <p style="font-size: 13px; color: var(--text-secondary); max-width: 540px; line-height: 1.6; margin: 0 auto 24px;">
-                        Belum ada data pengujian. Silakan buat elemen beton dan jalankan pengujian di menu <strong>Lab Testing</strong> untuk melihat visualisasi keruntuhan 3D, evaluasi kapasitas ultimit, kurva tegangan-regangan, dan rumus teknis SNI &amp; ASTM.
+                        ${isEn
+                            ? 'No test data recorded yet. Create a concrete specimen and run a test in <strong>Lab Testing</strong> to view 3D failure visualization, ultimate capacity, stress-strain curve, and SNI &amp; ASTM formulas.'
+                            : 'Belum ada data pengujian. Silakan buat elemen beton dan jalankan pengujian di menu <strong>Pengujian Lab</strong> untuk melihat visualisasi keruntuhan 3D, evaluasi kapasitas ultimit, kurva tegangan-regangan, serta rumus teknis SNI &amp; ASTM.'}
                     </p>
 
-                    <!-- 3 Step Quick Guide Card -->
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; text-align: left; margin-bottom: 26px;">
                         <div style="background: rgba(10, 20, 44, 0.7); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: 8px; padding: 14px;">
-                            <div style="font-size: 10px; font-weight: 800; color: var(--cyan-neon); letter-spacing: 0.6px; margin-bottom: 4px;">LANGKAH 1</div>
-                            <div style="font-size: 12.5px; font-weight: 700; color: #fff;">Buat Elemen Struktur</div>
-                            <div style="font-size: 11px; color: var(--text-muted); margin-top: 3px; line-height: 1.4;">Tentukan dimensi balok/silinder, diameter tulangan, serta inovasi material.</div>
+                            <div style="font-size: 10px; font-weight: 800; color: var(--cyan-neon); letter-spacing: 0.6px; margin-bottom: 4px;">${isEn ? 'STEP 1' : 'LANGKAH 1'}</div>
+                            <div style="font-size: 12.5px; font-weight: 700; color: #fff;">${isEn ? 'Create Structural Element' : 'Buat Elemen Struktur'}</div>
+                            <div style="font-size: 11px; color: var(--text-muted); margin-top: 3px; line-height: 1.4;">${isEn ? 'Define beam or cylinder dimensions, rebar configuration, and admixtures.' : 'Tentukan dimensi balok atau silinder, tulangan, serta bahan tambah.'}</div>
                         </div>
                         <div style="background: rgba(10, 20, 44, 0.7); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 8px; padding: 14px;">
-                            <div style="font-size: 10px; font-weight: 800; color: var(--accent-emerald); letter-spacing: 0.6px; margin-bottom: 4px;">LANGKAH 2</div>
-                            <div style="font-size: 12.5px; font-weight: 700; color: #fff;">Uji di Lab Testing</div>
-                            <div style="font-size: 11px; color: var(--text-muted); margin-top: 3px; line-height: 1.4;">Pilih salah satu dari 14 standar uji SNI/ASTM, lalu tekan "Mulai Pengujian Lab".</div>
+                            <div style="font-size: 10px; font-weight: 800; color: var(--accent-emerald); letter-spacing: 0.6px; margin-bottom: 4px;">${isEn ? 'STEP 2' : 'LANGKAH 2'}</div>
+                            <div style="font-size: 12.5px; font-weight: 700; color: #fff;">${isEn ? 'Run in Lab Testing' : 'Uji di Pengujian Lab'}</div>
+                            <div style="font-size: 11px; color: var(--text-muted); margin-top: 3px; line-height: 1.4;">${isEn ? 'Select one of the SNI/ASTM test methods and start the hydraulic test.' : 'Pilih metode pengujian SNI/ASTM lalu mulai simulasi mesin tekan.'}</div>
                         </div>
                         <div style="background: rgba(10, 20, 44, 0.7); border: 1px solid rgba(245, 158, 11, 0.2); border-radius: 8px; padding: 14px;">
-                            <div style="font-size: 10px; font-weight: 800; color: var(--accent-gold); letter-spacing: 0.6px; margin-bottom: 4px;">LANGKAH 3</div>
-                            <div style="font-size: 12.5px; font-weight: 700; color: #fff;">Arsip Analisis Otomatis</div>
-                            <div style="font-size: 11px; color: var(--text-muted); margin-top: 3px; line-height: 1.4;">Hasil uji otomatis masuk ke Test History Archive &amp; siap dicetak / diekspor.</div>
+                            <div style="font-size: 10px; font-weight: 800; color: var(--accent-gold); letter-spacing: 0.6px; margin-bottom: 4px;">${isEn ? 'STEP 3' : 'LANGKAH 3'}</div>
+                            <div style="font-size: 12.5px; font-weight: 700; color: #fff;">${isEn ? 'Automatic Analysis Archive' : 'Arsip Analisis Otomatis'}</div>
+                            <div style="font-size: 11px; color: var(--text-muted); margin-top: 3px; line-height: 1.4;">${isEn ? 'Results are stored automatically in Test History Archive for print and export.' : 'Hasil uji tersimpan otomatis di Arsip Riwayat Uji dan siap dicetak atau diekspor.'}</div>
                         </div>
                     </div>
 
                     <div style="display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;">
                         <button class="btn-action" style="max-width: 250px; padding: 12px 24px; font-size: 12px; font-weight: 800; background: linear-gradient(135deg, #00f0ff 0%, #0284c7 100%); color: #040914; box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);" onclick="switchTab(document.querySelectorAll('.btn-nav')[2], 'pengujian')">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline; margin-right:6px;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-                            Jalankan Pengujian Lab
+                            ${isEn ? 'Run Lab Test' : 'Jalankan Pengujian Lab'}
                         </button>
                         <button class="btn-action" style="max-width: 250px; padding: 12px 22px; font-size: 12px; font-weight: 700; background: rgba(14, 28, 58, 0.9); border: 1px solid var(--border-bright);" onclick="switchTab(document.querySelectorAll('.btn-nav')[0], 'create')">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline; margin-right:6px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
-                            Buat Elemen Baru
+                            ${isEn ? 'Create New Element' : 'Buat Elemen Baru'}
                         </button>
                     </div>
                 </div>
@@ -4952,52 +5048,51 @@ function renderEmptyAnalisisUI() {
 
     if (panelView) {
         panelView.innerHTML = `
-            <!-- CARD 1: TEST HISTORY ARCHIVE (DISABLED PLACEHOLDER) -->
             <div class="panel-card">
                 <div class="card-title" style="display:flex; justify-content:space-between; align-items:center;">
                     <span style="display:flex; align-items:center; gap:8px;">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--cyan-neon)" stroke-width="2.2"><path d="M21 8v13H3V8"></path><path d="M1 3h22v5H1z"></path><path d="M10 12h4"></path></svg>
-                        TEST HISTORY ARCHIVE
+                        ${isEn ? 'TEST HISTORY ARCHIVE' : 'ARSIP RIWAYAT PENGUJIAN'}
                     </span>
-                    <button disabled title="Arsip riwayat pengujian masih kosong" style="opacity:0.4; cursor:not-allowed; background:rgba(239, 68, 68, 0.08); border:1px solid rgba(239, 68, 68, 0.2); color:#94a3b8; font-size:10.5px; font-weight:700; display:flex; align-items:center; gap:4px; padding:3px 8px; border-radius:5px; pointer-events:none;">
+                    <button disabled title="${isEn ? 'Test history archive is empty' : 'Arsip riwayat pengujian masih kosong'}" style="opacity:0.4; cursor:not-allowed; background:rgba(239, 68, 68, 0.08); border:1px solid rgba(239, 68, 68, 0.2); color:#94a3b8; font-size:10.5px; font-weight:700; display:flex; align-items:center; gap:4px; padding:3px 8px; border-radius:5px; pointer-events:none;">
                         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                        Reset
+                        ${isEn ? 'Reset' : 'Atur Ulang'}
                     </button>
                 </div>
                 <div class="input-group">
-                    <label>Select Stored Test Result</label>
+                    <label>${isEn ? 'Select Stored Test Result' : 'Pilih Hasil Pengujian Tersimpan'}</label>
                     <select class="custom-select" id="analisis-dropdown" disabled style="opacity: 0.6; cursor: not-allowed; background: rgba(8, 16, 36, 0.6); color: var(--text-muted);">
-                        <option value="" disabled selected>Belum Ada Riwayat Pengujian</option>
+                        <option value="" disabled selected>${isEn ? 'No Test History Available' : 'Belum Ada Riwayat Pengujian'}</option>
                     </select>
                 </div>
             </div>
 
-            <!-- CONDITIONAL EMPTY STATE BANNER CARD -->
             <div class="panel-card empty-history-banner" style="text-align: center; padding: 22px 14px; border: 1.5px dashed rgba(0, 240, 255, 0.35); background: rgba(8, 18, 40, 0.85); border-radius: 10px;">
                 <div style="width: 44px; height: 44px; margin: 0 auto 10px; border-radius: 50%; background: rgba(0, 240, 255, 0.1); border: 1px solid var(--cyan-neon); display: flex; align-items: center; justify-content: center;">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--cyan-neon)" stroke-width="2"><path d="M21 8v13H3V8"></path><path d="M1 3h22v5H1z"></path><path d="M10 12h4"></path></svg>
                 </div>
                 <div style="color: var(--cyan-neon); font-size: 13px; font-weight: 800; letter-spacing: 0.6px; margin-bottom: 6px; font-family: var(--font-heading);">
-                    BELUM ADA RIWAYAT PENGUJIAN
+                    ${isEn ? 'NO TEST HISTORY YET' : 'BELUM ADA RIWAYAT PENGUJIAN'}
                 </div>
                 <p style="font-size: 11.5px; color: var(--text-secondary); line-height: 1.5; margin: 0 0 12px;">
-                    Belum ada data pengujian. Silakan buat elemen beton dan jalankan pengujian di menu <strong>Lab Testing</strong>.
+                    ${isEn
+                        ? 'No test data recorded yet. Create a concrete specimen and run a test in <strong>Lab Testing</strong>.'
+                        : 'Belum ada data pengujian. Silakan buat elemen beton dan jalankan pengujian pada menu <strong>Pengujian Lab</strong>.'}
                 </p>
                 <div style="display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700; color: var(--accent-amber); background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 4px; padding: 4px 8px;">
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-                    Menunggu Pengujian Lab Pertama
+                    ${isEn ? 'Awaiting First Lab Test' : 'Menunggu Pengujian Lab Pertama'}
                 </div>
             </div>
 
-            <!-- QUICK ACTIONS BUTTONS (DISABLED) -->
-            <button class="btn-action" disabled style="margin-bottom: 8px; opacity: 0.45; cursor: not-allowed; filter: grayscale(1); pointer-events: none;" title="Jalankan pengujian terlebih dahulu untuk mencetak laporan">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg> Cetak Laporan (Print / PDF)
+            <button class="btn-action" disabled style="margin-bottom: 8px; opacity: 0.45; cursor: not-allowed; filter: grayscale(1); pointer-events: none;" title="${isEn ? 'Run a test first to print the report' : 'Jalankan pengujian terlebih dahulu untuk mencetak laporan'}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg> ${isEn ? 'Print Report (PDF)' : 'Cetak Laporan (PDF)'}
             </button>
-            <button class="btn-action" disabled style="margin-bottom: 8px; opacity: 0.45; cursor: not-allowed; filter: grayscale(1); pointer-events: none; background: #334155;" title="Jalankan pengujian terlebih dahulu untuk mengekspor data">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg> Ekspor Data Hasil Uji (.csv)
+            <button class="btn-action" disabled style="margin-bottom: 8px; opacity: 0.45; cursor: not-allowed; filter: grayscale(1); pointer-events: none; background: #334155;" title="${isEn ? 'Run a test first to export CSV data' : 'Jalankan pengujian terlebih dahulu untuk mengekspor data'}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg> ${isEn ? 'Export Test Data (.csv)' : 'Ekspor Data Hasil Uji (.csv)'}
             </button>
             <button class="btn-action" onclick="switchTab(document.querySelectorAll('.btn-nav')[2], 'pengujian')" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); box-shadow: 0 0 15px rgba(2, 132, 199, 0.4);">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg> Menuju ke Lab Testing
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg> ${isEn ? 'Go to Lab Testing' : 'Menuju Pengujian Lab'}
             </button>
         `;
     }
@@ -5007,8 +5102,9 @@ function renderAnalisis() {
     stopBattleMusic();
     if (activeModule !== 'concrete') return;
     if (canvasView) canvasView.classList.add("scroll-mode");
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'EN');
+    const loc = isEn ? 'en-US' : 'id-ID';
 
-    // Empty State Check: If no tests have been executed by user, display empty state
     if (!testedHistoryList || testedHistoryList.length === 0) {
         renderEmptyAnalisisUI();
         return;
@@ -5020,13 +5116,16 @@ function renderAnalisis() {
 
     let currentRecord = testedHistoryList[activeTestedIndex];
     let isSilinder = getNormalizedTipe(currentRecord.materialName) === 'Cylinder';
+    let methodId = getMethodIdFromName(currentRecord.method);
+    const lMeta = getLocalizedAnalysisText(currentRecord, methodId, isEn);
 
-    // Build Dropdown for Test History Archive
-    // Format: [Test #${idx + 1}] {Nama Uji} - {Nama Elemen}
     let testedDropdownHtml = '';
     testedHistoryList.forEach((rec, idx) => {
-        let label = rec.method ? rec.method.split('(')[0].trim() : "Uji Beton";
-        testedDropdownHtml += `<option value="${idx}" ${activeTestedIndex === idx ? 'selected' : ''}>[Test #${idx + 1}] ${label} - ${rec.materialName}</option>`;
+        const mId = getMethodIdFromName(rec.method);
+        const rMeta = getLocalizedAnalysisText(rec, mId, isEn);
+        const itemLabel = rMeta.methodLabel.split('(')[0].trim();
+        const itemPrefix = isEn ? `[Test #${idx + 1}]` : `[Uji #${idx + 1}]`;
+        testedDropdownHtml += `<option value="${idx}" ${activeTestedIndex === idx ? 'selected' : ''}>${itemPrefix} ${itemLabel} - ${rMeta.elementTypeLabel}</option>`;
     });
 
     // 3D Failure Visualization Markup
@@ -5095,18 +5194,18 @@ function renderAnalisis() {
 
                 <!-- HUD Status Overlay Top -->
                 <div style="position: absolute; top: 12px; left: 14px; background: rgba(10, 20, 42, 0.9); border: 1px solid var(--cyan-neon); border-radius: 6px; padding: 5px 12px; font-size: 10.5px; font-weight: 800; color: var(--cyan-neon); letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);">
-                    <span class="pulse-indicator"></span> VISUALISASI KERUNTUHAN STRUKTUR 3D
+                    <span class="pulse-indicator"></span> ${isEn ? '3D STRUCTURAL FAILURE VISUALIZATION' : 'VISUALISASI KERUNTUHAN STRUKTUR 3D'}
                 </div>
 
                 <div style="position: absolute; top: 12px; right: 14px; background: rgba(10, 20, 42, 0.9); border: 1px solid var(--accent-emerald); border-radius: 6px; padding: 5px 12px; font-size: 10.5px; font-weight: 800; color: var(--accent-emerald);">
-                    BEBAN ULTIMIT (Pu): ${currentRecord.Load_kN} kN
+                    ${isEn ? 'ULTIMATE LOAD (Pu):' : 'BEBAN ULTIMIT (Pu):'} ${currentRecord.Load_kN} kN
                 </div>
 
                 <!-- Viewport HUD Bottom Controls -->
                 <div class="viewport-hud-bottom" style="bottom: 10px;">
                     <div class="live-render-tag">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline; margin-right:4px;"><circle cx="12" cy="12" r="10"></circle><path d="m10 15 5-3-5-3v6Z"></path></svg>
-                        <span>POLA RETAK: <strong>Retak Geser Diagonal (ASTM C39 / SNI 1974)</strong></span>
+                        <span>${isEn ? 'CRACK PATTERN:' : 'POLA RETAK:'} <strong>${lMeta.crackPattern}</strong></span>
                     </div>
 
                     <div class="viewport-controls-group">
@@ -5141,89 +5240,85 @@ function renderAnalisis() {
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border-dim); padding-bottom: 12px;">
                     <div>
                         <h3 style="color: var(--cyan-neon); font-size: 16px; font-weight: 800; letter-spacing: 0.8px; margin: 0;">
-                            LAPORAN ANALISIS STRUKTUR &amp; PENGUJIAN LABORATORIUM
+                            ${isEn ? 'STRUCTURAL &amp; LABORATORY TEST ANALYSIS REPORT' : 'LAPORAN ANALISIS STRUKTUR &amp; PENGUJIAN LABORATORIUM'}
                         </h3>
                         <p style="font-size: 11.5px; color: var(--text-secondary); margin-top: 3px;">
-                            Metode: <strong style="color: #fff;">${currentRecord.method}</strong>
+                            ${isEn ? 'Method:' : 'Metode:'} <strong style="color: #fff;">${lMeta.methodLabel}</strong>
                         </p>
                     </div>
                     <span style="background: rgba(16, 185, 129, 0.2); color: var(--accent-emerald); border: 1px solid var(--accent-emerald); padding: 5px 12px; border-radius: 6px; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; gap: 5px;">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg> STATUS: TERVALIDASI SNI / ASTM
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg> ${isEn ? 'STATUS: SNI / ASTM VERIFIED' : 'STATUS: TERVALIDASI SNI / ASTM'}
                     </span>
                 </div>
 
                 <!-- 4 KPI Metrics Grid -->
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 18px;">
                     <div class="kpi-stat-card">
-                        <div style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Kuat Tekan Akhir (f'c / K)</div>
+                        <div style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">${isEn ? "Final Strength (f'c / K)" : "Kuat Tekan Akhir (f'c / K)"}</div>
                         <div style="font-size: 22px; font-weight: 900; color: var(--cyan-neon); margin-top: 2px;">
                             ${currentRecord.fcFinal} <span style="font-size: 12px; font-weight: 700; color: var(--text-secondary);">MPa</span>
                         </div>
                     </div>
                     <div class="kpi-stat-card">
-                        <div style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Kapasitas Beban Ultimit (Pu)</div>
+                        <div style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">${isEn ? 'Ultimate Load Capacity (Pu)' : 'Kapasitas Beban Ultimit (Pu)'}</div>
                         <div style="font-size: 22px; font-weight: 900; color: var(--accent-emerald); margin-top: 2px;">
                             ${currentRecord.Load_kN} <span style="font-size: 12px; font-weight: 700; color: var(--text-secondary);">kN</span>
                         </div>
                     </div>
                     <div class="kpi-stat-card">
-                        <div style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Modulus Elastisitas (Ec)</div>
+                        <div style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">${isEn ? 'Modulus of Elasticity (Ec)' : 'Modulus Elastisitas (Ec)'}</div>
                         <div style="font-size: 22px; font-weight: 900; color: var(--accent-gold); margin-top: 2px;">
-                            ${ecVal.toLocaleString()} <span style="font-size: 12px; font-weight: 700; color: var(--text-secondary);">MPa</span>
+                            ${ecVal.toLocaleString(loc)} <span style="font-size: 12px; font-weight: 700; color: var(--text-secondary);">MPa</span>
                         </div>
                     </div>
                     <div class="kpi-stat-card">
-                        <div style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Energi Rekah (Gf)</div>
+                        <div style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">${isEn ? 'Fracture Energy (Gf)' : 'Energi Rekah (Gf)'}</div>
                         <div style="font-size: 22px; font-weight: 900; color: #c084fc; margin-top: 2px;">
                             128.4 <span style="font-size: 12px; font-weight: 700; color: var(--text-secondary);">N/m</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- 6 Comprehensive Engineering Data Cards -->
+                <!-- Engineering Data Cards -->
                 <div style="display: flex; flex-direction: column; gap: 10px;">
                     <div class="sni-spec-block" style="border-left-color: #3b82f6;">
-                        <strong style="color: #60a5fa;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg> 1. Standar SNI &amp; ASTM yang Dipakai:</strong>
+                        <strong style="color: #60a5fa;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg> ${isEn ? '1. Applicable SNI &amp; ASTM Standards:' : '1. Standar SNI &amp; ASTM yang Dipakai:'}</strong>
                         <span style="color: #f1f5f9; font-family: var(--font-mono); font-size: 11.5px;">${currentRecord.sni}</span>
                     </div>
 
-<div id="sni-math-dynamic-wrapper">${renderTidySNIFormulas(currentRecord, isSilinder)}</div>
+                    <div id="sni-math-dynamic-wrapper">${renderTidySNIFormulas(currentRecord, isSilinder)}</div>
 
                     <div class="sni-spec-block" style="border-left-color: #f59e0b;">
-                        <strong style="color: #fbbf24;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg> 3. Parameter Mesin Uji TEST MARK:</strong>
-                        <span style="color: #f1f5f9; font-size: 11.5px;">${currentRecord.machine}</span>
+                        <strong style="color: #fbbf24;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg> ${isEn ? '3. TEST MARK Machine Parameters:' : '3. Parameter Mesin Uji TEST MARK:'}</strong>
+                        <span style="color: #f1f5f9; font-size: 11.5px;">${lMeta.machine}</span>
                     </div>
 
                     <div class="sni-spec-block" style="border-left-color: #ef4444;">
-                        <strong style="color: #f87171;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg> 4. Kalibrasi Data Uji Laboratorium Akreditasi:</strong>
-                        <span style="color: #f1f5f9; font-size: 11.5px;">${currentRecord.calibration}</span>
+                        <strong style="color: #f87171;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg> ${isEn ? '4. Accredited Laboratory Data Calibration:' : '4. Kalibrasi Data Uji Laboratorium Akreditasi:'}</strong>
+                        <span style="color: #f1f5f9; font-size: 11.5px;">${lMeta.calibration}</span>
                     </div>
 
                     <div class="sni-spec-block" style="border-left-color: #a855f7;">
-                        <strong style="color: #c084fc;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><path d="M10 2v7.31"></path><path d="M14 9.3V1.99"></path><path d="M8.5 2h7"></path><path d="M14 9.3a6.5 6.5 0 1 1-4 0"></path><path d="M5.52 16h12.96"></path></svg> 5. Formulasi Bahan Inovasi &amp; Admixture:</strong>
-                        <span style="color: #f1f5f9; font-size: 11.5px;"><strong>${currentRecord.inovasi}</strong>: ${currentRecord.inovasiInfo}</span>
+                        <strong style="color: #c084fc;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><path d="M10 2v7.31"></path><path d="M14 9.3V1.99"></path><path d="M8.5 2h7"></path><path d="M14 9.3a6.5 6.5 0 1 1-4 0"></path><path d="M5.52 16h12.96"></path></svg> ${isEn ? '5. Material Innovation &amp; Admixture Formulation:' : '5. Formulasi Bahan Inovasi &amp; Bahan Tambah:'}</strong>
+                        <span style="color: #f1f5f9; font-size: 11.5px;"><strong>${currentRecord.inovasi}</strong>: ${lMeta.inovasiInfo}</span>
                     </div>
 
                     <div class="sni-spec-block" style="border-left-color: var(--cyan-neon);">
-                        <strong style="color: var(--cyan-neon);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg> 6. Diagnosis Pola Keruntuhan &amp; Kurva Deformasi:</strong>
-                        <p style="color: #f1f5f9; font-size: 11.5px; margin-bottom: 8px;">${currentRecord.failureDiag}</p>
+                        <strong style="color: var(--cyan-neon);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg> ${isEn ? '6. Failure Mode Diagnosis &amp; Deformation Curve:' : '6. Diagnosis Pola Keruntuhan &amp; Kurva Deformasi:'}</strong>
+                        <p style="color: #f1f5f9; font-size: 11.5px; margin-bottom: 8px;">${lMeta.failureDiag}</p>
                         
-                        <!-- Stress-Strain Constitutive Response Curve Diagram -->
                         <div class="chart-container-box" style="height: 140px; background: rgba(9, 16, 34, 0.95); border: 1px solid var(--border-dim); border-radius: 8px; padding: 10px;">
                             <svg width="100%" height="100%" viewBox="0 0 400 120" preserveAspectRatio="none">
                                 <line x1="30" y1="105" x2="380" y2="105" stroke="#475569" stroke-width="1.2"/>
                                 <line x1="30" y1="10" x2="30" y2="105" stroke="#475569" stroke-width="1.2"/>
-                                <text x="380" y="116" fill="#94a3b8" font-size="8.5" text-anchor="end">Regangan (Strain &#949;)</text>
-                                <text x="32" y="14" fill="#94a3b8" font-size="8.5">Tegangan (Stress &#963; - MPa)</text>
+                                <text x="380" y="116" fill="#94a3b8" font-size="8.5" text-anchor="end">${isEn ? 'Strain (&#949;)' : 'Regangan (&#949;)'}</text>
+                                <text x="32" y="14" fill="#94a3b8" font-size="8.5">${isEn ? 'Stress (&#963; - MPa)' : 'Tegangan (&#963; - MPa)'}</text>
                                 
-                                <!-- Constitutive Stress-Strain Path -->
                                 <path d="M 30 105 Q 120 30, 200 24 T 350 75" fill="none" stroke="var(--cyan-neon)" stroke-width="2.5" filter="drop-shadow(0 0 4px #00f0ff)"/>
                                 
-                                <!-- Yield Peak Point -->
                                 <circle cx="200" cy="24" r="4" fill="#10b981"/>
                                 <text x="200" y="18" fill="#10b981" font-size="8" font-weight="800" text-anchor="middle">f'c = ${currentRecord.fcFinal} MPa</text>
                                 
-                                <!-- Ultimate Strain Limit -->
                                 <circle cx="350" cy="75" r="3.5" fill="#ef4444"/>
                                 <text x="350" y="90" fill="#ef4444" font-size="8" text-anchor="middle">&#949;_u = 0.0035</text>
                             </svg>
@@ -5234,66 +5329,70 @@ function renderAnalisis() {
         </div>
     `;
 
-    // RIGHT CONTROL PANEL (MATCHING IMAGE 1 EXACTLY)
+    // RIGHT CONTROL PANEL
+    const recBars = parseInt(currentRecord.nBars, 10);
+    const recIsPlain = (recBars === 0 || (parseFloat(currentRecord.tulanganDiameter) || 0) <= 0);
+    const recBarsLabel = recIsPlain
+        ? (isEn ? '0 Bars / Plain Concrete (No Rebar)' : '0 Batang / Beton Polos (Tanpa Tulangan)')
+        : (isEn ? `${recBars || 4} Bars` : `${recBars || 4} Batang`);
+
     panelView.innerHTML = `
-        <!-- CARD 1: TEST HISTORY ARCHIVE -->
         <div class="panel-card">
             <div class="card-title" style="display:flex; justify-content:space-between; align-items:center;">
                 <span style="display:flex; align-items:center; gap:8px;">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--cyan-neon)" stroke-width="2.2"><path d="M21 8v13H3V8"></path><path d="M1 3h22v5H1z"></path><path d="M10 12h4"></path></svg>
-                    TEST HISTORY ARCHIVE
+                    ${isEn ? 'TEST HISTORY ARCHIVE' : 'ARSIP RIWAYAT PENGUJIAN'}
                 </span>
-                <button onclick="clearTestHistory()" title="Bersihkan Seluruh Riwayat Pengujian" style="background:rgba(239, 68, 68, 0.15); border:1px solid rgba(239, 68, 68, 0.35); color:#fca5a5; cursor:pointer; font-size:10.5px; font-weight:700; display:flex; align-items:center; gap:4px; padding:3px 8px; border-radius:5px; transition:all 0.2s;" onmouseover="this.style.background='rgba(239, 68, 68, 0.35)'" onmouseout="this.style.background='rgba(239, 68, 68, 0.15)'">
+                <button onclick="clearTestHistory()" title="${isEn ? 'Clear all test history' : 'Bersihkan seluruh riwayat pengujian'}" style="background:rgba(239, 68, 68, 0.15); border:1px solid rgba(239, 68, 68, 0.35); color:#fca5a5; cursor:pointer; font-size:10.5px; font-weight:700; display:flex; align-items:center; gap:4px; padding:3px 8px; border-radius:5px; transition:all 0.2s;" onmouseover="this.style.background='rgba(239, 68, 68, 0.35)'" onmouseout="this.style.background='rgba(239, 68, 68, 0.15)'">
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                    Reset
+                    ${isEn ? 'Reset' : 'Hapus'}
                 </button>
             </div>
             <div class="input-group">
-                <label>Select Stored Test Result</label>
+                <label>${isEn ? 'Select Stored Test Result' : 'Pilih Hasil Pengujian Tersimpan'}</label>
                 <select class="custom-select" id="analisis-dropdown" onchange="activeTestedIndex = parseInt(this.value) || 0; renderAnalisis();">
                     ${testedDropdownHtml}
                 </select>
             </div>
         </div>
 
-        <!-- CARD 2: SELECTED SPECIMEN PARAMETERS -->
         <div class="panel-card">
             <div class="card-title">
                 <span style="display:flex; align-items:center; gap:8px;">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--cyan-neon)" stroke-width="2.2"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
-                    SELECTED SPECIMEN PARAMETERS
+                    ${isEn ? 'SELECTED SPECIMEN PARAMETERS' : 'PARAMETER BENDA UJI TERPILIH'}
                 </span>
             </div>
-            <div class="spec-item"><span class="spec-label">Element Type:</span> <span class="spec-value">${currentRecord.materialName}</span></div>
-            <div class="spec-item"><span class="spec-label">Reinforcement Bars:</span> <span class="spec-value" style="color:var(--accent-gold); font-weight:800;">${(currentRecord.nBars === 0 || currentRecord.tulanganDiameter <= 0) ? '0 Bars / Plain Concrete (No Rebar)' : `${currentRecord.nBars || 4} Bars`}</span></div>
-            <div class="spec-item"><span class="spec-label">Material Innovation:</span> <span class="spec-value" style="color: #c084fc;">${currentRecord.inovasi}</span></div>
-            <div class="spec-item"><span class="spec-label">Compressive Strength:</span> <span class="spec-value" style="color: var(--accent-emerald); font-weight: 800;">${currentRecord.fcFinal} MPa</span></div>
-            <div class="spec-item"><span class="spec-label">Water-Cement Ratio (w/c):</span> <span class="spec-value">${currentRecord.wc}</span></div>
-            <div class="spec-item"><span class="spec-label">Curing Age:</span> <span class="spec-value">${currentRecord.curing || 7} Days</span></div>
+            <div class="spec-item"><span class="spec-label">${isEn ? 'Element Type:' : 'Tipe Elemen:'}</span> <span class="spec-value">${lMeta.elementTypeLabel}</span></div>
+            <div class="spec-item"><span class="spec-label">${isEn ? 'Reinforcement Bars:' : 'Tulangan Baja:'}</span> <span class="spec-value" style="color:var(--accent-gold); font-weight:800;">${recBarsLabel}</span></div>
+            <div class="spec-item"><span class="spec-label">${isEn ? 'Material Innovation:' : 'Inovasi Material:'}</span> <span class="spec-value" style="color: #c084fc;">${currentRecord.inovasi}</span></div>
+            <div class="spec-item"><span class="spec-label">${isEn ? 'Compressive Strength:' : 'Kuat Tekan:'}</span> <span class="spec-value" style="color: var(--accent-emerald); font-weight: 800;">${currentRecord.fcFinal} MPa</span></div>
+            <div class="spec-item"><span class="spec-label">${isEn ? 'Water-Cement Ratio (w/c):' : 'Rasio Air-Semen (FAS):'}</span> <span class="spec-value">${currentRecord.wc}</span></div>
+            <div class="spec-item"><span class="spec-label">${isEn ? 'Curing Age:' : 'Umur Perawatan:'}</span> <span class="spec-value">${currentRecord.curing || 7} ${isEn ? 'Days' : 'Hari'}</span></div>
         </div>
 
-        <!-- CARD 3: TECHNICAL COMPLIANCE -->
         <div class="panel-card">
             <div class="card-title">
                 <span style="display:flex; align-items:center; gap:8px;">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--cyan-neon)" stroke-width="2.2"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
-                    TECHNICAL COMPLIANCE
+                    ${isEn ? 'TECHNICAL COMPLIANCE' : 'KEPATUHAN TEKNIS'}
                 </span>
             </div>
             <p style="font-size: 11.5px; color: var(--text-secondary); line-height: 1.5; margin: 0;">
-                Specimen complies with ACI 318-19 and SNI 2847:2019 minimum concrete strength criteria for structural load-bearing components.
+                ${isEn
+                    ? 'Specimen complies with ACI 318-19 and SNI 2847:2019 minimum concrete strength criteria for structural load-bearing components.'
+                    : 'Benda uji memenuhi kriteria kuat tekan minimum ACI 318-19 dan SNI 2847:2019 untuk komponen struktur pemikul beban.'}
             </p>
         </div>
 
-        <!-- QUICK ACTIONS BUTTONS -->
         <button class="btn-action" onclick="printReportPDF()" style="margin-bottom: 8px;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg> Cetak Laporan (Print / PDF)
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg> ${isEn ? 'Print Report (PDF)' : 'Cetak Laporan (PDF)'}
         </button>
         <button class="btn-action" onclick="exportToExcelCSV()" style="margin-bottom: 8px; background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg> Ekspor Data Hasil Uji (.csv)
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg> ${isEn ? 'Export Test Results (.csv)' : 'Ekspor Data Hasil Uji (.csv)'}
         </button>
         <button class="btn-action" onclick="switchTab(document.querySelectorAll('.btn-nav')[2], 'pengujian')" style="background: rgba(18, 33, 66, 0.95); border: 1px solid var(--border-bright);">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg> Kembali ke Lab Testing
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right:6px;"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg> ${isEn ? 'Back to Lab Testing' : 'Kembali ke Pengujian Lab'}
         </button>
     `;
 }
