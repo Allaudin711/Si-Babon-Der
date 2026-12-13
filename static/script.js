@@ -1037,6 +1037,13 @@ function stopBattleMusic() {
         clearInterval(battleIntervalHandle);
         battleIntervalHandle = null;
     }
+    if (typeof battleControllerAiTimer !== 'undefined' && battleControllerAiTimer) {
+        clearTimeout(battleControllerAiTimer);
+        battleControllerAiTimer = null;
+    }
+    if (typeof clearUltimateCooldownTimers === 'function') {
+        clearUltimateCooldownTimers();
+    }
 
     if (typeof detachBattleControllerKeys === 'function') {
         detachBattleControllerKeys();
@@ -3152,6 +3159,12 @@ function renderLossMaterial() {
 let battleRenderMode = '3d'; // '3d' | '2d'
 let battleWebGLUnavailable = false;
 let battleIntervalHandle = null;
+let battleControllerAiTimer = null;
+let battleUltimateCooldownHandle = null;
+
+const BATTLE_ARENA_MOVE_RADIUS = 6.85;
+const BATTLE_CONTROLLER_START_X = 4.35;
+const BATTLE_ULTIMATE_COOLDOWN_MS = 15000; // 15s cooldown (~33x basic attack 450ms cooldown)
 
 const battleControllerState = {
     keys: { w: false, a: false, s: false, d: false, arrowUp: false, arrowDown: false },
@@ -3159,12 +3172,22 @@ const battleControllerState = {
     shieldGraceUntil: 0,
     shieldReleaseTimer: null,
     lastAttackAt: 0,
+    ultimateReadyAt: 0,
+    enemyTelegraphUntil: 0,
+    enemyPhase2Active: false,
     listenersAttached: false,
-    heroX: -2.95,
+    heroX: -BATTLE_CONTROLLER_START_X,
     heroZ: 0,
-    enemyX: 2.95,
+    enemyX: BATTLE_CONTROLLER_START_X,
     enemyZ: 0
 };
+
+function clearUltimateCooldownTimers() {
+    if (battleUltimateCooldownHandle) {
+        clearInterval(battleUltimateCooldownHandle);
+        battleUltimateCooldownHandle = null;
+    }
+}
 
 function resetBattleControllerMotion() {
     battleControllerState.keys = { w: false, a: false, s: false, d: false, arrowUp: false, arrowDown: false };
@@ -3175,10 +3198,14 @@ function resetBattleControllerMotion() {
         battleControllerState.shieldReleaseTimer = null;
     }
     battleControllerState.lastAttackAt = 0;
-    battleControllerState.heroX = -2.95;
+    battleControllerState.ultimateReadyAt = 0;
+    battleControllerState.enemyTelegraphUntil = 0;
+    battleControllerState.enemyPhase2Active = false;
+    battleControllerState.heroX = -BATTLE_CONTROLLER_START_X;
     battleControllerState.heroZ = 0;
-    battleControllerState.enemyX = 2.95;
+    battleControllerState.enemyX = BATTLE_CONTROLLER_START_X;
     battleControllerState.enemyZ = 0;
+    clearUltimateCooldownTimers();
 }
 
 /** Returns 100% single-language localized UI dictionary for Structural Battle. */
@@ -3205,19 +3232,19 @@ function getBattleLocalizedTexts() {
         viewTitle: isEn ? 'Switch between 3D WebGL Arena and 2D Classic View' : 'Ganti antara Arena WebGL 3D dan Tampilan Klasik 2D',
         webglFallbackMsg: isEn ? 'WebGL unavailable; switched to 2D Arena view' : 'WebGL tidak tersedia; beralih ke tampilan Arena 2D',
         cameraHint: isEn ? 'Drag to orbit camera • Scroll to zoom • Hover fighter to inspect' : 'Seret untuk memutar kamera • Gulir untuk perbesar • Arahkan kursor ke petarung',
-        ctrlMove: isEn ? 'Move' : 'Gerak',
-        ctrlAttack: isEn ? 'Attack' : 'Serang',
-        ctrlShield: isEn ? 'Shield' : 'Perisai',
-        ctrlShieldOn: isEn ? 'SHIELD ACTIVE' : 'PERISAI AKTIF',
-        ctrlReady: isEn ? 'PILOT READY' : 'PILOT SIAP',
         blockedTag: isEn ? 'BLOCKED' : 'TERTAHAN',
+        parriedTag: isEn ? 'PARRIED!' : 'TERTANGKIS!',
+        heavyTelegraphTag: isEn ? '⚠ HEAVY STRIKE INCOMING!' : '⚠ SERANGAN BERAT DATANG!',
+        phase2Alert: isEn ? '🔥 BOSS ENRAGED (PHASE 2)! Attack speed and damage increased!' : '🔥 BOS MENGAMUK (FASE 2)! Kecepatan dan daya serang meningkat!',
         specialBtn: isEn ? 'HYDRAULIC OVERLOAD (SPECIAL)' : 'OVERLOAD HIDROLIK (SPESIAL)',
+        specialBtnReadyCtrl: isEn ? 'HYDRAULIC OVERLOAD [E / SPACE]' : 'OVERLOAD HIDROLIK [E / SPASI]',
+        specialCooldownUnit: isEn ? 's' : 'd',
         idleLogDefault: isEn
             ? 'Select Hero, Concrete Specimen, and Boss Machine, then press Start Tournament Match!'
             : 'Pilih Hero, Benda Uji Beton, dan Mesin Lawan, lalu tekan Mulai Pertandingan Turnamen!',
         controllerIdleDefault: isEn
-            ? 'Controller Mode ready (3x HP): Press Start Match, then use WASD to move, ArrowUp to attack, ArrowDown to shield!'
-            : 'Mode Kontroler siap (HP 3x): Tekan Mulai Pertandingan, lalu gunakan WASD untuk bergerak, Panah Atas menyerang, Panah Bawah bertahan!',
+            ? 'Controller Mode ready (Tough Boss AI): Press Start Match and check Tool Guide in header for controls!'
+            : 'Mode Kontroler siap (AI Bos Tangguh): Tekan Mulai Pertandingan dan lihat Panduan Fitur di header untuk kontrol!',
         panelTitle: isEn ? 'Structural Battle & Tournament' : 'Pertempuran & Turnamen Struktural',
         tierHint: isEn ? 'Tier: Premier League' : 'Kelas: Liga Utama',
         matchModeLabel: isEn ? 'Select Match Mode' : 'Pilih Mode Pertandingan',
@@ -3742,9 +3769,9 @@ const battle3DEngine = {
 
             const scene = new THREE.Scene();
             scene.background = new THREE.Color(0x091224);
-            scene.fog = new THREE.FogExp2(0x091224, 0.036);
+            scene.fog = new THREE.FogExp2(0x091224, 0.022);
 
-            const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 80);
+            const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 100);
             this._buildArenaEnvironment(scene, disposables);
 
             const heroRig = buildHero3DFighter(battleState.selectedHero, disposables);
@@ -3816,13 +3843,14 @@ const battle3DEngine = {
             this.raycaster = new THREE.Raycaster();
             this.pointerNdc = new THREE.Vector2(-99, -99);
             this.hoveredSide = null;
+            const defaultCamDist = battleState.competitionMode === 'controller' ? 12.6 : 10.6;
             this.cameraState = {
                 yaw: 0,
-                pitch: 0.31,
-                distance: 9.4,
+                pitch: 0.35,
+                distance: defaultCamDist,
                 targetYaw: 0,
-                targetPitch: 0.31,
-                targetDistance: 9.4,
+                targetPitch: 0.35,
+                targetDistance: defaultCamDist,
                 shakeTime: 0,
                 shakeMagnitude: 0
             };
@@ -3861,42 +3889,42 @@ const battle3DEngine = {
         keyLight.shadow.mapSize.set(512, 512);
         scene.add(keyLight);
 
-        const heroRimLight = new THREE.PointLight(battleState.selectedHero === 'The SalBaut' ? 0xf59e0b : 0x00f0ff, 1.6, 12);
-        heroRimLight.position.set(-4.2, 3.2, 1.8);
+        const heroRimLight = new THREE.PointLight(battleState.selectedHero === 'The SalBaut' ? 0xf59e0b : 0x00f0ff, 1.75, 16);
+        heroRimLight.position.set(-5.8, 3.6, 2.4);
         scene.add(heroRimLight);
 
-        const enemyRimLight = new THREE.PointLight(0x22c55e, 1.6, 12);
-        enemyRimLight.position.set(4.2, 3.2, 1.8);
+        const enemyRimLight = new THREE.PointLight(0x22c55e, 1.75, 16);
+        enemyRimLight.position.set(5.8, 3.6, 2.4);
         scene.add(enemyRimLight);
 
-        // Dark slate arena deck
+        // Wide dark slate arena deck for spacious Controller maneuvering
         const floorMat = createSteelMaterial(disposables, 0x0e1930, 0.35, 0.72);
-        const floor = new THREE.Mesh(disposables.trackGeo(new THREE.CylinderGeometry(7.2, 7.6, 0.28, 48)), floorMat);
-        floor.position.y = -0.14;
+        const floor = new THREE.Mesh(disposables.trackGeo(new THREE.CylinderGeometry(11.4, 12.0, 0.3, 56)), floorMat);
+        floor.position.y = -0.15;
         floor.receiveShadow = true;
         scene.add(floor);
 
-        // Structural glowing arena ring
+        // Expanded structural glowing arena perimeter ring
         const ringMat = createSteelMaterial(disposables, 0x38bdf8, 0.3, 0.2, 0x00f0ff, 0.9);
-        const arenaRing = new THREE.Mesh(disposables.trackGeo(new THREE.TorusGeometry(4.75, 0.045, 10, 64)), ringMat);
+        const arenaRing = new THREE.Mesh(disposables.trackGeo(new THREE.TorusGeometry(7.65, 0.055, 10, 72)), ringMat);
         arenaRing.rotation.x = Math.PI / 2;
         arenaRing.position.y = 0.02;
         scene.add(arenaRing);
         this.arenaRing = arenaRing;
 
-        const grid = new THREE.GridHelper(13, 18, 0x1e40af, 0x172554);
+        const grid = new THREE.GridHelper(20, 24, 0x1e40af, 0x172554);
         grid.position.y = 0.01;
         scene.add(grid);
 
-        // Corner industrial structural pylons framing the stage
+        // Corner industrial structural pylons framing the expanded arena
         const pylonMat = createSteelMaterial(disposables, 0x1e293b, 0.75, 0.35);
         const beaconMat = createSteelMaterial(disposables, 0xf59e0b, 0.2, 0.2, 0xf59e0b, 1.2);
-        [[-5.4, -3.2], [5.4, -3.2], [-5.4, 3.2], [5.4, 3.2]].forEach(([px, pz]) => {
-            const pylon = new THREE.Mesh(disposables.trackGeo(new THREE.BoxGeometry(0.32, 2.2, 0.32)), pylonMat);
-            pylon.position.set(px, 1.1, pz);
+        [[-8.2, -5.2], [8.2, -5.2], [-8.2, 5.2], [8.2, 5.2]].forEach(([px, pz]) => {
+            const pylon = new THREE.Mesh(disposables.trackGeo(new THREE.BoxGeometry(0.38, 2.5, 0.38)), pylonMat);
+            pylon.position.set(px, 1.25, pz);
             scene.add(pylon);
-            const beacon = new THREE.Mesh(disposables.trackGeo(new THREE.BoxGeometry(0.24, 0.14, 0.24)), beaconMat);
-            beacon.position.set(px, 2.25, pz);
+            const beacon = new THREE.Mesh(disposables.trackGeo(new THREE.BoxGeometry(0.28, 0.16, 0.28)), beaconMat);
+            beacon.position.set(px, 2.58, pz);
             scene.add(beacon);
         });
     },
@@ -3942,12 +3970,12 @@ const battle3DEngine = {
         };
         const onWheel = (e) => {
             e.preventDefault();
-            this.cameraState.targetDistance = clamp(this.cameraState.targetDistance + e.deltaY * 0.004, 7.4, 12.2);
+            this.cameraState.targetDistance = clamp(this.cameraState.targetDistance + e.deltaY * 0.005, 7.8, 16.5);
         };
         const onDblClick = () => {
             this.cameraState.targetYaw = 0;
-            this.cameraState.targetPitch = 0.31;
-            this.cameraState.targetDistance = 9.4;
+            this.cameraState.targetPitch = 0.35;
+            this.cameraState.targetDistance = battleState.competitionMode === 'controller' ? 12.6 : 10.6;
         };
         const onResize = () => this.resize();
         const onContextLost = (e) => {
@@ -4099,40 +4127,48 @@ const battle3DEngine = {
         this._publishDebug(true, `hit:${side}:${isCritical ? 'crit' : 'norm'}`);
     },
 
+    triggerEnemyTelegraph(durationMs = 460) {
+        if (!this.active) return;
+        const pos = this._getFighterAnchor('enemy');
+        battleControllerState.enemyTelegraphUntil = performance.now() + durationMs;
+        this._spawnSparks(pos.x, 2.25, pos.z, 12, 0xf97316);
+        this._publishDebug(true, 'boss:telegraph');
+    },
+
     triggerSpecialAttack() {
         if (!this.active || !this.scene || !this.disposables) return;
-        this.fighterStates.hero.lunge = 1.45;
-        this.cameraState.shakeTime = 0.55;
-        this.cameraState.shakeMagnitude = 0.32;
+        this.fighterStates.hero.lunge = 1.65;
+        this.cameraState.shakeTime = 0.65;
+        this.cameraState.shakeMagnitude = 0.4;
 
         const hPos = this._getFighterAnchor('hero');
         const ePos = this._getFighterAnchor('enemy');
         const midX = (hPos.x + ePos.x) * 0.5;
         const midZ = (hPos.z + ePos.z) * 0.5;
-        const dist = Math.max(1.2, Math.hypot(ePos.x - hPos.x, ePos.z - hPos.z));
+        const dist = Math.max(1.4, Math.hypot(ePos.x - hPos.x, ePos.z - hPos.z));
         const yawAngle = Math.atan2(ePos.z - hPos.z, ePos.x - hPos.x);
 
-        // Dual expanding floor shockwave rings at Enemy position
-        [0xfbbf24, 0x00f0ff].forEach((col, i) => {
-            const mat = this.disposables.trackMat(new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
-            const ring = new THREE.Mesh(this.disposables.trackGeo(new THREE.RingGeometry(0.35, 0.56, 36)), mat);
+        // Triple expanding floor shockwave rings spanning hero -> boss impact zone
+        [0xfbbf24, 0x00f0ff, 0xf97316].forEach((col, i) => {
+            const mat = this.disposables.trackMat(new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.92, side: THREE.DoubleSide }));
+            const ring = new THREE.Mesh(this.disposables.trackGeo(new THREE.RingGeometry(0.45, 0.72, 40)), mat);
             ring.rotation.x = -Math.PI / 2;
-            ring.position.set(ePos.x, 0.06 + i * 0.05, ePos.z);
+            ring.position.set(i === 1 ? hPos.x : ePos.x, 0.06 + i * 0.05, i === 1 ? hPos.z : ePos.z);
             this.scene.add(ring);
-            this.shockwaves.push({ mesh: ring, age: -i * 0.08, maxAge: 0.72 });
+            this.shockwaves.push({ mesh: ring, age: -i * 0.07, maxAge: 0.85 });
         });
 
         // High-energy hydraulic overload beam aimed Hero -> Enemy
-        const beamMat = this.disposables.trackMat(new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.92 }));
-        const beam = new THREE.Mesh(this.disposables.trackGeo(new THREE.CylinderGeometry(0.18, 0.28, dist, 12)), beamMat);
+        const beamMat = this.disposables.trackMat(new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.94 }));
+        const beam = new THREE.Mesh(this.disposables.trackGeo(new THREE.CylinderGeometry(0.24, 0.36, dist, 14)), beamMat);
         beam.rotation.z = Math.PI / 2;
         beam.rotation.y = -yawAngle;
         beam.position.set(midX, 1.85, midZ);
         this.scene.add(beam);
-        this.beams.push({ mesh: beam, age: 0, maxAge: 0.45 });
+        this.beams.push({ mesh: beam, age: 0, maxAge: 0.52 });
 
-        this._spawnSparks(ePos.x, 1.85, ePos.z, 26, 0xfbbf24);
-        this._spawnSparks(ePos.x, 1.65, ePos.z, 14, 0x00f0ff);
+        this._spawnSparks(ePos.x, 1.85, ePos.z, 32, 0xfbbf24);
+        this._spawnSparks(ePos.x, 1.65, ePos.z, 18, 0x00f0ff);
         this._publishDebug(true, 'special:hydraulic_overload');
     },
 
@@ -4194,7 +4230,7 @@ const battle3DEngine = {
         const enemySt = this.fighterStates.enemy;
         if (!heroSt || heroSt.knockedOut) return;
 
-        // WASD screen-space arena movement (X = left/right, Z = depth away/toward camera)
+        // WASD screen-space arena movement across expanded 6.85-radius arena deck
         const k = battleControllerState.keys;
         let moveX = (k.d ? 1 : 0) - (k.a ? 1 : 0);
         let moveZ = (k.s ? 1 : 0) - (k.w ? 1 : 0);
@@ -4203,45 +4239,58 @@ const battle3DEngine = {
             const len = Math.hypot(moveX, moveZ) || 1;
             moveX /= len;
             moveZ /= len;
-            const speed = battleControllerState.isShielding ? 2.05 : 3.9;
+            const speed = battleControllerState.isShielding ? 2.3 : 4.65;
             battleControllerState.heroX += moveX * speed * dt;
             battleControllerState.heroZ += moveZ * speed * dt;
             moving = true;
         }
 
-        // Clamp hero inside circular arena deck (radius <= 4.15)
+        // Clamp hero inside expanded circular arena bounds
         const heroRadius = Math.hypot(battleControllerState.heroX, battleControllerState.heroZ);
-        if (heroRadius > 4.15) {
-            const scale = 4.15 / heroRadius;
+        if (heroRadius > BATTLE_ARENA_MOVE_RADIUS) {
+            const scale = BATTLE_ARENA_MOVE_RADIUS / heroRadius;
             battleControllerState.heroX *= scale;
             battleControllerState.heroZ *= scale;
         }
 
-        // Boss tracks hero smoothly at balanced spacing during Controller Mode
+        // Harder, aggressive Boss AI: closes gap relentlessly + lateral weave + Phase-2 speed boost
         if (enemySt && !enemySt.knockedOut) {
+            const isPhase2 = enemySt.hpRatio <= 0.5;
+            const isTelegraphing = battleControllerState.enemyTelegraphUntil > performance.now();
             const dx = battleControllerState.heroX - battleControllerState.enemyX;
             const dz = battleControllerState.heroZ - battleControllerState.enemyZ;
             const dist = Math.hypot(dx, dz) || 1;
-            if (dist > 3.15) {
-                battleControllerState.enemyX += (dx / dist) * 0.95 * dt;
-                battleControllerState.enemyZ += (dz / dist) * 0.95 * dt;
-            } else if (dist < 1.85) {
-                battleControllerState.enemyX -= (dx / dist) * 1.15 * dt;
-                battleControllerState.enemyZ -= (dz / dist) * 1.15 * dt;
+            const pursueSpeed = isPhase2 ? 2.15 : 1.5;
+
+            if (!isTelegraphing) {
+                if (dist > 2.35) {
+                    battleControllerState.enemyX += (dx / dist) * pursueSpeed * dt;
+                    battleControllerState.enemyZ += (dz / dist) * pursueSpeed * dt;
+                } else if (dist < 1.55) {
+                    battleControllerState.enemyX -= (dx / dist) * 1.15 * dt;
+                    battleControllerState.enemyZ -= (dz / dist) * 1.15 * dt;
+                }
+                // Subtle lateral flank strafe to pressure static players
+                const strafe = Math.sin(performance.now() * 0.0018) * (isPhase2 ? 0.95 : 0.55);
+                battleControllerState.enemyX += (-dz / dist) * strafe * dt;
+                battleControllerState.enemyZ += (dx / dist) * strafe * dt;
             }
+
+            const enemyMaxRad = BATTLE_ARENA_MOVE_RADIUS - 0.15;
             const enemyRad = Math.hypot(battleControllerState.enemyX, battleControllerState.enemyZ);
-            if (enemyRad > 4.0) {
-                battleControllerState.enemyX *= 4.0 / enemyRad;
-                battleControllerState.enemyZ *= 4.0 / enemyRad;
+            if (enemyRad > enemyMaxRad) {
+                battleControllerState.enemyX *= enemyMaxRad / enemyRad;
+                battleControllerState.enemyZ *= enemyMaxRad / enemyRad;
             }
+            enemySt.moveSpeed = isTelegraphing ? 0 : 1;
         }
 
         // Maintain minimum collision separation between fighters
         const sepX = battleControllerState.heroX - battleControllerState.enemyX;
         const sepZ = battleControllerState.heroZ - battleControllerState.enemyZ;
         const sepDist = Math.hypot(sepX, sepZ);
-        if (sepDist > 0.0001 && sepDist < 1.35) {
-            const push = 1.35 - sepDist;
+        if (sepDist > 0.0001 && sepDist < 1.4) {
+            const push = 1.4 - sepDist;
             battleControllerState.heroX += (sepX / sepDist) * push;
             battleControllerState.heroZ += (sepZ / sepDist) * push;
         }
@@ -4308,16 +4357,18 @@ const battle3DEngine = {
         rig.root.rotation.x = st.hitTime > 0 ? -0.16 : tiltLean;
         rig.root.rotation.z = st.hitTime > 0 ? Math.sin(timeSec * 40) * 0.08 : 0;
 
-        // Articulated torso, head, arms, legs
-        const stoop = st.hpRatio < 0.35 ? 0.14 : 0;
+        // Articulated torso, head, arms, legs + Boss telegraph slam wind-up
+        const isEnemyTelegraph = !isHero && battleControllerState.enemyTelegraphUntil > performance.now();
+        const isEnemyPhase2 = !isHero && battleState.competitionMode === 'controller' && st.hpRatio <= 0.5;
+        const stoop = isEnemyTelegraph ? -0.24 : (st.hpRatio < 0.35 ? 0.14 : 0);
         const walkSwing = st.moveSpeed ? Math.sin(timeSec * 12) * 0.55 : Math.sin(timeSec * 2.4 + phase) * 0.06;
         rig.torso.rotation.x = stoop + Math.sin(timeSec * 2.4 + phase) * 0.035;
         rig.head.rotation.y = Math.sin(timeSec * 1.3 + phase) * 0.12;
-        rig.leftArm.rotation.x = shieldBrace ? -0.95 : (Math.sin(timeSec * 2.6 + phase) * 0.14 - st.lunge * 0.65 - walkSwing * 0.45);
-        rig.rightArm.rotation.x = shieldBrace ? -0.65 : (-Math.sin(timeSec * 2.6 + phase) * 0.14 - st.lunge * 0.95 + walkSwing * 0.45);
+        rig.leftArm.rotation.x = shieldBrace ? -0.95 : isEnemyTelegraph ? -1.45 : (Math.sin(timeSec * 2.6 + phase) * 0.14 - st.lunge * 0.65 - walkSwing * 0.45);
+        rig.rightArm.rotation.x = shieldBrace ? -0.65 : isEnemyTelegraph ? -1.45 : (-Math.sin(timeSec * 2.6 + phase) * 0.14 - st.lunge * 0.95 + walkSwing * 0.45);
         rig.leftLeg.rotation.x = walkSwing;
         rig.rightLeg.rotation.x = -walkSwing;
-        if (rig.core) rig.core.rotation.y += dt * (1.8 + (1 - st.hpRatio) * 3.0);
+        if (rig.core) rig.core.rotation.y += dt * (1.8 + (isEnemyPhase2 ? 4.5 : (1 - st.hpRatio) * 3.0));
 
         // Animate 3D Shield Aura around Hero when Shielding
         if (isHero && rig.shieldAura) {
@@ -4330,7 +4381,7 @@ const battle3DEngine = {
             }
         }
 
-        // Reflect HP status & hit flash on emissive rims
+        // Reflect HP status, Boss telegraph charging, Phase-2 enrage & hit flash on emissive rims
         const hoverBoost = this.hoveredSide === rig.side ? 0.45 : 0;
         const lowHpAlert = st.hpRatio < 0.35;
         const flashOn = st.hitTime > 0 && Math.floor(st.hitTime * 28) % 2 === 0;
@@ -4338,12 +4389,15 @@ const battle3DEngine = {
             if (flashOn) {
                 entry.mat.emissive.setHex(0xef4444);
                 entry.mat.emissiveIntensity = 2.0;
+            } else if (isEnemyTelegraph) {
+                entry.mat.emissive.setHex(Math.sin(timeSec * 26) > 0 ? 0xf97316 : 0xfef08a);
+                entry.mat.emissiveIntensity = 2.35;
             } else if (shieldBrace) {
                 entry.mat.emissive.setHex(0x00f0ff);
                 entry.mat.emissiveIntensity = entry.baseIntensity * 1.35 + hoverBoost;
-            } else if (lowHpAlert) {
-                entry.mat.emissive.setHex(Math.sin(timeSec * 12) > 0 ? 0xf97316 : entry.baseColor);
-                entry.mat.emissiveIntensity = entry.baseIntensity * 1.25 + hoverBoost;
+            } else if (isEnemyPhase2 || lowHpAlert) {
+                entry.mat.emissive.setHex(Math.sin(timeSec * (isEnemyPhase2 ? 15 : 12)) > 0 ? 0xf97316 : entry.baseColor);
+                entry.mat.emissiveIntensity = entry.baseIntensity * (isEnemyPhase2 ? 1.55 : 1.25) + hoverBoost;
             } else {
                 entry.mat.emissive.setHex(entry.baseColor);
                 entry.mat.emissiveIntensity = entry.baseIntensity + hoverBoost;
@@ -4449,6 +4503,9 @@ const battle3DEngine = {
             enemyPos: { x: battleControllerState.enemyX, z: battleControllerState.enemyZ },
             shieldActive: !!battleControllerState.isShielding,
             shieldVisible: !!(this.heroRig && this.heroRig.shieldAura && this.heroRig.shieldAura.visible),
+            enemyTelegraphing: battleControllerState.enemyTelegraphUntil > performance.now(),
+            enemyPhase2: !!battleControllerState.enemyPhase2Active,
+            ultimateReadyAt: battleControllerState.ultimateReadyAt,
             disposedTotalCount: this.disposedTotalCount,
             cameraClamps: {
                 yaw: this.cameraState.targetYaw,
@@ -4508,15 +4565,46 @@ function isBattleControllerMatchActive() {
 }
 
 function updateControllerShieldHudUI() {
-    const pill = document.getElementById('ctrl-shield-status');
     const heroBox = document.getElementById('hero-fighter');
-    const txt = getBattleLocalizedTexts();
-    if (pill) {
-        pill.classList.toggle('shield-on', !!battleControllerState.isShielding);
-        pill.textContent = battleControllerState.isShielding ? txt.ctrlShieldOn : txt.ctrlReady;
-    }
     if (heroBox) {
         heroBox.classList.toggle('is-shielding', !!battleControllerState.isShielding);
+    }
+}
+
+function updateUltimateButtonUI() {
+    const skillBtn = document.getElementById('btn-special-skill');
+    if (!skillBtn) return;
+    const txt = getBattleLocalizedTexts();
+    const isCtrl = battleState.competitionMode === 'controller';
+    const readyLabel = isCtrl ? txt.specialBtnReadyCtrl : txt.specialBtn;
+    const iconHtml = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:inline; margin-right:6px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>';
+
+    if (!battleState.isBattling) {
+        skillBtn.disabled = true;
+        skillBtn.style.opacity = '0.5';
+        skillBtn.innerHTML = `${iconHtml} ${readyLabel}`;
+        return;
+    }
+
+    const remainMs = isCtrl ? Math.max(0, battleControllerState.ultimateReadyAt - performance.now()) : 0;
+    if (isCtrl) {
+        if (remainMs > 0) {
+            battleState.specialSkillReady = false;
+            skillBtn.disabled = true;
+            skillBtn.style.opacity = '0.55';
+            const secStr = (remainMs / 1000).toFixed(1) + txt.specialCooldownUnit;
+            skillBtn.innerHTML = `${iconHtml} ${readyLabel} (${secStr})`;
+        } else {
+            battleState.specialSkillReady = true;
+            skillBtn.disabled = false;
+            skillBtn.style.opacity = '1';
+            skillBtn.innerHTML = `${iconHtml} ${readyLabel}`;
+        }
+    } else {
+        const usedOnce = !battleState.specialSkillReady;
+        skillBtn.disabled = usedOnce;
+        skillBtn.style.opacity = usedOnce ? '0.5' : '1';
+        skillBtn.innerHTML = `${iconHtml} ${readyLabel}`;
     }
 }
 
@@ -4611,6 +4699,11 @@ function handleBattleControllerKeyDown(e) {
         battleControllerState.keys.arrowDown = true;
         battleControllerState.shieldGraceUntil = performance.now() + 280;
         setControllerShieldState(true);
+        return;
+    }
+    if (e.code === 'Space' || e.key === ' ' || keyLower === 'e' || e.code === 'KeyE') {
+        e.preventDefault();
+        if (!e.repeat) triggerSpecialSkill();
         return;
     }
     if (keyLower === 'w' || e.code === 'KeyW') { battleControllerState.keys.w = true; return; }
@@ -4912,12 +5005,6 @@ function renderPertempuran() {
                 ${is3DWanted ? `<div id="battle-3d-viewport" class="battle-3d-viewport"></div>
                 <div id="battle-inspect-tooltip" class="battle-inspect-tooltip hidden"></div>
                 <div id="battle-camera-hint" class="battle-camera-hint">${txt.cameraHint}</div>` : ''}
-                ${isControllerMode ? `<div id="battle-controller-hud" class="battle-controller-hud">
-                    <span class="ctrl-key-chip"><span class="ctrl-kbd">WASD</span> ${txt.ctrlMove}</span>
-                    <span class="ctrl-key-chip"><span class="ctrl-kbd">&uarr;</span> ${txt.ctrlAttack}</span>
-                    <span class="ctrl-key-chip"><span class="ctrl-kbd">&darr;</span> ${txt.ctrlShield}</span>
-                    <span id="ctrl-shield-status" class="ctrl-status-pill ${battleControllerState.isShielding ? 'shield-on' : ''}">${battleControllerState.isShielding ? txt.ctrlShieldOn : txt.ctrlReady}</span>
-                </div>` : ''}
 
                 <div class="fighter-container" id="hero-fighter">
                     <div class="hp-box">
@@ -4951,10 +5038,10 @@ function renderPertempuran() {
                 </div>
             </div>
 
-            <!-- Interactive Special Attack Button -->
+            <!-- Interactive Ultimate / Special Attack Button -->
             <div style="display: flex; gap: 12px; width: 100%; max-width: 680px; justify-content: center; z-index: 10;">
-                <button id="btn-special-skill" class="btn-action" style="max-width: 320px; padding: 9px 16px; font-size: 12px; background: linear-gradient(135deg, var(--accent-gold) 0%, #d97706 100%); color:#000;" onclick="triggerSpecialSkill()" ${!battleState.isBattling ? 'disabled' : ''}>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:inline; margin-right:6px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg> ${txt.specialBtn}
+                <button id="btn-special-skill" class="btn-action" style="max-width: 340px; padding: 9px 16px; font-size: 12px; background: linear-gradient(135deg, var(--accent-gold) 0%, #d97706 100%); color:#000;" onclick="triggerSpecialSkill()" ${!battleState.isBattling ? 'disabled' : ''}>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:inline; margin-right:6px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg> ${isControllerMode ? txt.specialBtnReadyCtrl : txt.specialBtn}
                 </button>
             </div>
 
@@ -5098,6 +5185,7 @@ function renderPertempuran() {
             if (toggleBtn) toggleBtn.style.color = 'var(--text-secondary)';
         }
     }
+    updateUltimateButtonUI();
 }
 
 function switchCompetitionMode(mode) {
@@ -5106,6 +5194,10 @@ function switchCompetitionMode(mode) {
     if (battleIntervalHandle) {
         clearInterval(battleIntervalHandle);
         battleIntervalHandle = null;
+    }
+    if (battleControllerAiTimer) {
+        clearTimeout(battleControllerAiTimer);
+        battleControllerAiTimer = null;
     }
     detachBattleControllerKeys();
     syncBattleBgmDuckState(false);
@@ -5145,25 +5237,40 @@ function spawnFloatingDamage(amount, isCritical, isHeroTarget) {
 
 function triggerSpecialSkill() {
     if (!battleState.isBattling || !battleState.specialSkillReady) return;
+    const isCtrl = battleState.competitionMode === 'controller';
+    if (isCtrl && performance.now() < battleControllerState.ultimateReadyAt) return;
     startBattleMusic();
 
     playSynthSound('special');
-    pulseBattleBgmImpactDuck(520);
+    pulseBattleBgmImpactDuck(650);
     battleState.specialSkillReady = false;
 
-    const skillBtn = document.getElementById('btn-special-skill');
-    if (skillBtn) {
-        skillBtn.disabled = true;
-        skillBtn.style.opacity = '0.5';
+    if (isCtrl) {
+        battleControllerState.ultimateReadyAt = performance.now() + BATTLE_ULTIMATE_COOLDOWN_MS;
+        clearUltimateCooldownTimers();
+        battleUltimateCooldownHandle = setInterval(() => {
+            if (!battleState.isBattling) {
+                clearUltimateCooldownTimers();
+                return;
+            }
+            updateUltimateButtonUI();
+            if (performance.now() >= battleControllerState.ultimateReadyAt) {
+                clearUltimateCooldownTimers();
+            }
+        }, 100);
     }
+    updateUltimateButtonUI();
 
     if (battle3DEngine.active) {
         battle3DEngine.triggerSpecialAttack();
     }
 
     const mat = storedConcreteList[battleState.selectedMaterialIndex];
-    const calc = calculateAdvancedStrength(mat);
-    const specialDamage = Math.round(parseFloat(calc.fcFinal) * 1.6 + 40);
+    const calc = mat ? calculateAdvancedStrength(mat) : { fcFinal: 25 };
+    const fcVal = parseFloat(calc.fcFinal) || 25;
+    const specialDamage = isCtrl
+        ? Math.round(fcVal * 2.4 + 95)
+        : Math.round(fcVal * 1.6 + 40);
 
     battleState.enemyHp = Math.max(0, battleState.enemyHp - specialDamage);
     spawnFloatingDamage(specialDamage, true, false);
@@ -5194,6 +5301,10 @@ function handleBattleVictory() {
     if (battleIntervalHandle) {
         clearInterval(battleIntervalHandle);
         battleIntervalHandle = null;
+    }
+    if (battleControllerAiTimer) {
+        clearTimeout(battleControllerAiTimer);
+        battleControllerAiTimer = null;
     }
     detachBattleControllerKeys();
     syncBattleBgmDuckState(false);
@@ -5294,6 +5405,10 @@ function startBattle() {
         clearInterval(battleIntervalHandle);
         battleIntervalHandle = null;
     }
+    if (battleControllerAiTimer) {
+        clearTimeout(battleControllerAiTimer);
+        battleControllerAiTimer = null;
+    }
     detachBattleControllerKeys();
 
     const mat = storedConcreteList[battleState.selectedMaterialIndex];
@@ -5323,9 +5438,9 @@ function startBattle() {
     const matchedKey = Object.keys(enemyPowerMap).find(k => battleState.selectedLawan.includes(k)) || 'Uji Kuat Tekan';
     const baseEnemyHp = enemyPowerMap[matchedKey];
 
-    // Controller Mode grants a 3x extended HP pool for longer manual positioning & shielding duels
-    const heroMaxHp = isControllerMode ? Math.max(480, baseHeroHp * 3) : baseHeroHp;
-    const enemyMaxHp = isControllerMode ? Math.max(450, baseEnemyHp * 3) : baseEnemyHp;
+    // Controller Mode: Hero gets 3x HP while Tough Boss gets 4.5x HP for high-pressure endurance fights
+    const heroMaxHp = isControllerMode ? Math.max(520, baseHeroHp * 3) : baseHeroHp;
+    const enemyMaxHp = isControllerMode ? Math.max(720, Math.round(baseEnemyHp * 4.5)) : baseEnemyHp;
 
     battleState.maxHeroHp = heroMaxHp;
     battleState.heroHp = heroMaxHp;
@@ -5344,8 +5459,8 @@ function startBattle() {
 
     battleState.logText = isControllerMode
         ? (txt.isEn
-            ? `🎮 ${battleState.selectedHero} (HP ${heroMaxHp}) enters manual duel vs ${localizedBoss} (HP ${enemyMaxHp}) — WASD Move | ↑ Attack | ↓ Shield!`
-            : `🎮 ${battleState.selectedHero} (HP ${heroMaxHp}) memasuki duel manual vs ${localizedBoss} (HP ${enemyMaxHp}) — WASD Gerak | ↑ Serang | ↓ Perisai!`)
+            ? `🎮 ${battleState.selectedHero} (HP ${heroMaxHp}) challenges Enraged ${localizedBoss} (HP ${enemyMaxHp})! Open Tool Guide for full controls.`
+            : `🎮 ${battleState.selectedHero} (HP ${heroMaxHp}) menantang ${localizedBoss} (HP ${enemyMaxHp})! Buka Panduan Fitur untuk daftar kontrol.`)
         : (txt.isEn
             ? `⚔️ ${battleState.selectedHero} deploys concrete specimen fc=${calc.fcFinal} MPa (${mat.jumlahTulangan||4} ${txt.rebarUnit}) against ${localizedBoss}!`
             : `⚔️ ${battleState.selectedHero} mengerahkan benda uji beton fc=${calc.fcFinal} MPa (${mat.jumlahTulangan||4} ${txt.rebarUnit}) menghadapi ${localizedBoss}!`);
@@ -5353,52 +5468,93 @@ function startBattle() {
 
     if (isControllerMode) {
         attachBattleControllerKeys();
-        battleIntervalHandle = setInterval(() => {
+        let bossStrikeCount = 0;
+
+        const resolveIncomingBossHit = (rawDmg, isHeavyStrike) => {
+            if (!isBattleControllerMatchActive()) return;
+            const guarded = !!battleControllerState.isShielding;
+            const enemyDamage = guarded
+                ? Math.max(4, Math.round(rawDmg * (isHeavyStrike ? 0.15 : 0.25)))
+                : rawDmg;
+
+            battleState.heroHp = Math.max(0, battleState.heroHp - enemyDamage);
+            if (guarded) {
+                const guardTxt = getBattleLocalizedTexts();
+                const label = isHeavyStrike ? `${guardTxt.parriedTag} -${enemyDamage}` : `${guardTxt.blockedTag} -${enemyDamage}`;
+                spawnControllerStatusTag(label, '#00f0ff', true);
+                if (battle3DEngine.active) battle3DEngine.triggerShieldBlock();
+                pulseBattleBgmImpactDuck(isHeavyStrike ? 360 : 220);
+            } else {
+                spawnFloatingDamage(enemyDamage, isHeavyStrike, true);
+                pulseBattleBgmImpactDuck(isHeavyStrike ? 420 : 280);
+                if (heroFighter && !battle3DEngine.active) heroFighter.style.transform = 'scale(1.14) translateX(14px)';
+                setTimeout(() => { if (heroFighter) heroFighter.style.transform = 'scale(1) translateX(0)'; }, 170);
+            }
+            updateHpUI();
+
+            if (battleState.heroHp <= 0) {
+                battleState.isBattling = false;
+                battleState.winStreak = 0;
+                if (battleControllerAiTimer) {
+                    clearTimeout(battleControllerAiTimer);
+                    battleControllerAiTimer = null;
+                }
+                detachBattleControllerKeys();
+                syncBattleBgmDuckState(false);
+                if (battle3DEngine.active) battle3DEngine.triggerKO('hero');
+                const failTxt = getBattleLocalizedTexts();
+                const bossShort = getLocalizedBossOptionText(battleState.selectedLawan, failTxt.isEn).split('(')[0].trim();
+                battleState.logText = failTxt.isEn
+                    ? `💀 STRUCTURAL FAILURE! Loading demand of ${bossShort} exceeded ultimate capacity!`
+                    : `💀 KEGAGALAN STRUKTURAL! Beban ${bossShort} melampaui kapasitas ultimit beton!`;
+                if (logBox) logBox.innerHTML = `<span style="color:var(--accent-crimson); font-weight:800;">${battleState.logText}</span>`;
+                updateUltimateButtonUI();
+            }
+        };
+
+        const scheduleControllerBossStep = () => {
             if (!isBattleControllerMatchActive()) {
-                clearInterval(battleIntervalHandle);
-                battleIntervalHandle = null;
                 detachBattleControllerKeys();
                 return;
             }
 
-            shootProjectile(false);
-            setTimeout(() => {
-                if (!isBattleControllerMatchActive()) return;
-                const rawDmg = Math.round(Math.random() * 14 + 22);
-                const guarded = !!battleControllerState.isShielding;
-                const enemyDamage = guarded ? Math.max(4, Math.round(rawDmg * 0.3)) : rawDmg;
+            const bossHpRatio = battleState.maxEnemyHp > 0 ? battleState.enemyHp / battleState.maxEnemyHp : 1;
+            const isPhase2 = bossHpRatio <= 0.5;
+            if (isPhase2 && !battleControllerState.enemyPhase2Active) {
+                battleControllerState.enemyPhase2Active = true;
+                const phaseTxt = getBattleLocalizedTexts();
+                if (logBox) logBox.innerHTML = `<span style="color:#f97316; font-weight:800;">${phaseTxt.phase2Alert}</span>`;
+                if (battle3DEngine.active) battle3DEngine.triggerEnemyTelegraph(520);
+            }
 
-                battleState.heroHp = Math.max(0, battleState.heroHp - enemyDamage);
-                if (guarded) {
-                    const guardTxt = getBattleLocalizedTexts();
-                    spawnControllerStatusTag(`${guardTxt.blockedTag} -${enemyDamage}`, '#00f0ff', true);
-                    if (battle3DEngine.active) battle3DEngine.triggerShieldBlock();
-                    pulseBattleBgmImpactDuck(220);
-                } else {
-                    spawnFloatingDamage(enemyDamage, false, true);
-                    pulseBattleBgmImpactDuck(280);
-                    if (heroFighter && !battle3DEngine.active) heroFighter.style.transform = 'scale(1.1) translateX(12px)';
-                    setTimeout(() => { if (heroFighter) heroFighter.style.transform = 'scale(1) translateX(0)'; }, 150);
-                }
-                updateHpUI();
+            bossStrikeCount += 1;
+            const isHeavyStrike = (bossStrikeCount % 3 === 0) || (isPhase2 && Math.random() < 0.4);
 
-                if (battleState.heroHp <= 0) {
-                    battleState.isBattling = false;
-                    battleState.winStreak = 0;
-                    detachBattleControllerKeys();
-                    syncBattleBgmDuckState(false);
-                    if (battle3DEngine.active) battle3DEngine.triggerKO('hero');
-                    const failTxt = getBattleLocalizedTexts();
-                    const bossShort = getLocalizedBossOptionText(battleState.selectedLawan, failTxt.isEn).split('(')[0].trim();
-                    battleState.logText = failTxt.isEn
-                        ? `💀 STRUCTURAL FAILURE! Loading demand of ${bossShort} exceeded ultimate capacity!`
-                        : `💀 KEGAGALAN STRUKTURAL! Beban ${bossShort} melampaui kapasitas ultimit beton!`;
-                    if (logBox) logBox.innerHTML = `<span style="color:var(--accent-crimson); font-weight:800;">${battleState.logText}</span>`;
-                    clearInterval(battleIntervalHandle);
-                    battleIntervalHandle = null;
-                }
-            }, 390);
-        }, 2050);
+            if (isHeavyStrike) {
+                const warnTxt = getBattleLocalizedTexts();
+                spawnControllerStatusTag(warnTxt.heavyTelegraphTag, '#f97316', false);
+                if (battle3DEngine.active) battle3DEngine.triggerEnemyTelegraph(460);
+
+                battleControllerAiTimer = setTimeout(() => {
+                    if (!isBattleControllerMatchActive()) return;
+                    shootProjectile(false);
+                    const heavyRaw = isPhase2
+                        ? Math.round(Math.random() * 20 + 74)
+                        : Math.round(Math.random() * 18 + 58);
+                    setTimeout(() => resolveIncomingBossHit(heavyRaw, true), 360);
+                    battleControllerAiTimer = setTimeout(scheduleControllerBossStep, isPhase2 ? 1180 : 1520);
+                }, 460);
+            } else {
+                shootProjectile(false);
+                const normalRaw = isPhase2
+                    ? Math.round(Math.random() * 14 + 34)
+                    : Math.round(Math.random() * 14 + 26);
+                setTimeout(() => resolveIncomingBossHit(normalRaw, false), 370);
+                battleControllerAiTimer = setTimeout(scheduleControllerBossStep, isPhase2 ? 1080 : 1450);
+            }
+        };
+
+        battleControllerAiTimer = setTimeout(scheduleControllerBossStep, 1250);
         return;
     }
 
@@ -18123,6 +18279,43 @@ const TOUR_CONFIGS = {
             titleEN: 'Telemetry Output & Report Export',
             descID: 'Pantau beban ultimit kN, verifikasi batas SNI 03-2847, dan ekspor data pengujian beton.',
             descEN: 'Monitor peak ultimate loads, verify SNI 03-2847 compliance thresholds, and export report data.'
+        },
+        {
+            target: '.sidebar-nav-container',
+            titleID: 'Pertempuran Struktural & Mode Kontroler',
+            titleEN: 'Structural Battle & Controller Mode',
+            descID: 'Buka tab Pertempuran Struktural untuk bertarung di Arena 3D. Di Mode Kontroler, gunakan WASD (gerak), Panah Atas (serang), Panah Bawah (perisai), serta tombol E atau Spasi untuk serangan Ultimate (cooldown 15 detik).',
+            descEN: 'Open Structural Battle to fight in the 3D Arena. In Controller Mode, use WASD (move), ArrowUp (attack), ArrowDown (shield), and E or Spacebar for Ultimate burst (15s cooldown).'
+        }
+    ],
+    'concrete-pertempuran': [
+        {
+            target: '.tournament-top-banner',
+            titleID: 'Header Arena, Mode Tampilan & Musik Pertempuran',
+            titleEN: 'Arena Header, 3D/2D Toggle & Battle Music',
+            descID: 'Pantau skor turnamen, rentetan kemenangan, dan babak aktif. Gunakan tombol TAMPILAN 3D/2D untuk beralih tampilan dan tombol MUSIK untuk mengatur audio pertempuran.',
+            descEN: 'Track tournament score, win streak, and current stage. Use VIEW 3D/2D to switch renderers and BGM to mute or unmute battle audio.'
+        },
+        {
+            target: '#battle-field-container',
+            titleID: 'Kontrol Manual Arena 3D (WASD, Panah Atas & Bawah)',
+            titleEN: '3D Arena Controls (WASD, ArrowUp & ArrowDown)',
+            descID: 'Seret kursor untuk memutar kamera dan gulir untuk perbesar. Saat Mode Kontroler aktif: tekan WASD untuk bermanuver di arena luas, Panah Atas untuk serangan cepat, dan Panah Bawah untuk mengangkat Perisai 3D guna menangkis serangan berat bos.',
+            descEN: 'Drag to orbit camera and scroll to zoom. In Controller Mode: press WASD to maneuver across the wide arena, ArrowUp for quick attacks, and ArrowDown to raise the 3D Shield barrier and parry telegraphed boss strikes.'
+        },
+        {
+            target: '#btn-special-skill',
+            titleID: 'Jurus Ultimate Overload Hidrolik (Tombol E / Spasi)',
+            titleEN: 'Hydraulic Overload Ultimate (E / Space Key)',
+            descID: 'Tekan tombol E, Spasi, atau klik tombol ini untuk melepaskan gelombang kejut Ultimate berdaya rusak tinggi. Memiliki jeda isi ulang 15 detik (jauh lebih lama daripada serangan dasar).',
+            descEN: 'Press E, Spacebar, or click this button to unleash an explosive Ultimate shockwave. Features a 15-second cooldown (significantly longer than the basic attack).'
+        },
+        {
+            target: '#panel-view',
+            titleID: 'Mode Kontroler, Pelindung Beton & AI Bos Fase 2',
+            titleEN: 'Controller Mode, Concrete Armor & Phase-2 Boss AI',
+            descID: 'Pilih Mode Kontroler untuk duel manual melawan AI Bos ber-HP tinggi dengan serangan berat berperingatan dan Fase 2 agresif di bawah 50% HP. Sesuaikan Hero dan Benda Uji Beton sebelum bertarung.',
+            descEN: 'Select Controller Mode for a manual duel against high-HP Boss AI featuring telegraphed heavy strikes and enraged Phase-2 aggression below 50% HP. Pick your Hero and Concrete Armor before starting.'
         }
     ],
     'fine-aggregate': [
@@ -18211,7 +18404,11 @@ function startGuidedTour() {
         mod = 'concrete';
     }
 
-    activeTourSteps = TOUR_CONFIGS[mod] || TOUR_CONFIGS['concrete'];
+    const tourKey = (mod === 'concrete' && currentActiveTab === 'pertempuran' && TOUR_CONFIGS['concrete-pertempuran'])
+        ? 'concrete-pertempuran'
+        : mod;
+
+    activeTourSteps = TOUR_CONFIGS[tourKey] || TOUR_CONFIGS['concrete'];
     currentTourStep = 0;
     renderTourStep();
 }
