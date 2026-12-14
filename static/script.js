@@ -737,7 +737,8 @@ function toggleAudio() {
 const BATTLE_BGM_SRC = 'static/audio/structural-battle-bgm.mp3';
 const BATTLE_BGM_START_SEC = 13;
 
-const BATTLE_BGM_IDLE_VOL = 0.65;
+const VISUAL_SFX_MASTER_VOL = 1.0; // Keep visual/combat SFX audio at 100%
+const BATTLE_BGM_IDLE_VOL = 0.37;  // Arena battle BGM capped at 37%
 const BATTLE_BGM_COMBAT_VOL = 0.15;
 const BATTLE_BGM_SFX_DUCK_VOL = 0.06;
 const BATTLE_BGM_RAMP_MS = 400;
